@@ -1,11 +1,11 @@
 # #3 ed：評分模型與建議
 
-> 最後更新：2026-11-28
+> 最後更新：2026-12-01
 
 ## 目前在做
 
-- branch：`model/acapella-e4`（已同步至 `b43b1d9`）
-- 內容：已完成 #5 探索版高分代理參考資料集（`data/features/features_v3_experimental.csv`）的合併、LOSO／Ablation 比較、去參考歌手（$n=126$）對照、單變量相關性檢查，以及 `tests/simulate_singing.py` 行為驗證。
+- branch：`model/expression-rules`
+- 內容：已依 11/28 會議決議 3 完成 [scoring/scorer.py](../../scoring/scorer.py) 表現力（`expression`）規則門檻重調與驗證；接下來待 #6 交付 `experiments/inject_errors.py` 與 #5 交付 `apply_global_offset=False`、無洩漏正式特徵後，完成 `make_tips()` 調整與 E4 定稿。
 
 ## 本週目標（對照 PROJECT_PLAN.md）
 
@@ -21,7 +21,9 @@
 - [x] 無模型的規則式降級通過 `tests/simulate_singing.py`
 - [x] 合併 `features_v2.csv` 與 `labels.csv`（`data/features/all_v2.csv`），完成 v1 vs. v2 比較並定位 Singer 0 低分偏差
 - [x] 合併 `features_v3_experimental.csv` 與 `labels.csv`（`data/features/all_v3_experimental.csv`），驗證高分代理參考下的特徵方向與模型行為
-- [ ] 待取得「無標籤洩漏」的正式參考特徵（例如原曲人聲參考）並解決 `expression.vibrato_cents`／`key_shift` 問題後重跑 E4 定稿；自錄後微調 `make_tips()`
+- [x] 依真人高分群與原唱分布重調 `scorer.py` 表現力規則門檻（問題 3）
+- [ ] 待 #6 交付 `inject_errors.py`（12/01）與 #5 關閉 Demo 全域時間補償後，依錯誤注入結果調整 `make_tips()`（12/05）
+- [ ] 待取得「無標籤洩漏」的正式參考特徵後重跑 E4 定稿（12/07）
 
 ## 已完成
 
@@ -37,6 +39,10 @@
   - 合併 #5 探索版高分代理參考 `features_v3_experimental.csv` 與 `labels.csv` 為 `data/features/all_v3_experimental.csv`，以 `--prefix v3_exp_` 完成四目標 LOSO、Ablation、去參考歌手（$n=126$）與單變量相關性驗證（見下方筆記「v1 vs. v2 vs. v3（探索版）比較」）。
   - **關鍵改善**：v3 特徵與人評的相關方向全部轉為合理方向，Pitch-only baseline 由 v1 `0.039`／v2 `0.120` 提升至 **`0.243`**（去參考歌手後仍由 v2 `-0.004` 升為 **`+0.129`**）；在 `tests/simulate_singing.py` 中，v3 模型分數排序不再倒置（正常唱 `93` > 拖拍 350ms `75` > 亂唱 `60`）。
   - **尚存問題**：(1) `v3_README.txt` 已明載此版以測試曲標籤選高分歌手當參考，有標籤洩漏、不可作為最終無偏 E4 成績；(2) `bd68932` 修改 `scoring/features.py` 套用 `key_shift` 補償後，整首「偏高半音」會被自動移調校正而不扣音準分（v3 模型：`93` 分；規則式 fallback 同樣由原本 `55` 變成 `95`、`亂唱` `18`）；(3) `expression.vibrato_cents` 與人評仍呈負相關（$-0.216$）。
+- 2026-12-01：
+  - 量測發現原表現力規則（`vibrato_cents` 以 25 為滿分、> 65 歸零；`dynamics_std` 以 0.35 為滿分）不符真人歌聲分布：`song6` 原唱前 60 秒 `vibrato_cents = 91.45`、`dynamics_std = 0.627`，舊規則僅給 `22` 分；Acapella 高分群（$\ge 9$）中位數為 `vibrato_cents = 79.5`、`dynamics_std = 0.730`。
+  - 在 `scoring/scorer.py` 新增 `band()` 區間計分，`rule_scores()` 改以 `vibrato_cents` `[20, 110]`（兩側遞減至 `0` / `230`）與 `dynamics_std` `[0.50, 0.95]`（兩側遞減至 `0.10` / `1.45`）給分。
+  - 驗證結果：`song6` 前 60 秒原唱表現力從 `22` 提升至 `100`（總分 `82 → 93`，不再誤觸發「沒有感情」建議）；`song2` 維持 `50`（因該段無 $\ge 0.6\text{ s}$ 長音、`vibrato_cents = 0`）；`tests/simulate_singing.py` 通過（正常唱 `90` > 拖拍 350ms `66` > 偏高半音 `48` > 亂唱 `15`）。
 
 ## 卡住／需要別人
 

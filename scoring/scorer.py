@@ -21,14 +21,23 @@ def lin(x, good, bad):
     return float(np.clip(s, 0, 100))
 
 
+def band(x, lo_bad, lo_good, hi_good, hi_bad):
+    """x 在 [lo_good, hi_good] 區間給 100 分，向兩側線性遞減至 0 分。"""
+    if x < lo_good:
+        return lin(x, lo_good, lo_bad)
+    if x > hi_good:
+        return lin(x, hi_good, hi_bad)
+    return 100.0
+
+
 def rule_scores(f, strict=True):
     tol = 50 if strict else 100
     pitch = 0.5 * lin(f["pitch"]["median_abs_cents"], 10, tol * 2) + \
         0.5 * (f["pitch"]["hit_rate_50c" if strict else "hit_rate_100c"] * 100)
     rhythm = lin(f["rhythm"]["median_abs_onset_ms"], 40, 400)
     contour = 0.6 * f["contour"]["interval_accuracy"] * 100 + 0.4 * f["contour"]["note_coverage"] * 100
-    expression = 0.5 * lin(abs(f["expression"]["vibrato_cents"] - 25), 0, 40) + \
-        0.5 * lin(abs(f["expression"]["dynamics_std"] - 0.35), 0, 0.5)
+    expression = 0.5 * band(f["expression"]["vibrato_cents"], 0, 20, 110, 230) + \
+        0.5 * band(f["expression"]["dynamics_std"], 0.10, 0.50, 0.95, 1.45)
     return {"pitch": round(pitch), "rhythm": round(rhythm),
             "contour": round(contour), "expression": round(expression)}
 
