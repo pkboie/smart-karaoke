@@ -5,7 +5,7 @@
 ## 目前在做
 
 - branch：`experiment/difficulty-threshold`（難度門檻分析）
-- 內容：W3 #6 的三項交付都已完成（PR #35、#36 已 merge；難度門檻分析 + 時間漂移修正在 PR #37）；接下來 E1 定稿與報告段落（12/04）
+- 內容：W3 #6 的三項交付都已完成（PR #35、#36、#37 已 merge；時間漂移修正在 PR #38）；接下來 E1 定稿與報告段落（12/04）
 
 ## 本週目標（對照 PROJECT_PLAN.md）
 
@@ -206,10 +206,10 @@ uv pip install --python .venv torchcrepe
 
 - **#1**：E3 的 MIR-1K 結果可直接參考（上表，`e1_mir1k_100_snr.csv`，同一批 100 段）。耳機 vs. 喇叭改成模擬為主（PROJECT_PLAN 第 9 節）。`pitch_benchmark.py` 現在需要 `psutil`，跑之前請重新 `pip install -r requirements.txt`
 - **#2**：E2 請把耗時和記憶體**分開跑**：開 `--profile-memory` 時 YIN、pYIN 會慢 2 倍多（Demo 實測 YIN 16 → 31 ms/s），pitchy 不受影響。耗時用 `--limit 100`（同 E1 的段）跑 3 次取中位數；第一段有暖機（YIN 38 ms，之後 2–3 ms）
-- **#4**：真人示意 6 段請同時存音檔，可以用 `experiments/frontend_consistency.py` 的流程重播。PR #37 修正 song6 song.json 時間漂移（曲尾原本晚 466 ms）後，原唱困難模式 94%，UI 不用另外加說明
+- **#4**：真人示意 6 段請同時存音檔，可以用 `experiments/frontend_consistency.py` 的流程重播。PR #38 修正 song6 song.json 時間漂移（曲尾原本晚 466 ms）後，原唱困難模式 94%，UI 不用另外加說明
 - **#5**：`inject_errors.py` 已 merge（`--song song2 --seconds <秒數>` 可直接跑）；`apply_global_offset` 合併後我重跑整段延遲那幾列
 - **#5**：E1 不需要 demo 歌了，不用為了 E1 修音高 👍
-- **#5**：PR #37 改了你的 `data/songs/song6/song.json`（音符時間 × 220/220.5，歌詞沒動）和 `scoring/pitch_utils.py` 的 `detect_pitch()` 時間計算，請幫忙看。之後用 `offline/make_song.py` 重新產生的歌就不會再漂移
+- **#5**：PR #38 改了你的 `data/songs/song6/song.json`（音符時間 × 220/220.5，歌詞沒動）和 `scoring/pitch_utils.py` 的 `detect_pitch()` 時間計算，請幫忙看。之後用 `offline/make_song.py` 重新產生的歌就不會再漂移
 - **#3、#5**：困難模式後端比前端嚴（原唱 76% vs. 94%），因為 `abs_cent_error` 是 median(|每格誤差|)，顫音會撐大；要不要改成有號中位數由你們決定
 
 ## 接下來
