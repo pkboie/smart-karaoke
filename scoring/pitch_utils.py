@@ -71,7 +71,9 @@ def detect_pitch(y, sr, method="pyin", fmin=65.0, fmax=1000.0):
     n = min(len(f0), len(rms))
     f0, voiced, rms = f0[:n], voiced[:n], rms[:n]
     f0 = np.where(voiced, f0, np.nan)
-    times = np.arange(n) * HOP_SEC
+    # 用實際的 hop 算時間：22050 Hz 時 hop = round(220.5) = 220 個樣本 = 9.977 ms，不是 10 ms。
+    # 以前寫成 arange(n) * HOP_SEC，每秒多算 2.27 ms → song6 的 song.json 在 60 s 晚 136 ms、曲尾晚 466 ms。
+    times = np.arange(n) * hop / sr
     return times, f0, voiced, rms
 
 
