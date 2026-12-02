@@ -2,7 +2,10 @@
 // 純函式、不碰 DOM：main.js 在瀏覽器裡 import，tests/check_note_judge.mjs 在 Node 裡測。
 // 判定方式和後端 scoring/features.py 的 per_note 一致：一個音符取一個中位數再判斷命中。
 
-export const ONSET_SKIP_SEC = 0.08;   // 音符開頭的滑音不算（約 4 格 @ hop 1024 / 48 kHz）
+// 判斷窗前後各放寬 50 ms：song.json 的音符邊界是自動切的、常差幾十毫秒，放寬才不會把唱對的格子排除。
+// 12/02 前後端一致性實驗（experiments/frontend_consistency.py）：原本「跳開頭 80 ms」在 song6 的短音符
+// （中位數 0.2 s）上會把大部分格子跳掉 → 原唱只判 53% 命中；改成放寬 50 ms → 模擬 87%（後端 91%）。
+export const WINDOW_PAD_SEC = 0.05;
 export const MIN_COVERAGE = 0.3;      // 唱到的格數 ÷ 音符應有格數，低於這個 → 未判定（和後端 coverage < 0.3 一致）
 
 // 兩個 MIDI 的差 → cent，折到 [-600, 600)，忽略八度（和 main.js 原本的 foldCents 相同）
@@ -12,18 +15,15 @@ export const foldCents = (d) => ((((d * 100) % 1200) + 1800) % 1200) - 600;
  * 時間 t 的這一格要不要拿來判斷 note？
  *
  * @param {number} t     這一格的時間（秒，已扣掉延遲）
- * @param {{start: number, end: number}} note  目標音符（秒），區間是 [start, end)
+ * @param {{start: number, end: number}} note  目標音符（秒）
  * @returns {boolean}
  *
- * 規則：
- *   - 不在 [start, end) 裡 → false
- *   - 音符開頭 ONSET_SKIP_SEC 內 → false（滑音）
- *   - 但短音符不能整個被跳掉：至少要留一半長度可以判斷
+ * 規則：t 在 [start − WINDOW_PAD_SEC, end + WINDOW_PAD_SEC) 裡就算。
+ * 相鄰音符的判斷窗會重疊 → 同一格可能同時屬於兩個音符（main.js 要每個音符都收）。
+ * 借到隔壁音符的格子不超過一半時，中位數不會被拉走。
  */
 export function inJudgeWindow(t, note) {
-  if (t < note.start || t >= note.end) return false;
-  const skip = Math.min(ONSET_SKIP_SEC, (note.end - note.start) / 2);
-  return t - note.start >= skip;
+  return t >= note.start - WINDOW_PAD_SEC && t < note.end + WINDOW_PAD_SEC;
 }
 
 /**

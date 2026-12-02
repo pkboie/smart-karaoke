@@ -4,7 +4,7 @@
 //
 // 每個案例的答案都可以手算，算法寫在旁邊的註解。
 
-import { inJudgeWindow, judgeNote, ONSET_SKIP_SEC } from "../frontend/note-judge.js";
+import { inJudgeWindow, judgeNote, WINDOW_PAD_SEC } from "../frontend/note-judge.js";
 
 let failed = 0;
 function check(name, fn) {
@@ -31,22 +31,22 @@ const expectJudge = (midis, target, tol, want) => () => {
   return "";
 };
 
-console.log(`ONSET_SKIP_SEC = ${ONSET_SKIP_SEC}\n`);
+console.log(`WINDOW_PAD_SEC = ${WINDOW_PAD_SEC}\n`);
 
-// ---------- inJudgeWindow：長音符 2.0–3.0 秒（開頭跳 80 ms → 2.08 秒才開始算）----------
-const long = { start: 2.0, end: 3.0 };
-check("長音符：音符之前", expectWindow(1.9, long, false));
-check("長音符：開頭 50 ms（滑音）", expectWindow(2.05, long, false));
-check("長音符：開頭 100 ms", expectWindow(2.1, long, true));
-check("長音符：中間", expectWindow(2.5, long, true));
-check("長音符：end 不含（[start, end)）", expectWindow(3.0, long, false));
+// ---------- inJudgeWindow：音符 2.0–3.0 秒，前後各放寬 50 ms → [1.95, 3.05) ----------
+const note = { start: 2.0, end: 3.0 };
+check("音符前 100 ms → 不算", expectWindow(1.9, note, false));
+check("音符前 30 ms（放寬範圍內）→ 算", expectWindow(1.97, note, true));
+check("音符開頭 → 算（不再跳開頭）", expectWindow(2.0, note, true));
+check("中間 → 算", expectWindow(2.5, note, true));
+check("end 後 30 ms（放寬範圍內）→ 算", expectWindow(3.03, note, true));
+check("end 後 60 ms → 不算", expectWindow(3.06, note, false));
 
-// ---------- inJudgeWindow：短音符 5.00–5.12 秒（120 ms）----------
-// 固定跳 80 ms 只剩 5.08–5.12 = 40 ms ≈ 2 格；規則要求至少留一半 → 5.06 以後一定要算（測 5.07，避開浮點數邊界）
-const short = { start: 5.0, end: 5.12 };
-check("短音符：後半段 5.07 要算", expectWindow(5.07, short, true));
-check("短音符：5.11 要算", expectWindow(5.11, short, true));
-check("短音符：end 不含", expectWindow(5.12, short, false));
+// ---------- 相鄰音符 5.00–5.12、5.12–5.30：5.10 同時屬於兩個（main.js 兩個都要收）----------
+const a = { start: 5.0, end: 5.12 }, b = { start: 5.12, end: 5.3 };
+check("相鄰：5.10 屬於前一個", expectWindow(5.1, a, true));
+check("相鄰：5.10 也屬於後一個（放寬）", expectWindow(5.1, b, true));
+check("相鄰：5.20 不屬於前一個（超過 5.17）", expectWindow(5.2, a, false));
 
 // ---------- judgeNote ----------
 // 沒有格子 → 未判定
