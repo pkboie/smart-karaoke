@@ -2,7 +2,7 @@
 // 即時音高偵測在瀏覽器裡做（pitchy），唱完把 trace 送到後端評分。
 // pitchy 4.1.0 已打包在 vendor/，現場 demo 沒有網路也能用
 import { PitchDetector } from "./vendor/pitchy.js";
-import { foldCents, inJudgeWindow, judgeNote } from "./note-judge.js";
+import { foldCents, inJudgeWindow, judgeNote, WINDOW_PAD_SEC } from "./note-judge.js?v=2";
 import { measureLoopbackLatency } from "./latency-calibration.js?v=v1safe";
 import { loadLyricLines, lyricsAt } from "./lyrics.js";
 import { RESULT_KEY } from "./song-flow.js";
@@ -341,16 +341,20 @@ function processAudioFrame(packet) {
     rms
   });
 
-  // 逐音符判分：先收集判斷窗內（跳過開頭滑音）的有聲格，音符唱完再由 noteResult() 取中位數判定
-  const idx = song.notes.findIndex((n) => inJudgeWindow(t, n));
-  if (idx >= 0 && voiced) noteStats[idx].midis.push(midi);
+  // 逐音符判分：先收集判斷窗內（音符前後各放寬 WINDOW_PAD_SEC）的有聲格，音符唱完再由 noteResult() 取中位數判定。
+  // 相鄰音符的判斷窗會重疊，所以一格可能要放進兩個音符（不能用 findIndex 只放第一個）
+  if (voiced) {
+    song.notes.forEach((n, i) => { if (inJudgeWindow(t, n)) noteStats[i].midis.push(midi); });
+  }
 }
 
-// 第 i 個音符的判定結果。唱完（扣掉延遲後的時間過了 end）才判定一次並記下來；
-// 用 t 而不是 audio.currentTime 判斷「唱完」，否則延遲期間還在送進來的格子會被漏掉
+// 第 i 個音符的判定結果。判斷窗結束（end + WINDOW_PAD_SEC）後再多等 2 格才判定一次並記下來：
+// AudioWorklet 要湊滿 2048 樣本、再傳到主執行緒，最後幾格會比畫面時間晚到（12/02 實驗：
+// 不等的話每次約 5～10 個音符判定後才收到最後幾格）。多等約 0.1 秒，使用者看不出來。
 function noteResult(i) {
   const st = noteStats[i], n = song.notes[i];
-  if (st.result === undefined && currentSongTime() - latencySec() >= n.end) {
+  const judgeAt = n.end + WINDOW_PAD_SEC + 2 * hopSec;
+  if (st.result === undefined && currentSongTime() - latencySec() >= judgeAt) {
     st.result = judgeNote(st.midis, n.midi, pitchTolerance, (n.end - n.start) / hopSec);
   }
   return st.result;
