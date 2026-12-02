@@ -1,0 +1,7 @@
+run,tolerance,notes,agree,front_hit_rate,back_hit_rate,front_unjudged,back_unjudged,live_ne_final,back_offset_ms,back_pitch,back_overall
+song6_+0c_tol100,100,117,0.923,1.0,0.955,7,5,0,0,92,82
+song6_+0c_tol50,50,117,0.752,0.936,0.759,7,5,0,0,76,75
+song6_+50c_tol100,100,117,0.829,0.899,0.935,8,9,0,0,89,80
+song6_+50c_tol50,50,117,0.718,0.587,0.62,8,9,0,0,63,70
+song6_+100c_tol100,100,117,0.692,0.632,0.673,11,7,0,0,66,67
+song6_+100c_tol50,50,117,0.692,0.066,0.264,11,7,0,0,25,51
