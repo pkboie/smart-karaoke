@@ -69,6 +69,41 @@ We also tested 100 selected clips rather than the entire dataset.
 
 Future experiments could include simulated speaker leakage with delay and reverberation, followed by a small number of real-device recordings.
 
+
+## Speaker Leakage Simulation
+
+We conducted an additional experiment to simulate accompaniment leakage from speakers into a microphone.
+
+We selected 20 MIR-1K clips using a fixed random seed and tested three conditions at 10 dB SNR:
+
+- **Baseline:** No delay or reverb
+- **Delay Only:** 50 ms delay
+- **Delay + Reverb:** 50 ms delay with simulated room reflections
+
+We used pitchy to evaluate all three conditions.
+
+| Metric | Baseline | Delay Only | Delay + Reverb |
+|---|---:|---:|---:|
+| RPA | 67.2% | 66.6% | 66.1% |
+| RCA | 71.1% | 70.4% | 70.6% |
+| Voicing Recall | 73.4% | 72.7% | 72.9% |
+| Voicing False Alarm | 9.5% | 10.1% | 11.1% |
+
+The average RPA decreased by only 0.6 percentage points with delay and 1.1 percentage points with delay and reverb.
+
+This suggests that, under our tested conditions, adding a fixed delay and simple room reflections had a relatively small effect on pitch detection accuracy.
+
+However, this experiment used only 20 clips and a simplified acoustic model. We did not perform statistical significance testing or real-device validation.
+
+Overall, our experiments suggest that accompaniment interference level is an important factor in pitch detection robustness, while the additional delay and reverb effects were relatively small in this simulation.
+
+**Experiment files:**
+- `experiments/speaker_leakage.py`
+- `experiments/evaluate_speaker_leakage.py`
+- `experiments/results/speaker_leakage_20clips.csv`
+- `experiments/results/speaker_leakage_rpa.png`
+
+
 ## 6. Conclusion
 
 Pitch detection accuracy decreased as accompaniment interference increased.
