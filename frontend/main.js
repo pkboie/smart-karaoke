@@ -53,6 +53,110 @@ let pitchTolerance = 100;
 const HOP_SAMPLES = 1024;    // 和 mic-processor.js 的 hopSize 相同：每 1024 樣本送一格
 let hopSec = HOP_SAMPLES / 48000;   // 開麥克風後依實際取樣率更新
 
+// E2: Enable instrumentation only when opening the page with ?e2=1.
+// Time only pitchy's findPitch(), not Node startup, VAD, rendering, or network.
+const E2_MODE = new URLSearchParams(window.location.search).get("e2") === "1";
+const E2_WARMUP_FRAMES = 20;
+let e2PitchSamples = [];
+// E2: Software pipeline estimates. Uses AudioContext timestamps throughout.
+// These do NOT include physical microphone input or actual screen scanout.
+let e2PipelineSamples = [];
+let e2NextUndrawnIndex = 0;
+
+function e2AgeMs(captureContextTime, observedContextTime) {
+  const delta = (observedContextTime - captureContextTime) * 1000;
+  // Negative values mean that the incoming Worklet timestamp and main-thread
+  // AudioContext time are not comparable at this point; leave them blank.
+  return Number.isFinite(delta) && delta >= 0 ? delta : null;
+}
+
+function e2FormatMs(value) {
+  return Number.isFinite(value) ? value.toFixed(6) : "";
+}
+
+function exportE2PitchCsv() {
+  if (!e2PitchSamples.length) return;
+  // Keep all existing columns; append pipeline estimates to the same CSV.
+  // One download avoids Chrome blocking multiple automatic downloads.
+  const header = "frame_index,song_time_sec,find_pitch_ms,sample_rate,hop_samples,warmup,capture_to_js_ms,capture_to_canvas_ms";
+  const rows = e2PitchSamples.map((sample, i) => [
+    i + 1,
+    sample.songTime.toFixed(6),
+    sample.durationMs.toFixed(6),
+    sample.sampleRate,
+    HOP_SAMPLES,
+    i < E2_WARMUP_FRAMES ? 1 : 0,
+    e2FormatMs(e2PipelineSamples[i]?.captureToJsMs),
+    e2FormatMs(e2PipelineSamples[i]?.captureToCanvasMs),
+  ].join(","));
+  const csv = [header, ...rows].join("\r\n");
+  const url = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `e2_pitchy_${songId || "demo"}_${Date.now()}.csv`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function summarizeE2Pitch() {
+  const values = e2PitchSamples.slice(E2_WARMUP_FRAMES).map(s => s.durationMs).sort((a, b) => a - b);
+  if (!values.length) {
+    console.info("[E2] Not enough frames after warmup; still possible to export the raw CSV.");
+    return;
+  }
+  const meanMs = values.reduce((sum, value) => sum + value, 0) / values.length;
+  const medianMs = values.length % 2
+    ? values[Math.floor(values.length / 2)]
+    : (values[values.length / 2 - 1] + values[values.length / 2]) / 2;
+  const p95Ms = values[Math.ceil(values.length * 0.95) - 1];
+  const sampleRate = e2PitchSamples[e2PitchSamples.length - 1].sampleRate;
+  const pitchMsPerAudioSec = (values.reduce((sum, value) => sum + value, 0) * sampleRate) / (values.length * HOP_SAMPLES);
+  console.table({
+    song: songId,
+    measured_frames: values.length,
+    warmup_skipped: Math.min(E2_WARMUP_FRAMES, e2PitchSamples.length),
+    mean_ms_per_frame: Number(meanMs.toFixed(4)),
+    median_ms_per_frame: Number(medianMs.toFixed(4)),
+    p95_ms_per_frame: Number(p95Ms.toFixed(4)),
+    pitch_ms_per_audio_sec: Number(pitchMsPerAudioSec.toFixed(2)),
+  });
+}
+
+function summarizeE2Pipeline() {
+  const samples = e2PipelineSamples.slice(E2_WARMUP_FRAMES);
+  const summarize = (key) => {
+    const values = samples.map(sample => sample[key])
+      .filter(Number.isFinite).sort((a, b) => a - b);
+    if (!values.length) return { count: 0, median_ms: "N/A", p95_ms: "N/A" };
+    const middle = Math.floor(values.length / 2);
+    const median = values.length % 2
+      ? values[middle]
+      : (values[middle - 1] + values[middle]) / 2;
+    return {
+      count: values.length,
+      median_ms: Number(median.toFixed(3)),
+      p95_ms: Number(values[Math.ceil(values.length * 0.95) - 1].toFixed(3)),
+    };
+  };
+  console.info("[E2] AudioContext timestamp to JS callback / Canvas draw command (software estimates only)");
+  console.table({
+    capture_to_js: summarize("captureToJsMs"),
+    capture_to_canvas: summarize("captureToCanvasMs"),
+  });
+}
+
+if (E2_MODE) {
+  const exportButton = document.createElement("button");
+  exportButton.id = "e2-export";
+  exportButton.type = "button";
+  exportButton.textContent = "下載 E2 pitchy CSV";
+  exportButton.disabled = true;
+  $("stop").insertAdjacentElement("afterend", exportButton);
+  exportButton.addEventListener("click", exportE2PitchCsv);
+}
+
 // ---------- 載入歌曲 ----------
 async function loadSong() {
   const msg = $("msg");
@@ -308,6 +412,12 @@ function processAudioFrame(packet) {
   const t = contextTime - songStartCtxTime - latencySec();
   if (t < 0 || (songBufferDuration > 0 && t > songBufferDuration)) return;
 
+  // E2: Timestamp-to-callback estimate before RMS and pitch calculation.
+  // contextTime comes from the AudioWorklet (window-center timestamp).
+  const captureToJsMs = E2_MODE
+    ? e2AgeMs(contextTime, micCtx.currentTime)
+    : null;
+
   // Calculate RMS
   let sum = 0;
 
@@ -317,11 +427,24 @@ function processAudioFrame(packet) {
 
   const rms = Math.sqrt(sum / audioFrame.length);
 
-  // Detect pitch using pitchy
+  // Detect pitch using pitchy; E2 measures the algorithm call only.
+  const pitchStart = E2_MODE ? performance.now() : 0;
   const [hz, clarity] = detector.findPitch(
     audioFrame,
     micCtx.sampleRate
   );
+  if (E2_MODE) {
+    e2PitchSamples.push({
+      songTime: t,
+      durationMs: performance.now() - pitchStart,
+      sampleRate: micCtx.sampleRate,
+    });
+    e2PipelineSamples.push({
+      contextTime,
+      captureToJsMs,
+      captureToCanvasMs: null,
+    });
+  }
 
   // Adaptive RMS VAD
   const voiced =
@@ -417,6 +540,15 @@ function loop() {
   if (!running) return;
 
   draw();
+  if (E2_MODE && micCtx) {
+    // All new audio frames have now been included in the Canvas draw commands.
+    // Measure before the browser presents pixels; this is NOT display latency.
+    const drawContextTime = micCtx.currentTime;
+    while (e2NextUndrawnIndex < e2PipelineSamples.length) {
+      const sample = e2PipelineSamples[e2NextUndrawnIndex++];
+      sample.captureToCanvasMs = e2AgeMs(sample.contextTime, drawContextTime);
+    }
+  }
   if (!songSource && songBufferDuration > 0 && currentSongTime() >= songBufferDuration) {
     finish();
     return;
@@ -437,6 +569,12 @@ $("start").onclick = async () => {
 
   $("start").disabled = true;
   $("calibrate-latency").disabled = true;
+  if (E2_MODE) {
+    e2PitchSamples = [];
+    e2PipelineSamples = [];
+    e2NextUndrawnIndex = 0;
+    $("e2-export").disabled = true;
+  }
 
   try {
     if (!song) {
@@ -506,6 +644,19 @@ $("stop").onclick = () => finish();
 async function finish() {
   if (!running) return;
   running = false;
+  if (E2_MODE) {
+    summarizeE2Pitch();
+    summarizeE2Pipeline();
+
+    // E2: 在跳轉結果頁之前，自動下載量測 CSV
+    if (e2PitchSamples.length > 0) {
+      exportE2PitchCsv();
+    }
+
+    if ($("e2-export")) {
+      $("e2-export").disabled = e2PitchSamples.length === 0;
+    }
+  }
   stopMic();
   $("stop").disabled = true;
   const tolerance = pitchTolerance;

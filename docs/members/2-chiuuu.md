@@ -90,3 +90,38 @@
 - 小星星端到端功能通過，只代表播放、收音、評分流程可執行；**尚未量化收音和伴奏的同步誤差**。
 - E2 的初步記憶體量測包含 Python 主程序／子程序 RSS，並有 profiler 開銷；pitchy 另有 Node.js 啟動與取樣差異，正式報告需清楚界定比較範圍。
 - `data/` 下的錄音、trace 等測試資料不會跟著 Git 提交；提交前避免直接使用 `git add .`。
+
+
+## W3 進度（11/30–12/06）
+
+### 已完成
+
+- 完成 E2 Efficiency 正式實驗，使用 MIR-1K 100 段音訊比較 YIN、pYIN、pitchy。
+- 三種方法各執行三輪時間測試，取三輪中位數：
+  - YIN：11.829 ms/sec
+  - pYIN：134.758 ms/sec
+  - pitchy（Node）：39.523 ms/sec
+- 完成獨立記憶體測試，平均 Peak RSS：
+  - YIN：147.545 MB
+  - pYIN：162.721 MB
+  - pitchy（Node）：179.752 MB
+- 完成瀏覽器端 pitchy 三輪測試，量測每個 frame 的運算耗時。
+- 完成瀏覽器軟體管線延遲估計：
+  - findPitch 中位數：約 0.20 ms/frame
+  - AudioWorklet → JS：約 23.99 ms
+  - AudioWorklet → Canvas：約 29.32 ms
+- 完成 E2 CSV、比較圖與結果分析。
+
+### 實驗觀察與限制
+
+- YIN 在本次測試中耗時最低，pYIN 最高。
+- 三輪 YIN、pYIN 耗時存在明顯變化，可能受到執行環境與系統負載影響。
+- Node.js pitchy 的時間包含子程序執行開銷，與瀏覽器內 findPitch() 不可直接視為同一指標。
+- 記憶體 Peak RSS 包含執行環境的記憶體占用。
+- 瀏覽器管線延遲不包含實體麥克風輸入與螢幕顯示延遲，不能代表完整硬體端到端延遲。
+
+### 待完成
+
+- E2 PR 整合。
+- Motivation / Method 英文投影片。
+- 12/08 收集全組實驗投影片，12/11 整理初稿。
