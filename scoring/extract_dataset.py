@@ -131,7 +131,12 @@ def main():
             for singer_id, y, sr in read_arrow_audio(arrow_path):
 
                 frames = audio_to_frames(y, sr, args.method)
-                feats = extract_features(song, frames, apply_key_shift=True)
+                feats = extract_features(
+                    song,
+                    frames,
+                    apply_key_shift=True,
+                    apply_global_offset=True,
+                )
 
                 rows.append({
                     "song": args.song,
