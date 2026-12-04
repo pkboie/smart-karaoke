@@ -1,21 +1,16 @@
 # #5：離線處理與特徵工程（Offline Pipeline & Feature Engineering）
 
-> 最後更新：2026-12-04
+> 最後更新：2026-12-05
 > 負責人：powerlun
 
-## 目前在做
+## 目前狀態（2026-12-05）
 
-- 工作分支：`fix/demo-global-offset-w3`（W3 全域時間補償修正；尚待提交 PR／合併，以 GitHub 實際狀態為準）。
-- 目前重點：
-  - 已完成 W3 第一項修正：為 `extract_features()` 新增 `apply_global_offset=False`，避免固定伴奏 Demo 自動補償演唱者的整體時間偏移。
-  - 已在 song6 前 60 秒、song2 前 105 秒執行 trace 層級錯誤注入，確認整段延遲 100–500 ms 時 Rhythm 分數會合理下降。
-  - 已確認兩首歌曲在固定延遲注入下，Pitch、Contour、Expression 沒有受到明顯影響。
-  - 已保留 Acapella 離線資料的全域時間補償：`apply_global_offset=True`，不改動既有 Key Shift、DTW 或各面向特徵公式。
-  - 已完成 Python 語法檢查、`simulate_singing.py`、`check_inject.py` 及 `git diff --check`。
-  - 目前仍有整段 +200 cents 音高偏移連帶使 Rhythm 大幅下降的問題，需要後續獨立分析。
-  - 待將 W3 修正及實驗結果提交 PR，解除 #2、#3、#6 對全域時間補償修正的相依。
-  - 待建立**不利用測試歌曲標籤**的正式參考來源，提供無標籤洩漏的 E4 評估。
-  - 待研究 4–8 Hz 顫音頻帶特徵，並與 #3 協作校準 Expression 評分。
+- **主要開發與修正已完成**：W1–W2 離線特徵工程、W3 固定延遲補償修正、4–8 Hz Vibrato 實驗、E4 v4 獨立原唱參考、W3 Pitch/Rhythm 跨面向扣分修正。
+- **已合併成果**：W3 全域時間補償修正（PR #43）、Vibrato 實驗（PR #45）、E4 v4（PR #49）；Pitch/Rhythm 修正 PR 已於 12/05 合併（依本人 GitHub 操作回報，PR 編號未記錄）。
+- **E4 交付**：`data/features/features_e4_leakfree.csv`，六首歌曲 × 每首 22 位歌手，共 **132 筆**；`(song, singer_id)` 唯一、沒有 NaN／Inf；使用獨立原唱人聲作為參考，不以 `labels.csv` 選取參考歌手。
+- **E4 評估限制**：v4 對齊流程曾使用測試音訊（singer 0）輔助決定對齊，屬 **transductive alignment**；雖沒有利用測試標籤，不可宣稱已完成嚴格 inductive leak-free LOSO。正式 LOSO 指標仍須 #3 以合適切分及前處理規範驗證。
+- **W3 修正驗收**：song2／song6 在 Trace 的整體 +200 cents 測試中，`d_rhythm = 0`；Audio 於 −100～+100 cents 的整體變調測試中，兩首歌 `d_rhythm = 0`。真正延遲 350 ms，Trace Rhythm 仍由 song6 的 100 降至 14、song2 的 97 降至 14。
+- **接下來**：完成文件／群組交接；協調 #3 的 E4 正式評估、#3／#6 的 Expression 不對稱議題。Audio +200 cents 與跨裝置實際 Demo 尚未完整驗證，不把它們列為已通過。
 
 ## 本週目標（對照 PROJECT_PLAN.md）
 
@@ -53,14 +48,15 @@
 - [x] 驗證兩首歌曲整段延遲 100／200／350／500 ms 時 Rhythm 分數下降。
 - [x] 驗證 Pitch Shift、局部音高偏移、後半段延遲與 Scramble 等注入條件。
 - [x] 完成基本回歸測試與語法檢查。
-- [ ] 將 `apply_global_offset` 修正及本文件提交 PR 並合併至 `master`。
-- [ ] 將 song2／song6 注入結果保存為正式 CSV。
+- [x] 將 `apply_global_offset` 修正合併至 `master`（PR #43）；本文件於 12/05 更新，尚待另外提交。
+- [x] 將 song2／song6 最新 Trace 與 Audio 注入結果保存為 CSV（本機 `experiments/results/w3_rhythm_fix_*.csv`；是否入版控另行確認）。
 - [ ] 製作「錯誤大小 → 各面向分數」曲線圖。
-- [ ] 分析大幅 Pitch Shift 導致 Rhythm 扣分的問題，避免直接重寫 DTW 造成回歸。
-- [ ] 完成必要的音訊層級錯誤注入與 trace 層級比較。
+- [x] 修正大幅整體 Pitch Shift 導致 Rhythm 扣分的問題；新增 `tests/test_pitch_rhythm_independence.py`，完成 Trace／Audio 回歸測試並合併。
+- [x] 完成 song2／song6 Audio 整體移調 ±100 cents 範圍，以及 Trace +200 cents／延遲測試；Audio +200 cents 尚未測試。
 - [ ] 檢查 #6 PR #38 的 `song6/song.json`、`scoring/pitch_utils.py` 時間修正與離線處理的相容性。
-- [ ] 研究 4–8 Hz Vibrato 頻帶能量特徵。
-- [ ] 建立標籤獨立的正式 Features 參考方案並重跑無洩漏評估。
+- [x] 完成 4–8 Hz Vibrato 頻帶特徵探索與實驗（PR #45）；是否作為最終 Expression 模型特徵由 #3 決定。
+- [x] 以獨立原唱、非標籤挑選方式產生 E4 v4 Features（PR #49，132 筆）。
+- [ ] 完成嚴格 inductive LOSO 檢查／評估（v4 仍含 transductive alignment；需與 #3 協作）。
 
 ### W3 工作分工變更
 
@@ -75,6 +71,8 @@
 | 正式 E4 | 無標籤洩漏 Features | 維持獨立工作線，不因注入實驗取消 |
 
 ## 已完成
+
+> **閱讀提醒（2026-12-05）**：以下 11/22～12/04 的實驗紀錄保留當時觀察與待辦，以供追溯；其中「+200 cents 造成 Rhythm 扣分」、「Vibrato 尚未研究」、「E4 尚無獨立參考」等陳述描述的是**修正前的歷史狀態**。最新結果以本文件首頁及 12/05 新增紀錄為準。
 
 ### 2026-11-22：Feature Extraction
 
@@ -563,7 +561,83 @@ song2 在後半段延遲 100 ms 時未出現明顯扣分，但 200／350 ms 時�
 - 尚未新增 4–8 Hz Vibrato 特徵。
 - 尚未完成正式 E4 無標籤洩漏參考旋律。
 
-## 卡住／需要別人
+### 2026-12-05：E4 v4、Vibrato 與 Pitch/Rhythm 修正收尾
+
+#### 1. E4 v4：獨立原唱參考特徵（PR #49，已合併）
+
+- 正式輸出：`data/features/features_e4_leakfree.csv`。
+- 主流程：`offline/build_features_e4_leakfree.py`、`offline/build_features_e4_piecewise.py`；使用六首歌分別取得的原唱人聲參考、pYIN 音高／音符資訊，並進行分段對齊與特徵提取。
+- 資料品質：`song1`～`song6`，每首 22 位歌手，共 132 筆；14 欄、`(song, singer_id)` 無重複、數值無 NaN／Inf；可依主鍵和 #3 的 `labels.csv` 串接。
+- 參考來源不再從測試歌手的人工評分標籤選出，改善探索性 v3 的直接 **label leakage** 問題。
+- **仍有評估限制**：分段對齊曾利用測試音訊（singer 0）輔助調整，JSON provenance 已記錄 `strict_inductive_loso: false`、`test_audio_used_for_alignment: true`。因此 v4 **不是嚴格 inductive 無測試資料參與的 LOSO**；正式成績與是否需要重跑，由 #3 協調確認，不得以檔名中的 `leakfree` 取代方法學說明。
+- 未因 12/05 W3 DTW 修正而重跑這份 132 筆 Features；若需重跑，應獨立確認版本與數據可比性。
+
+#### 2. 4–8 Hz Vibrato 實驗（PR #45，已合併）
+
+- 完成 `scoring/vibrato.py` 與相關探索性測試、實驗 CSV。
+- 嘗試以 4–8 Hz 音高震盪訊號改善純 `vibrato_cents` 指標，降低將一般不穩定音高抖動誤判為顫音的風險。
+- 目前列為**研究與候選特徵**，不聲稱 #3 已採用或已驗證提升 Expression 的正式準確率。
+
+#### 3. W3 Pitch/Rhythm 跨面向扣分修正（2026-12-05，已合併）
+
+**原問題：** 修正前 song6／song2 Trace 整體 +200 cents，Rhythm 曾分別下降 100／83 分，與「音準錯誤應主要扣 Pitch」的預期不符。
+
+**修正方式：**
+
+- `scoring/features.py`：DTW 時間對齊使用**減去整段有效音高之中位數的相對音高曲線**，降低整首固定升降 Key 對時間配對路徑的影響。
+- Pitch 誤差仍以原始音高計算；不改動既有 signed cent error、`abs_cent_error` 或 #3 規則式評分器。
+- `tests/test_pitch_rhythm_independence.py`：新增獨立性與真正拖拍回歸測試。
+- Commit：`729508f`（`fix: decouple rhythm DTW alignment from global pitch shifts`）；由修正分支建立 PR，已依本人回報合併至 `master`。
+
+**合成回歸測試：**
+
+| 條件 | Rhythm (ms) | Rhythm Score | Pitch Score |
+|---|---:|---:|---:|
+| Baseline | 0 | 100 | 100 |
+| +100 cents | 0 | 100 | 0 |
+| +200 cents | 0 | 100 | 0 |
+| −100 cents | 0 | 100 | 0 |
+| 延遲 350 ms | 350 | 14 | 100 |
+
+**實際歌曲 Trace（前 60 秒）**
+
+| 條件 | song6 Rhythm | song2 Rhythm |
+|---|---:|---:|
+| Baseline | 100 | 97 |
+| 整體 −100 cents | 100 | 97 |
+| 整體 +100 cents | 100 | 97 |
+| 整體 +200 cents | 100 | 97 |
+| 延遲 100 ms | 83 | 83 |
+| 延遲 200 ms | 56 | 56 |
+| 延遲 350 ms | 14 | 14 |
+| 延遲 500 ms | 0 | 0 |
+
+- song6 使用 117 個音符、song2 使用 91 個音符。
+- `+200 cents` 對兩首 Rhythm 的影響皆為 **0 分**，Pitch 仍明顯下降。
+- 局部 `detune_25pct`、`scramble` 仍可能引起少量 Rhythm 差異；本次沒有宣稱所有局部音準錯誤都完全與 Rhythm 獨立。
+
+**實際歌曲 Audio（前 60 秒、變調後重新偵測）**
+
+| 條件 | song6 Rhythm | song2 Rhythm | 兩首 `d_rhythm` |
+|---|---:|---:|---:|
+| Baseline | 97 | 97 | 0 |
+| 整體 −100 cents | 97 | 97 | 0 |
+| 整體 −50 cents | 97 | 97 | 0 |
+| 整體 +50 cents | 97 | 97 | 0 |
+| 整體 +100 cents | 97 | 97 | 0 |
+
+- Audio 層級也包含重新偵測誤差；本次已測整體 −100、−50、−25、+25、+50、+100 cents，兩首的 Rhythm 均維持 97。
+- **Audio +200 cents 未測試**；Audio 注入工具本次預設只產生至 +100 cents，不能宣稱 +200 Audio 已通過。
+- 測試輸出保留於本機：`experiments/results/w3_rhythm_fix_song6.csv`、`w3_rhythm_fix_song2.csv`、`w3_rhythm_fix_song6_audio.csv`、`w3_rhythm_fix_song2_audio.csv`；本文件更新不表示這四份 CSV 已進版控。
+
+#### 4. 尚待跨組驗收
+
+- **#3**：接收 E4 v4 CSV 並完成符合實驗規範的正式 LOSO 評估；確認 transductive 對齊是否允許，必要時重新設計嚴格 inductive 流程。
+- **#3／#6**：評估 Expression 對 ±100 cents 移調的不對稱、音訊變調後表現力的異常；不屬本次 Pitch/Rhythm PR 修正範圍。
+- **#4／#6**：在真正固定伴奏 Demo 與不同設備下驗證延遲校正和評分行為。
+- **#5**：完成本文件提交、群組交接、必要的報告圖表與投影片；視需求補做 Audio +200 cents。
+
+## 歷史協作紀錄（截至 2026-12-04；已由 12/05 進度更新取代）
 
 ### #2：延遲敏感度實驗
 
@@ -753,9 +827,9 @@ song2：
 - `delay_2nd_half`：後半段固定時間偏移。
 - `scramble`：部分段落亂唱。
 
-目前兩首歌皆已完成 trace 層級測試。
+兩首歌均已完成 Trace 測試；2026-12-05 另完成 Audio 整體移調測試，詳見上方 12/05 紀錄。
 
-若要將結果存成 CSV，可使用工具的 `--out` 參數；正式輸出檔案與曲線圖仍待整理。
+已使用 `--out` 將 12/05 Trace／Audio 測試另存 CSV；是否提交版本庫及曲線圖整理仍待確認。
 
 ### 6. 已知限制與後續方向
 
@@ -773,11 +847,11 @@ song2：
 
 ---
 
-## W3 下一步
+## 最新待辦（2026-12-05）
 
-1. 將 `scoring/features.py`、`scoring/extract_dataset.py`、`offline/build_features_v3_experimental.py` 和本文件提交 PR。
-2. 通知 #2、#3、#6 全域時間補償修正的驗證結果；待合併後解除其相依。
-3. 保存 song2、song6 錯誤注入 CSV，產生正式曲線圖。
-4. 分析 +200 cents 對 Rhythm 的異常影響，優先釐清原因再修改共用 DTW。
-5. 研究新的 4–8 Hz Vibrato 特徵，交由 #3 評估規則式門檻是否需要重新校準。
-6. 建立無標籤洩漏的正式 Features 參考來源，提供 #3 進行正式 E4 評估。
+1. [ ] 將更新後的 `docs/members/5-powerlun.md` 提交 PR，確保同組能看到 E4／W3 最新狀態。
+2. [ ] 向 #3 交付 E4 v4 資料位置、132 筆／主鍵規格及 **transductive alignment** 限制，確認正式 LOSO 評估方式。
+3. [ ] 與 #3／#6 確認 Expression 移調不對稱是否列為下一個獨立修正項目。
+4. [ ] 視報告需要，確認四份 W3 最新 Trace／Audio CSV 是否須提交至 `experiments/results/`，並補齊對應曲線圖。
+5. [ ] 視需求補做 Audio +200 cents 與實際固定伴奏／跨裝置驗證。
+6. [ ] 整理 #5 的期末報告素材：Offline Pipeline、獨立原唱 Features、W3 時間／Pitch-Rhythm 修正與驗證限制。
