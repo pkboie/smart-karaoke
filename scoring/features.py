@@ -278,6 +278,16 @@ def estimate_key_shift(ref, usr, max_shift=12, max_lag=30):
 
 # ---------- 3 & 4. 特徵 ----------
 
+def _relative_pitch_for_dtw(curve):
+    """Remove global pitch center for timing alignment only."""
+    curve = np.asarray(curve, dtype=float)
+    valid = np.isfinite(curve)
+
+    if not valid.any():
+        return curve.copy()
+
+    return curve - float(np.median(curve[valid]))
+
 def extract_features(
     song,
     frames,
@@ -315,7 +325,11 @@ def extract_features(
         key_shift = 0
 
     usr_aligned = usr - key_shift
-    path = banded_dtw(ref, usr_aligned, band)
+    path = banded_dtw(
+        _relative_pitch_for_dtw(ref),
+        _relative_pitch_for_dtw(usr),
+        band,
+    )
 
     ref_to_usr = {}
     for i, j in path:
