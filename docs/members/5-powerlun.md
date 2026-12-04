@@ -1,19 +1,25 @@
-
 # #5：離線處理與特徵工程（Offline Pipeline & Feature Engineering）
 
-> 最後更新：2026-11-28  
+> 最後更新：2026-12-04
 > 負責人：powerlun
 
 ## 目前在做
 
-- Branch：`experiment/reference-singer-comparison`（Key Shift 修復待提交／PR 合併；以 GitHub 最新狀態為準）
+- 工作分支：`fix/demo-global-offset-w3`（W3 全域時間補償修正；尚待提交 PR／合併，以 GitHub 實際狀態為準）。
 - 目前重點：
-  - 已產生 `features_v3_experimental.csv`（132 筆，最高分 Singer 參考，含八度與 Key Shift 處理），#3 已完成探索性訓練比較。
-  - 修復共用 `extract_features()` 對固定伴奏 Demo 的 Key Shift 副作用，待提交／合併修正。
-  - 待建立**不利用測試歌曲標籤**的正式參考來源，才能提供無標籤洩漏的 E4 評估。
-  - 兩首正式 Demo 的音檔與 JSON 已合併至 `master`，但 E1 人工 Pitch Ground Truth 尚待完成。
+  - 已完成 W3 第一項修正：為 `extract_features()` 新增 `apply_global_offset=False`，避免固定伴奏 Demo 自動補償演唱者的整體時間偏移。
+  - 已在 song6 前 60 秒、song2 前 105 秒執行 trace 層級錯誤注入，確認整段延遲 100–500 ms 時 Rhythm 分數會合理下降。
+  - 已確認兩首歌曲在固定延遲注入下，Pitch、Contour、Expression 沒有受到明顯影響。
+  - 已保留 Acapella 離線資料的全域時間補償：`apply_global_offset=True`，不改動既有 Key Shift、DTW 或各面向特徵公式。
+  - 已完成 Python 語法檢查、`simulate_singing.py`、`check_inject.py` 及 `git diff --check`。
+  - 目前仍有整段 +200 cents 音高偏移連帶使 Rhythm 大幅下降的問題，需要後續獨立分析。
+  - 待將 W3 修正及實驗結果提交 PR，解除 #2、#3、#6 對全域時間補償修正的相依。
+  - 待建立**不利用測試歌曲標籤**的正式參考來源，提供無標籤洩漏的 E4 評估。
+  - 待研究 4–8 Hz 顫音頻帶特徵，並與 #3 協作校準 Expression 評分。
 
 ## 本週目標（對照 PROJECT_PLAN.md）
+
+### W1–W2 已完成項目
 
 - [x] 完成 DTW 對齊與移調估計的初步實作。
 - [x] 支援直接從 Arrow 資料集讀取音訊。
@@ -30,10 +36,43 @@
 - [x] 六首歌 Singer 0 與高分 Singer 參考對照診斷。
 - [x] 產生 `features_v3_experimental.csv`（132 筆，實驗用途）。
 - [x] 模擬測試確認固定伴奏 Demo 關閉 Key Shift 後，偏高半音恢復扣分。
-- [ ] 將 Demo／離線 Key Shift 分流修正合併至 `master`。
+- [x] 將 Demo／離線 Key Shift 分流修正合併至 `master`（PR #31／#32）。
+- [x] 完成第二首正式 Demo song2 的初步版本，音檔及 JSON 已合併至 `master`（仍可持續改善參考資料）。
+
+### W3 新工作安排：錯誤注入與系統驗證
+
+依照 W3 新提案，主要實驗方法從大量自錄改為控制式錯誤注入，少量真人錄音保留給 Demo 示意。
+
+#5 的主要工作改為：
+
+- [x] 確認 #6 的 `experiments/inject_errors.py` 已合併至 `master`。
+- [x] 新增 `apply_global_offset=False`，讓固定伴奏 Demo 不再自動補償整段演唱延遲。
+- [x] 在 Acapella 離線特徵提取路徑保留 `apply_global_offset=True`。
+- [x] 完成 song6 前 60 秒的 trace 層級錯誤注入。
+- [x] 完成 song2 前 105 秒的 trace 層級錯誤注入。
+- [x] 驗證兩首歌曲整段延遲 100／200／350／500 ms 時 Rhythm 分數下降。
+- [x] 驗證 Pitch Shift、局部音高偏移、後半段延遲與 Scramble 等注入條件。
+- [x] 完成基本回歸測試與語法檢查。
+- [ ] 將 `apply_global_offset` 修正及本文件提交 PR 並合併至 `master`。
+- [ ] 將 song2／song6 注入結果保存為正式 CSV。
+- [ ] 製作「錯誤大小 → 各面向分數」曲線圖。
+- [ ] 分析大幅 Pitch Shift 導致 Rhythm 扣分的問題，避免直接重寫 DTW 造成回歸。
+- [ ] 完成必要的音訊層級錯誤注入與 trace 層級比較。
+- [ ] 檢查 #6 PR #38 的 `song6/song.json`、`scoring/pitch_utils.py` 時間修正與離線處理的相容性。
+- [ ] 研究 4–8 Hz Vibrato 頻帶能量特徵。
 - [ ] 建立標籤獨立的正式 Features 參考方案並重跑無洩漏評估。
-- [ ] 完成正式 song6 的完整歌詞與參考音高校正。
-- [x] 完成第二首正式 Demo song2 的初步版本，音檔及 JSON 已合併至 `master`（仍待音高校正）。
+
+### W3 工作分工變更
+
+| 項目 | 原本 W3 | 新版 W3 |
+|---|---|---|
+| 主要驗證資料 | 真人自錄五種演唱條件 | song2、song6 錯誤注入 |
+| 測試方式 | 比較不同唱法的評分 | 注入已知錯誤大小並觀察分數 |
+| 共用工具 | 依賴自錄與 trace | #6 提供 `inject_errors.py` |
+| #5 核心工作 | 驗證錯誤是否扣在對應面向 | 執行注入、分析曲線並修正 `features.py` |
+| 主要技術問題 | 特徵與評分是否合理 | 全域時間補償、Pitch/Rhythm 干擾 |
+| 交付內容 | 自錄測試結果 | CSV、曲線圖、修正 PR |
+| 正式 E4 | 無標籤洩漏 Features | 維持獨立工作線，不因注入實驗取消 |
 
 ## 已完成
 
@@ -176,21 +215,393 @@
 | 拖拍 350ms | 71 | 100 |
 | 亂唱 | 18 | 4 |
 
-- 因此 Demo 規則式評分的半音偏移懲罰在**本機模擬測試**已恢復；仍需 PR 合併及跨機驗收。**未因這次分流修復重生 v3 CSV**：v3 原先就有啟用 Key Shift，當前修改是把兩種呼叫場景明確分離。
+- 因此 Demo 規則式評分的半音偏移懲罰在**本機模擬測試**已恢復；後續 PR #31／#32 已將分流修正合併至 `master`。
+- **未因這次分流修復重生 v3 CSV**：v3 原先就有啟用 Key Shift，修改是把兩種呼叫場景明確分離。
 
 #### 4. 正式 Demo 交付現況
 
 - `data/songs/song6/`：《月亮代表我的心》，前 60 秒歌詞／音高已有展示候選。
 - `data/songs/song2/`：《我只在乎你》，約 105 秒歌詞／音高候選；`song.json`、`lyrics_timing.json`、`vocals.wav`、`accompaniment.wav` 已合併到 `master`。
-- 兩首仍以自動 pYIN 產生的參考音高為主，**尚不是 E1 要求的獨立人工音高校正 Ground Truth**。
+- 兩首仍以自動 pYIN 產生的參考音高為主，不能直接視為獨立人工標註 Ground Truth。
+- 最新 E1 計畫已改為 MIR-1K，因此兩首 Demo 歌曲不再承擔原先 E1 人工 Pitch Ground Truth 的交付需求。
+
+### 2026-12-04：W3 Global Time Offset 修正與錯誤注入驗證
+
+#### 1. 問題背景
+
+W3 新提案改用錯誤注入驗證不同演唱錯誤對評分面向的影響。
+
+#6 在 song6 的原型測試中發現：
+
+- `delay_all 100 ms`：Rhythm 83。
+- `delay_all 200 ms`：Rhythm 100。
+- `delay_all 350 ms`：Rhythm 100。
+- `delay_all 500 ms`：Rhythm 100。
+
+整段演唱明顯延遲，但 Rhythm 仍可能是滿分。
+
+推測原因為 `scoring/features.py` 的 `estimate_time_offset()` 把固定延遲視為整體錄音起點不同，並自動補償。
+
+對 Acapella 離線資料而言，起唱時間可能不同，保留全域對齊有其用途；但固定伴奏 Karaoke Demo 不應無條件補掉演唱者的整體拖拍。
+
+因此決定比照 `apply_key_shift` 的方式，將 Demo 與 Offline 的時間補償行為分離。
+
+#### 2. 程式修改
+
+本次只修改三個檔案：
+
+**`scoring/features.py`**
+
+在 `extract_features()` 新增：
+
+```python
+def extract_features(
+    song,
+    frames,
+    offset_ms=0.0,
+    apply_key_shift=False,
+    apply_global_offset=False,
+):
+```
+
+將原本無條件執行的：
+
+```python
+offset_sec = estimate_time_offset(ref, usr_full)
+```
+
+改為：
+
+```python
+offset_sec = (
+    estimate_time_offset(ref, usr_full)
+    if apply_global_offset else 0.0
+)
+```
+
+**`scoring/extract_dataset.py`**
+
+兩個離線提取位置明確傳入：
+
+```python
+apply_key_shift=True,
+apply_global_offset=True,
+```
+
+**`offline/build_features_v3_experimental.py`**
+
+同樣在離線呼叫中加入：
+
+```python
+apply_global_offset=True
+```
+
+不同場景設定如下：
+
+| 場景 | `apply_key_shift` | `apply_global_offset` |
+|---|---|---|
+| Karaoke Demo | `False` | `False` |
+| Acapella Offline | `True` | `True` |
+
+其他呼叫位置維持原本預設行為，不修改 `backend/app.py`、DTW 成本、Key Shift 演算法或四類特徵公式。
+
+設備延遲仍由原本的 `offset_ms` 處理，不與演唱者的整體時間偏移混為一談。
+
+本次沒有重新產生 v3 CSV，也沒有改動已存在的特徵資料檔案。
+
+#### 3. 基本回歸測試
+
+已在 Windows 11 PowerShell、專案 Python 虛擬環境執行：
+
+```powershell
+.venv\Scripts\python.exe -m py_compile scoring/features.py scoring/extract_dataset.py offline/build_features_v3_experimental.py
+
+.venv\Scripts\python.exe tests/simulate_singing.py
+
+.venv\Scripts\python.exe tests/check_inject.py
+
+git diff --check
+```
+
+結果：
+
+- Python Compile：PASS。
+- `tests/check_inject.py`：全部 PASS。
+- `git diff --check`：PASS。
+- `tests/simulate_singing.py`：正常完成。
+
+小星星回歸測試結果：
+
+| 條件 | Overall | Pitch | Rhythm | Contour | Expression |
+|---|---:|---:|---:|---:|---:|
+| 正常唱 | 93 | 100 | 100 | 100 | 54 |
+| 偏高半音 | 50 | 0 | 83 | 100 | 63 |
+| 拖拍 350 ms | 72 | 100 | 14 | 100 | 54 |
+| 亂唱 | 15 | 4 | 0 | 49 | 23 |
+
+正常唱仍為最高分，偏高半音主要扣 Pitch，拖拍主要扣 Rhythm。
+
+與 11/28 的結果相比，部分總分及 Expression 數值不同，因為期間 `master` 已包含 #3 的規則式評分門檻調整；不能將所有數值差異歸因於本次 `apply_global_offset` 修正。
+
+Git Diff 顯示：
+
+```text
+offline/build_features_v3_experimental.py |  9 ++++++++-
+scoring/extract_dataset.py                |  7 ++++++-
+scoring/features.py                       | 13 +++++++++++--
+3 files changed, 25 insertions(+), 4 deletions(-)
+```
+
+本次修改維持在預期範圍內。
+
+#### 4. song6 錯誤注入實驗
+
+執行：
+
+```powershell
+.venv\Scripts\python.exe experiments/inject_errors.py --song song6 --seconds 60
+```
+
+資料：
+
+- 歌曲：song6《月亮代表我的心》。
+- 範圍：前 60 秒。
+- 參考音符：117 個。
+- 注入層級：Trace。
+- Baseline：Overall 92、Pitch 83、Rhythm 100、Contour 97、Expression 94。
+
+**固定延遲測試**
+
+| Delay | Overall | Pitch | Rhythm | Contour | Expression |
+|---|---:|---:|---:|---:|---:|
+| 0 ms | 92 | 83 | 100 | 97 | 94 |
+| 100 ms | 87 | 83 | 83 | 97 | 94 |
+| 200 ms | 81 | 83 | 56 | 97 | 94 |
+| 350 ms | 70 | 83 | 14 | 97 | 94 |
+| 500 ms | 67 | 83 | 0 | 97 | 94 |
+
+修正後，固定延遲由 100 增加到 500 ms 時，Rhythm 從 83 逐步下降至 0。
+
+Pitch、Contour、Expression 在這組測試中保持不變，符合「時間錯誤主要影響 Rhythm」的預期。
+
+**Pitch Shift 測試**
+
+| Shift | Pitch | Rhythm | Contour |
+|---|---:|---:|---:|
+| -100 cents | 12 | 83 | 82 |
+| -50 cents | 43 | 100 | 97 |
+| -25 cents | 70 | 100 | 97 |
+| +25 cents | 78 | 100 | 96 |
+| +50 cents | 60 | 100 | 97 |
+| +100 cents | 19 | 97 | 87 |
+| +200 cents | 17 | 0 | 65 |
+
+觀察：
+
+- ±25／50 cents 主要造成 Pitch 下降，Rhythm 保持 100。
+- +100 cents 時 Rhythm 僅下降 3 分。
+- +200 cents 時 Rhythm 降為 0，仍有極端音高錯誤連帶影響節奏的問題。
+- -100 cents 時 Rhythm 下降 17 分，顯示不同方向的移調仍有不對稱現象。
+
+**局部音高偏移**
+
+| Condition | Pitch | Rhythm | Contour |
+|---|---:|---:|---:|
+| Baseline | 83 | 100 | 97 |
+| 25% notes -100 cents | 69 | 100 | 90 |
+| 25% notes +100 cents | 69 | 100 | 89 |
+
+局部唱偏時 Pitch／Contour 下降，Rhythm 維持 100，沒有出現嚴重節奏錯配。
+
+**後半段延遲**
+
+| Delay | Rhythm |
+|---|---:|
+| 100 ms | 83 |
+| 200 ms | 56 |
+| 350 ms | 14 |
+
+**部分段落亂唱**
+
+| Scramble | Pitch | Rhythm | Contour |
+|---|---:|---:|---:|
+| 20% | 71 | 100 | 86 |
+| 50% | 26 | 100 | 57 |
+
+亂唱比例增加時，Pitch 與 Contour 均明顯下降。
+
+#### 5. song2 錯誤注入實驗
+
+執行：
+
+```powershell
+.venv\Scripts\python.exe experiments/inject_errors.py --song song2 --seconds 105
+```
+
+資料：
+
+- 歌曲：song2《我只在乎你》。
+- 範圍：前 105 秒。
+- 參考音符：202 個。
+- 注入層級：Trace。
+- Baseline：Overall 83、Pitch 81、Rhythm 97、Contour 93、Expression 50。
+
+**固定延遲測試**
+
+| Delay | Overall | Pitch | Rhythm | Contour | Expression |
+|---|---:|---:|---:|---:|---:|
+| 0 ms | 83 | 81 | 97 | 93 | 50 |
+| 100 ms | 79 | 81 | 83 | 93 | 50 |
+| 200 ms | 72 | 81 | 56 | 93 | 50 |
+| 350 ms | 62 | 81 | 14 | 93 | 50 |
+| 500 ms | 58 | 81 | 0 | 93 | 50 |
+
+song2 也呈現隨固定延遲增加，Rhythm 分數持續下降的結果。
+
+Pitch、Contour、Expression 在這組測試中沒有改變。
+
+**Pitch Shift 測試**
+
+| Shift | Pitch | Rhythm | Contour |
+|---|---:|---:|---:|
+| -100 cents | 11 | 83 | 82 |
+| -50 cents | 46 | 97 | 93 |
+| -25 cents | 67 | 100 | 93 |
+| +25 cents | 75 | 97 | 91 |
+| +50 cents | 59 | 97 | 90 |
+| +100 cents | 22 | 97 | 85 |
+| +200 cents | 6 | 14 | 62 |
+
+觀察：
+
+- ±25／50 cents 主要影響 Pitch，Rhythm 變化很小。
+- +100 cents 時 Rhythm 維持 97。
+- +200 cents 時 Rhythm 從 97 降到 14，仍存在 Pitch/Rhythm 互相干擾。
+
+**局部音高偏移**
+
+| Condition | Pitch | Rhythm | Contour |
+|---|---:|---:|---:|
+| Baseline | 81 | 97 | 93 |
+| 25% notes -100 cents | 72 | 97 | 90 |
+| 25% notes +100 cents | 67 | 97 | 88 |
+
+**後半段延遲**
+
+| Delay | Rhythm |
+|---|---:|
+| 100 ms | 97 |
+| 200 ms | 69 |
+| 350 ms | 28 |
+
+song2 在後半段延遲 100 ms 時未出現明顯扣分，但 200／350 ms 時開始下降。
+
+**部分段落亂唱**
+
+| Scramble | Pitch | Rhythm | Contour |
+|---|---:|---:|---:|
+| 20% | 65 | 97 | 76 |
+| 50% | 19 | 97 | 62 |
+
+亂唱比例增加時，Pitch 與 Contour 下降，Rhythm 維持原分數。
+
+#### 6. song2／song6 固定延遲比較
+
+| Fixed Delay | song6 Rhythm | song2 Rhythm |
+|---|---:|---:|
+| 0 ms | 100 | 97 |
+| 100 ms | 83 | 83 |
+| 200 ms | 56 | 56 |
+| 350 ms | 14 | 14 |
+| 500 ms | 0 | 0 |
+
+兩首真歌均觀察到：
+
+- 整段固定延遲會造成 Rhythm 分數下降。
+- 延遲增加時，Rhythm 分數呈下降趨勢。
+- Pitch、Contour、Expression 未因固定延遲而改變。
+- 目前結果支持 `apply_global_offset=False` 能解決 W3 問題 1 在這兩個樣本上的表現。
+
+這些數據是固定原唱 trace 的控制式注入結果，**不是大量真人演唱的統計結論**。
+
+此外，目前僅完成 trace 層級的兩首歌曲驗證，尚未完成全部 Audio Level 測試。
+
+#### 7. 目前尚未解決的問題
+
+**問題 2：極端 Pitch Shift 連帶影響 Rhythm**
+
+| Condition | song6 Rhythm Change | song2 Rhythm Change |
+|---|---:|---:|
+| +50 cents | 0 | 0 |
+| +100 cents | -3 | 0 |
+| +200 cents | -100 | -83 |
+| 25% notes +100 cents | 0 | 0 |
+
+目前可以確認：
+
+- 一般音高偏移與局部唱偏，大多主要影響 Pitch。
+- 整段 +200 cents 仍可能導致 Rhythm 大幅下降。
+- 此問題可能涉及 DTW 音高成本、音符配對與音訊層級變調後的 Pitch Detection。
+- #6 先前的音訊層級實驗也觀察到，變調後重新偵測可能放大 Rhythm 誤差。
+
+後續建議：
+
+1. 分別比較 Trace Level 與 Audio Level。
+2. 使用 song2／song6 觀察同一注入條件下的差異。
+3. 檢查極端音高偏移時 DTW 的配對路徑。
+4. 在有足夠證據前，不直接修改共用 DTW 核心演算法。
+
+本次 PR 不包含問題 2 的修正。
+
+#### 8. 本次 W3 修正的限制
+
+- `apply_global_offset=False` 已在兩首歌曲的 trace 注入中呈現預期效果。
+- 仍需要在真正的固定伴奏 Demo、設備延遲校正及其他錄音條件下驗證。
+- DTW 仍可能吸收部分局部時間誤差。
+- 不能將兩首歌曲的結果直接推論至所有歌曲與所有裝置。
+- `offset_ms` 設備延遲參數仍保留原有行為，這次沒有修改延遲校正演算法。
+- 尚未新增 4–8 Hz Vibrato 特徵。
+- 尚未完成正式 E4 無標籤洩漏參考旋律。
 
 ## 卡住／需要別人
 
-- **#3：** 現有 v3 僅可用於探索性模型分析；正式 E4 需要獨立於測試歌曲 Labels 的參考旋律及重新評估，不能把 v3 的 LOSO 當最終成績。
-- **#4／整合：** 待 Key Shift 分流修正合併 `master` 後，在其他設備確認固定伴奏 Demo 的半音偏移仍會扣分；正式展示暫沿用經測試的規則式評分。
-- **#5：** 評估原唱人聲參考的歌曲版本相容性，或設計其他不依賴測試標籤的參考選擇流程，再產生後續正式 Features。
-- **E1：** song2、song6 需完成各 30～60 秒的獨立人工音高標註；自動 pYIN 候選不能直接作 Ground Truth。
-- **特徵改進：** `expression.vibrato_cents` 仍可能將不穩定音高抖動當成顫音；後續考慮 4–8 Hz 頻帶能量與穩定有聲區間限制。
+### #2：延遲敏感度實驗
+
+- #2 已完成 E2 的主要效能量測。
+- #2 表示願意使用 `inject_errors.py` 分析延遲補償誤差對評分的影響。
+- 目前 #5 已完成 `apply_global_offset` 本機修正與 song2／song6 測試。
+- **待修正 PR 合併至 master 後，通知 #2 可以開始延遲敏感度實驗。**
+
+### #3：規則式評分、Vibrato 與正式 E4
+
+- #3 已調整 Expression 的現行 `vibrato_cents` 規則式門檻，處理先前原唱表現力僅 22 分的問題。
+- 新版測試中 song6 Baseline Expression 為 94，song2 為 50；不同歌曲仍有差異，不宜僅憑單首判定整體 Expression 已完全校準。
+- #3 等待 #5 研究 4–8 Hz Vibrato 特徵後，再評估是否重新調整尺度與規則門檻。
+- 現有 v3 僅能用於探索性分析；正式 E4 仍需要獨立於測試歌曲 Labels 的參考旋律。
+
+### #4／Demo 整合
+
+- 固定伴奏 Demo 的 Key Shift 補償已關閉。
+- W3 新增的全域時間補償修正尚待合併。
+- PR 合併後應在實際 Demo 中確認固定延遲可被正確評分，且設備延遲校正不受影響。
+- 正式展示仍需保留少量真人示意，不能只依賴程式注入結果。
+
+### #6：錯誤注入與 Pitch Timing
+
+- #6 已交付 `experiments/inject_errors.py`，#5 已使用該工具完成兩首歌曲 trace 層級注入。
+- PR #38 修正 `detect_pitch()` 的時間計算方式，並調整 song6 的音符時間。
+- 後續如果重新產生離線 Acapella 資料，`build_arrow_references.py` 與 `extract_dataset.py` 應使用一致的 `detect_pitch()` 版本；只重跑其中一個，可能造成參考與特徵時間基準不一致。
+- song6 修正後即時畫面與結果頁仍有部分分數差距，需留意短音符與 DTW 配對問題。
+- #6 提到 `abs_cent_error` 與有號中位數在顫音情境下可能產生不同命中率；此問題與 #3／#5 的後續 Pitch／Expression 設計有關。
+
+### #5：接下來工作
+
+- 提交並合併全域時間補償修正 PR。
+- 保存正式注入結果 CSV、繪製曲線圖。
+- 釐清 +200 cents 時 Rhythm 異常下降的原因。
+- 研究 4–8 Hz 顫音頻帶能量。
+- 完成不依賴人工標籤的參考方案及正式 Features。
+- 將新結果與限制持續更新於本文件。
 
 ## 筆記
 
@@ -207,6 +618,32 @@
 - `scoring/extract_dataset.py`
 - `offline/build_arrow_references.py`
 
+W3 後應區分兩種路徑：
+
+**Offline Acapella**
+
+`Arrow Audio → pYIN → Global Offset Correction → Key Shift Correction → DTW → Features CSV`
+
+設定：
+
+```python
+apply_key_shift=True
+apply_global_offset=True
+```
+
+**Fixed-key Karaoke Demo**
+
+`Live Trace → Device Latency Correction → DTW → Rule-based Scores`
+
+設定：
+
+```python
+apply_key_shift=False
+apply_global_offset=False
+```
+
+兩者共用 Feature Extraction 核心，但採用不同的全域補償設定。
+
 ### 2. 特徵資料格式
 
 第一版：
@@ -216,6 +653,10 @@
 第二版：
 
 `data/features/features_v2.csv`
+
+第三版（探索性）：
+
+`data/features/features_v3_experimental.csv`
 
 第二版包含：
 
@@ -260,7 +701,14 @@ Expression 訓練目標：
 python offline/align_lyrics.py
 ```
 
-目前正式 song6 約 205 秒，前 60 秒已加入初步對齊歌詞；完整人工音高校正仍未完成。
+目前正式 song6 約 205 秒，前 60 秒已加入初步對齊歌詞；完整版仍可持續改善自動參考音高與歌詞時間。
+
+2026-12-02，#6 於 PR #38 修正 song6 音符時間漂移：
+
+- `detect_pitch()` 使用實際 hop 時間，不再將約 9.977 ms 當作 10 ms。
+- song6 `song.json` 音符時間已按比例修正。
+- song2 不需要相同修正。
+- 此修正與即時畫面音符時間判斷有關，後續離線資料重跑時也需維持一致版本。
 
 ### 4. Acapella 與正式 Demo 的區別
 
@@ -269,11 +717,67 @@ python offline/align_lyrics.py
 
 兩者來源及用途不同，不能混用。
 
-### 5. 已知限制與後續方向
+W3 增加的分流原則：
+
+| 行為 | Offline Acapella | Karaoke Demo |
+|---|---|---|
+| Global Key Shift Correction | 啟用 | 關閉 |
+| Global Time Offset Correction | 啟用 | 關閉 |
+| Device Latency Calibration | 不適用於離線資料 | 透過 `offset_ms` 處理 |
+| DTW Alignment | 保留 | 保留 |
+| Pitch／Rhythm／Contour／Expression | 保留 | 保留 |
+
+### 5. W3 錯誤注入工具
+
+使用 #6 提供的：
+
+`experiments/inject_errors.py`
+
+song6：
+
+```powershell
+.venv\Scripts\python.exe experiments/inject_errors.py --song song6 --seconds 60
+```
+
+song2：
+
+```powershell
+.venv\Scripts\python.exe experiments/inject_errors.py --song song2 --seconds 105
+```
+
+實驗類型：
+
+- `shift_all`：整段 Pitch Shift。
+- `detune_25pct`：25% 音符局部唱偏。
+- `delay_all`：整段固定時間偏移。
+- `delay_2nd_half`：後半段固定時間偏移。
+- `scramble`：部分段落亂唱。
+
+目前兩首歌皆已完成 trace 層級測試。
+
+若要將結果存成 CSV，可使用工具的 `--out` 參數；正式輸出檔案與曲線圖仍待整理。
+
+### 6. 已知限制與後續方向
 
 - 代理參考旋律可能造成 Singer 0 的自我參考偏差。
 - 不同歌手可能演唱不同長度的片段，部分時間對齊結果仍可能不可靠。
 - 目前移調估計偏保守，尚未確認能穩定辨識真正的升降 Key。
 - 實驗性 v3 使用評分標籤挑選高分參考歌手，已明確標示 Label Leakage，**不得作為正式無洩漏 E4 結果**。
 - #3 已完成探索性 v3 比較；接下來應以無標籤洩漏的參考來源重做正式 E4 評估。
-- 持續改善正式 Demo 的參考音高、歌詞時間對齊與 E1 人工標註。
+- 新版 E1 使用 MIR-1K，不再要求 song2、song6 的獨立人工 Pitch Ground Truth 作為 E1 交付。
+- `apply_global_offset=False` 已在 song2、song6 的控制式錯誤注入中驗證有效，但尚需完成 PR 合併與實際 Demo 驗收。
+- 固定延遲與後半段拖拍的測試結果不完全相同，不應將兩者視為同一種演唱錯誤。
+- 大幅 Pitch Shift 仍可能造成 Rhythm 異常下降，需要分開分析 DTW 與 Pitch Detection 的影響。
+- `expression.vibrato_cents` 仍可能將不穩定音高抖動當成顫音；後續考慮 4–8 Hz 頻帶能量與穩定有聲區間限制。
+- 持續改善正式 Demo 的參考音高、歌詞時間對齊與跨裝置判分一致性。
+
+---
+
+## W3 下一步
+
+1. 將 `scoring/features.py`、`scoring/extract_dataset.py`、`offline/build_features_v3_experimental.py` 和本文件提交 PR。
+2. 通知 #2、#3、#6 全域時間補償修正的驗證結果；待合併後解除其相依。
+3. 保存 song2、song6 錯誤注入 CSV，產生正式曲線圖。
+4. 分析 +200 cents 對 Rhythm 的異常影響，優先釐清原因再修改共用 DTW。
+5. 研究新的 4–8 Hz Vibrato 特徵，交由 #3 評估規則式門檻是否需要重新校準。
+6. 建立無標籤洩漏的正式 Features 參考來源，提供 #3 進行正式 E4 評估。
