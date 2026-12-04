@@ -1,11 +1,11 @@
 # #6 pkboie：即時判分、音高準確度
 
-> 最後更新：2026-12-02（錯誤注入工具、前後端一致性、難度門檻分析、修正 detect_pitch 時間漂移）
+> 最後更新：2026-12-04（E1、W3 報告段落完成：`report/`，PR #46、#47）
 
 ## 目前在做
 
-- 沒有進行中的 branch（PR #35～#38 都已 merge）
-- 內容：W3 #6 的三項交付（錯誤注入、前後端一致性、難度門檻）和時間漂移修正都已完成；接下來 E1 定稿與報告段落（12/04）
+- 沒有進行中的 branch（PR #46、#47 都已 merge）
+- 內容：W3 的實驗和報告都已完成；接下來 12/08 交實驗投影片給 #2
 
 ## 本週目標（對照 PROJECT_PLAN.md）
 
@@ -24,7 +24,11 @@
 - [x] `experiments/inject_errors.py`（PR #35，12/02，比預定晚 1 天）
 - [x] 前後端一致性 + 前端判斷窗修正（PR #36）
 - [x] 難度門檻分析（PR #37）；過程中發現並修正 `detect_pitch()` 時間漂移（PR #38，song6 song.json 曲尾晚 466 ms）
-- [ ] E1 定稿、報告補「範圍調整」（12/04）
+- [x] E1 定稿、報告補「範圍調整」（PR #46，12/04）
+- [x] W3 三項結果報告段落；錯誤注入用最新 master 重跑（PR #47，12/04）
+- [ ] 12/08：實驗投影片（英文，圖 + 一句結論）交給 #2
+- [ ] 12/15：Q&A 題庫 2 題
+- [ ] 12/14、12/16：彩排
 
 ## 已完成
 
@@ -57,8 +61,12 @@
 - 2026-12-02：**前後端一致性**（PR #36）：`experiments/frontend_replay.mjs`（headless Chrome 虛擬麥克風）、`experiments/frontend_consistency.py`；前端判斷窗改成前後各放寬 50 ms（拿掉跳開頭 80 ms）
 - 2026-12-02：**難度門檻分析**（PR #37）：`experiments/difficulty_threshold.py` → `experiments/results/difficulty_threshold.png`
 - 2026-12-02：**修正 `detect_pitch()` 時間漂移**（PR #38）：22050 Hz 時 hop = round(220.5) = 220 樣本（9.977 ms），以前時間寫成 `arange(n) * 0.01` → 每秒多 2.27 ms。`offline/make_song.py` 用 22050 Hz 產生 song6 的 song.json → 音符在 60 s 晚 136 ms、曲尾（205 s）晚 466 ms。改成 `arange(n) * hop / sr`，song6 所有音符時間 × 220/220.5（歌詞不動）；`tests/check_pitch_times.py`（舊寫法 22050 Hz 失敗）。song2 檢查過沒有漂移；MIR-1K 16 kHz（hop 剛好 160）→ E1 不受影響
+- 2026-12-04：**E1 報告段落**（PR #46）：`report/e1_pitch_accuracy.qmd`／`.html`（Quarto，直接用瀏覽器開 html）；含範圍調整、限制（E1 和 E3 用不同的 100 段）
+- 2026-12-04：**W3 報告段落**（PR #47）：`report/w3_scoring_validation.qmd`／`.html`、`report/make_inject_tables.py`（從 CSV 產生上色的注入結果表）。錯誤注入用 master `338363a`（含 #42）重跑：song6 60 s、song2 105 s × trace／音訊層級 → `experiments/results/inject_song{6,2}_{trace,audio}.csv`；trace 層級和 #5 的 `*_w3_trace.csv` 完全相同
 
 ## W3 結果（2026-12-02，song6 前 60 秒、117 個音符；**已用修正時間後的 song6**）
+
+> 完整版（含 song2、音訊層級、上色表格）見 `report/w3_scoring_validation.html`
 
 ### 錯誤注入（`inject_errors.py`，數字是和 baseline 相比的差）
 
@@ -67,7 +75,7 @@
 | 整段 ±25 / ±50 / ±100 cent | −5～−13 / −23～−40 / −64～−71 | 0～−17 | 0～−15 | ✓ 主要扣音準 |
 | 整段 +200 cent | −66 | −100 | −32 | ✗ 問題 2 |
 | 局部唱偏 25% ±100 | −14 | 0 | −7～−8 | ✓ |
-| 整段延遲 100 / ≥200 ms | 0 | −17 / 0 | 0 | ✗ 問題 1（等 `apply_global_offset=False`） |
+| 整段延遲 100 / 200 / 350 / 500 ms | 0 | −17 / −44 / −86 / −100 | 0 | ✓（12/04 重跑；#42 關掉整首時間補償前是 −17 / 0 / 0 / 0） |
 | 後半段拖拍 100 / 200 / 350 ms | −1 | −17 / −44 / −86 | 0 | ✓ |
 | 亂唱 20% / 50% | −12 / −57 | 0 | −11 / −40 | ✓ |
 | 音訊層級 ±100 cent（pitchy） | −55～−66 | −44～−58 | −16～−17 | trace 層級節奏只有 −3～−17 → 問題 2 主要在「變調 → 重新偵測」 |
@@ -206,10 +214,10 @@ uv pip install --python .venv torchcrepe
 
 ## 卡住／需要別人
 
-- **#1**：E3 的 MIR-1K 結果可直接參考（上表，`e1_mir1k_100_snr.csv`，同一批 100 段）。耳機 vs. 喇叭改成模擬為主（PROJECT_PLAN 第 9 節）。`pitch_benchmark.py` 現在需要 `psutil`，跑之前請重新 `pip install -r requirements.txt`
-- **#2**：E2 請把耗時和記憶體**分開跑**：開 `--profile-memory` 時 YIN、pYIN 會慢 2 倍多（Demo 實測 YIN 16 → 31 ms/s），pitchy 不受影響。耗時用 `--limit 100`（同 E1 的段）跑 3 次取中位數；第一段有暖機（YIN 38 ms，之後 2–3 ms）
+- **#1**：E1 和 E3 用的是**不同的 100 段**（只有 43 段重疊），趨勢一致（例：pYIN 5 dB E1 0.596、E3 0.617）；報告和投影片引用時請註明是哪一份
 - **#4**：真人示意 6 段請同時存音檔，可以用 `experiments/frontend_consistency.py` 的流程重播。PR #38（已 merge）修正 song6 song.json 時間漂移（曲尾原本晚 466 ms）後，原唱困難模式 94%，UI 不用另外加說明
-- **#5**：`inject_errors.py` 已 merge（`--song song2 --seconds <秒數>` 可直接跑）；`apply_global_offset` 合併後我重跑整段延遲那幾列
+- **#5**：問題 2 仍在（12/04 重跑）：trace +200 cent 節奏 −83～−100；音訊層級 ±100 cent 節奏 −14～−58。song2 後半段拖拍 100 ms 完全不扣（song6 −17）
+- **#3、#5**：song6 表現力在整首偏移時不穩：−100 cent −35、+100 cent −4、亂唱 50% −33；音訊層級變調反而 +9。原因未查
 - **#5**：E1 不需要 demo 歌了，不用為了 E1 修音高 👍
 - **#5**：PR #38（已 merge）改了你的 `data/songs/song6/song.json`（音符時間 × 220/220.5，歌詞沒動）和 `scoring/pitch_utils.py` 的 `detect_pitch()` 時間計算，請幫忙看。之後用 `offline/make_song.py` 重新產生的歌就不會再漂移
 - **#5**：結果頁和演唱畫面困難模式差 7～13 點，主要來自 DTW 在短音符對錯格子（見「前後端一致性」），和問題 2 一起看
@@ -218,7 +226,7 @@ uv pip install --python .venv torchcrepe
 
 ## 接下來
 
-- 12/04：E1 定稿，報告補上「範圍調整」的說明；W3 三項結果整理成報告段落
-- #4 真人示意 6 段（12/04）交來後：用 `frontend_replay.mjs` 重播，檢查真人歌聲的演唱畫面 vs. 結果頁
-- `apply_global_offset` 合併後：重跑 `inject_errors.py` 整段延遲；song2 重跑注入與一致性
+- 12/08：實驗投影片交給 #2（E1 雜訊曲線 + 一句結論；W3 要不要放一張和 #2 討論）
+- #4 真人示意音檔交來後：用 `frontend_replay.mjs` 重播，檢查真人歌聲的演唱畫面 vs. 結果頁
+- 12/15：準備 Q&A 2 題（素材：兩份報告的「限制」）
 - 可選：CLARITY_MIN 0.85 → 0.7 用 100 段重跑，結果再和 #1、#4 討論
