@@ -1,11 +1,11 @@
 # #3 ed：評分模型與建議
 
-> 最後更新：2026-12-01
+> 最後更新：2026-12-04
 
 ## 目前在做
 
 - branch：`model/expression-rules`
-- 內容：已依 11/28 會議決議 3 完成 [scoring/scorer.py](../../scoring/scorer.py) 表現力（`expression`）規則門檻重調與驗證；接下來待 #6 交付 `experiments/inject_errors.py` 與 #5 交付 `apply_global_offset=False`、無洩漏正式特徵後，完成 `make_tips()` 調整與 E4 定稿。
+- 內容：已依據 #5 的 `apply_global_offset=False` 與 #6 的 `experiments/inject_errors.py` 完成 `make_tips()` 在 `song6`／`song2` 錯誤注入下的驗證與調整；接下來等 #5 的 4–8 Hz Vibrato 特徵與無洩漏正式 Features 完成 E4 定稿（12/07）。
 
 ## 本週目標（對照 PROJECT_PLAN.md）
 
@@ -22,8 +22,8 @@
 - [x] 合併 `features_v2.csv` 與 `labels.csv`（`data/features/all_v2.csv`），完成 v1 vs. v2 比較並定位 Singer 0 低分偏差
 - [x] 合併 `features_v3_experimental.csv` 與 `labels.csv`（`data/features/all_v3_experimental.csv`），驗證高分代理參考下的特徵方向與模型行為
 - [x] 依真人高分群與原唱分布重調 `scorer.py` 表現力規則門檻（問題 3）
-- [ ] 待 #6 交付 `inject_errors.py`（12/01）與 #5 關閉 Demo 全域時間補償後，依錯誤注入結果調整 `make_tips()`（12/05）
-- [ ] 待取得「無標籤洩漏」的正式參考特徵後重跑 E4 定稿（12/07）
+- [x] 依 #6 `inject_errors.py` 與 #5 `apply_global_offset=False` 結果驗證並調整 `make_tips()`（12/05 前完成）
+- [ ] 待取得「無標籤洩漏」的正式參考特徵後重跑 E4 定稿（12/07）與交投影片（12/08）
 
 ## 已完成
 
@@ -43,6 +43,11 @@
   - 量測發現原表現力規則（`vibrato_cents` 以 25 為滿分、> 65 歸零；`dynamics_std` 以 0.35 為滿分）不符真人歌聲分布：`song6` 原唱前 60 秒 `vibrato_cents = 91.45`、`dynamics_std = 0.627`，舊規則僅給 `22` 分；Acapella 高分群（$\ge 9$）中位數為 `vibrato_cents = 79.5`、`dynamics_std = 0.730`。
   - 在 `scoring/scorer.py` 新增 `band()` 區間計分，`rule_scores()` 改以 `vibrato_cents` `[20, 110]`（兩側遞減至 `0` / `230`）與 `dynamics_std` `[0.50, 0.95]`（兩側遞減至 `0.10` / `1.45`）給分。
   - 驗證結果：`song6` 前 60 秒原唱表現力從 `22` 提升至 `100`（總分 `82 → 93`，不再誤觸發「沒有感情」建議）；`song2` 維持 `50`（因該段無 $\ge 0.6\text{ s}$ 長音、`vibrato_cents = 0`）；`tests/simulate_singing.py` 通過（正常唱 `90` > 拖拍 350ms `66` > 偏高半音 `48` > 亂唱 `15`）。
+- 2026-12-04：
+  - 合併 #5 `apply_global_offset=False`（PR #42）與 #6 `inject_errors.py`（PR #43）後，在 `song6`（60 s）與 `song2`（105 s）實測所有注入條件下的 `make_tips()`：確認固定延遲與後半段拖拍（200／350／500 ms）均能穩定觸發「常常拖拍，進拍可以再早一點」。
+  - 調整 `scoring/scorer.py` 的 `make_tips()`：(1) 新增整體系統性音高偏移檢查（有效音符 $\ge 4$ 且中位數 $|\text{cent\_error}| \ge 35$ 時優先提示整體偏高／偏低）；(2) 當同時有節奏／漏唱／表現力問題時為非音準建議保留名額，避免單音 outlier 佔滿 `max_tips=3`。
+  - 調整後驗證：`tests/simulate_singing.py` 通過（正常唱 `93` → 穩定、偏高半音 `50` → 整體偏高約 101 cent、拖拍 350ms `72` → 常常拖拍、亂唱 `15` → 單音偏高 500 cent）；`song6` `shift_all ±50/+100` 均能正確給出整體偏高／偏低建議。
+  - 就 #6 詢問的 `hit_rate`（`abs_cent_error`，原唱困難 76%）與結果頁清單（有號中位數 `cent_error`，87%）一致化議題，評估後建議維持現狀：清單須保留正負號且接近即時判定（94%），而 `abs_cent_error` 保留音內穩定度懲罰且不影響既有離線特徵。
 
 ## 卡住／需要別人
 
