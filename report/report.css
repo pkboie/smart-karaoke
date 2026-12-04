@@ -31,3 +31,19 @@ code { color: #b4432a; background: #f6f6f3; padding: 0.1em 0.3em; border-radius:
 pre code { color: inherit; background: none; }
 
 .figure-caption, figcaption { color: #52514e; font-size: 0.9em; }
+
+/* 錯誤注入表：扣分越多顏色越深（d0 ≈ 沒扣、d3 = 扣 50 分以上、dp = 加分） */
+.d0, .d1, .d2, .d3, .dp {
+  display: inline-block; min-width: 3.2em; padding: 0.05em 0.4em;
+  border-radius: 4px; text-align: center;
+}
+.d0 { color: #8a8984; }
+.d1 { background: #fde8dc; color: #8a3a12; }
+.d2 { background: #f8b994; color: #6b2506; }
+.d3 { background: #e0612a; color: #ffffff; }
+.dp { background: #dceffa; color: #1c5a8a; }
+
+/* 分頁（song6／song2） */
+.panel-tabset .nav-link { font-weight: 600; }
+.panel-tabset table td, .panel-tabset table th { white-space: nowrap; }
+.panel-tabset table { font-size: 0.88em; }
