@@ -278,7 +278,13 @@ def estimate_key_shift(ref, usr, max_shift=12, max_lag=30):
 
 # ---------- 3 & 4. 特徵 ----------
 
-def extract_features(song, frames, offset_ms=0.0, apply_key_shift=False):
+def extract_features(
+    song,
+    frames,
+    offset_ms=0.0,
+    apply_key_shift=False,
+    apply_global_offset=False,
+):
     notes = song["notes"]
     duration = song.get("duration") or (notes[-1]["end"] + 2.0)
 
@@ -288,7 +294,10 @@ def extract_features(song, frames, offset_ms=0.0, apply_key_shift=False):
     last_frame_sec = max((float(f["t"]) for f in frames), default=0.0)
     full_duration = max(duration, last_frame_sec - offset_ms / 1000.0 + DTW_HOP)
     usr_full, _ = trace_to_curve(frames, full_duration, offset_ms, hop=DTW_HOP)
-    offset_sec = estimate_time_offset(ref, usr_full)
+    offset_sec = (
+        estimate_time_offset(ref, usr_full)
+        if apply_global_offset else 0.0
+    )
 
     # 在同一個參考時間軸上重新取樣，既有 DTW 和 per_note 邏輯不動。
     usr, usr_rms = trace_to_curve(
