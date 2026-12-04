@@ -1,0 +1,68 @@
+{
+  "_instructions": "Independently listen/inspect original and Acapella excerpts. Fill start_sec, end_sec and target_duration_sec for each song. Do not consult labels or model test scores. start/end: matching interval in FULL original vocals; target duration: Acapella excerpt timeline length. Do not infer these from singer ratings.",
+  "songs": {
+    "song1": {
+      "start_sec": 32.6,
+      "end_sec": 120.6,
+      "target_duration_sec": 77.01,
+      "alignment_source": "manual_3_segment_listening_approximate_using_test_singer0",
+      "anchors": [
+        {
+          "original_sec": 42.0,
+          "target_sec": 7.7
+        },
+        {
+          "original_sec": 52.0,
+          "target_sec": 17.7
+        },
+        {
+          "original_sec": 75.0,
+          "target_sec": 34.7
+        },
+        {
+          "original_sec": 85.0,
+          "target_sec": 44.7
+        },
+        {
+          "original_sec": 104.0,
+          "target_sec": 61.6
+        },
+        {
+          "original_sec": 114.0,
+          "target_sec": 71.6
+        }
+      ]
+    },
+    "song2": {
+      "start_sec": 30.1,
+      "end_sec": 106.4,
+      "target_duration_sec": 72.45,
+      "alignment_source": "v2_chroma_candidate_manually_listened_using_test_singer0"
+    },
+    "song3": {
+      "start_sec": 12.3,
+      "end_sec": 110.5,
+      "target_duration_sec": 98.21,
+      "alignment_source": "v2_chroma_candidate_manually_listened_using_test_singer0"
+    },
+    "song4": {
+      "start_sec": 149.2,
+      "end_sec": 244.8,
+      "target_duration_sec": 95.53,
+      "alignment_source": "v2_chroma_candidate_manually_listened_using_test_singer0"
+    },
+    "song5": {
+      "start_sec": 11.7,
+      "end_sec": 112.8,
+      "target_duration_sec": 100.89,
+      "alignment_source": "v2_chroma_candidate_manually_listened_using_test_singer0"
+    },
+    "song6": {
+      "start_sec": 10.4,
+      "end_sec": 87.3,
+      "target_duration_sec": 76.74,
+      "alignment_source": "v2_chroma_candidate_manually_listened_using_test_singer0"
+    }
+  },
+  "_limitations": "Alignment candidates used held-out singer 0 audio; transductive, NOT strict inductive leak-free LOSO. Song1 anchors approximate; other songs use one global time stretch. Inspect alignment diagnostics before reporting."
+}
