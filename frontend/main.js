@@ -2,7 +2,7 @@
 // 即時音高偵測在瀏覽器裡做（pitchy），唱完把 trace 送到後端評分。
 // pitchy 4.1.0 已打包在 vendor/，現場 demo 沒有網路也能用
 import { PitchDetector } from "./vendor/pitchy.js";
-import { foldCents, inJudgeWindow, judgeNote, WINDOW_PAD_SEC } from "./note-judge.js?v=2";
+import { displayMidi, inJudgeWindow, judgeNote, targetAt, WINDOW_PAD_SEC } from "./note-judge.js?v=3";
 import { measureLoopbackLatency } from "./latency-calibration.js?v=v1safe";
 import { loadLyricLines, lyricsAt } from "./lyrics.js";
 import { RESULT_KEY } from "./song-flow.js";
@@ -506,18 +506,19 @@ function draw() {
   });
   ctx.globalAlpha = 1;
 
-  // 使用者的音高軌跡（折回到目標音附近，方便男女生對照）
+  // 使用者的音高軌跡（整個八度搬到目標音附近，方便男女生對照）
+  // displayMidi 會跟著上一格選八度 → 唱的音很穩時，線不會在 ±6 半音的邊界上整個八度來回跳
   ctx.strokeStyle = "#ffffff";
   ctx.lineWidth = 3;
   ctx.beginPath();
-  let pen = false;
+  let prevShown = null;   // 上一格畫的高度；null = 線斷了，下一格重新對齊目標
   for (const f of frames) {
     const fx = x(f.t);
-    if (fx < 0 || !f.voiced) { pen = false; continue; }
-    const target = song.notes.find((n) => f.t >= n.start && f.t < n.end)?.midi ?? (lo + hi) / 2;
-    const shown = target + foldCents(f.midi - target) / 100;
-    if (pen) ctx.lineTo(fx, y(shown)); else ctx.moveTo(fx, y(shown));
-    pen = true;
+    if (fx < 0 || !f.voiced) { prevShown = null; continue; }
+    const target = targetAt(song.notes, f.t) ?? (lo + hi) / 2;
+    const shown = displayMidi(f.midi, target, prevShown);
+    if (prevShown !== null) ctx.lineTo(fx, y(shown)); else ctx.moveTo(fx, y(shown));
+    prevShown = shown;
   }
   ctx.stroke();
 

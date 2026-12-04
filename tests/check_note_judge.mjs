@@ -4,7 +4,7 @@
 //
 // 每個案例的答案都可以手算，算法寫在旁邊的註解。
 
-import { inJudgeWindow, judgeNote, WINDOW_PAD_SEC } from "../frontend/note-judge.js";
+import { displayMidi, inJudgeWindow, judgeNote, targetAt, WINDOW_PAD_SEC } from "../frontend/note-judge.js";
 
 let failed = 0;
 function check(name, fn) {
@@ -79,6 +79,32 @@ const expectCov = (midis, expectedFrames, want) => () => {
 check("覆蓋率不足：10 格只唱到 2 格 → 未判定", expectCov([64.05, 63.92], 10, null));
 check("覆蓋率剛好：10 格唱到 3 格 → 判定", expectCov([64.05, 63.92, 64.10], 10, true));
 check("省略 expectedFrames → 不檢查", expectCov([64.05], undefined, true));
+
+// ---------- 畫線：targetAt（空檔用最近的音符）----------
+const NOTES = [{ start: 1.0, end: 2.0, midi: 60 }, { start: 3.0, end: 4.0, midi: 67 }];
+const expectEq = (got, want) => () => (Math.abs(got - want) < 1e-9 ? "" : `應該是 ${want}，得到 ${got}`);
+check("targetAt：在音符內", expectEq(targetAt(NOTES, 1.5), 60));
+check("targetAt：空檔靠前一個音符", expectEq(targetAt(NOTES, 2.2), 60));
+check("targetAt：空檔靠後一個音符", expectEq(targetAt(NOTES, 2.9), 67));
+check("targetAt：第一個音符之前", expectEq(targetAt(NOTES, 0.0), 60));
+check("targetAt：沒有音符 → null", () => (targetAt([], 1) === null ? "" : "應該是 null"));
+
+// ---------- 畫線：displayMidi（跟著上一格選八度）----------
+// 沒有上一格 → 離目標最近的八度：唱 48、目標 60 → 差 12 → 畫在 60
+check("displayMidi：線的第一格，搬到目標附近", expectEq(displayMidi(48, 60, null), 60));
+// 真實例子（12/04 使用者 trace 6.06–6.12 s，目標 58）：唱 51.9、52.0、52.1，離目標剛好約 6 半音
+//   原本：51.9 → 63.9，52.1 → 52.1，畫出來跳 12 半音（波浪）
+//   現在：跟著上一格 → 都畫在 63.9～64.1 附近，線是平的
+{
+  let prev = null; const shown = [];
+  for (const m of [51.9, 52.0, 52.1, 52.0, 51.9]) { prev = displayMidi(m, 58, prev); shown.push(prev); }
+  const span = Math.max(...shown) - Math.min(...shown);
+  check("displayMidi：在 ±6 半音邊界上不會跳八度", () => (span < 1 ? "" : `應該幾乎平，得到 ${shown.map((v) => v.toFixed(1))}`));
+}
+// 上一格離目標太遠（> 7 半音）就不跟了，改回離目標最近的八度
+check("displayMidi：不會跟著上一格越跑越遠", expectEq(displayMidi(50, 60, 50), 62));
+// 正常情況（唱在目標附近）結果和原本一樣
+check("displayMidi：唱在目標附近不受影響", expectEq(displayMidi(60.3, 60, 60.1), 60.3));
 
 console.log(failed ? `\n${failed} 個失敗` : "\n全部通過");
 process.exit(failed ? 1 : 0);

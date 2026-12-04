@@ -11,6 +11,48 @@ export const MIN_COVERAGE = 0.3;      // 唱到的格數 ÷ 音符應有格數�
 // 兩個 MIDI 的差 → cent，折到 [-600, 600)，忽略八度（和 main.js 原本的 foldCents 相同）
 export const foldCents = (d) => ((((d * 100) % 1200) + 1800) % 1200) - 600;
 
+// 畫線時「跟著上一格」的最大範圍（半音）：離目標 6～7 個半音之間，兩個八度的位置一樣合理，
+// 這時選離上一格近的那個，線就不會在 ±6 半音的邊界上一整個八度來回跳。
+export const DISPLAY_KEEP_SEMITONES = 7;
+
+/**
+ * 時間 t 的目標音高：在某個音符裡 → 那個音符；在音符之間的空檔 → 時間上最近的音符。
+ * （原本空檔用「整首歌音域的正中間」，和前後的音符可能差半個八度以上，線會在空檔突然跳開。）
+ *
+ * @param {{start: number, end: number, midi: number}[]} notes  依時間排序的音符
+ * @param {number} t  秒
+ * @returns {number|null}  沒有任何音符時回傳 null
+ */
+export function targetAt(notes, t) {
+  let best = null, bestDist = Infinity;
+  for (const n of notes) {
+    if (t >= n.start && t < n.end) return n.midi;
+    const dist = t < n.start ? n.start - t : t - n.end;
+    if (dist < bestDist) { bestDist = dist; best = n.midi; }
+  }
+  return best;
+}
+
+/**
+ * 畫音準線時，這一格要畫在哪個高度（MIDI）。卡拉 OK 不管八度，所以可以把唱的音整個八度搬移。
+ *
+ * @param {number} midi        這一格唱的音高
+ * @param {number} target      目前的目標音高（音符之間的空檔：用時間上最近的音符）
+ * @param {number|null} prev   上一格畫的高度；線斷掉（上一格沒聲音）時傳 null
+ * @returns {number}           要畫的高度 = midi + 12 × 整數
+ *
+ * 規則：
+ *   1. 沒有上一格 → 選離目標最近的八度（和原本一樣，結果落在 target ± 6 半音）
+ *   2. 有上一格 → 選離上一格最近的八度；但如果離目標超過 DISPLAY_KEEP_SEMITONES，改回規則 1
+ *      （避免跟著上一格越跑越遠）
+ */
+export function displayMidi(midi, target, prev) {
+  const nearTarget = target + foldCents(midi - target) / 100;
+  if (prev === null || prev === undefined) return nearTarget;
+  const nearPrev = prev + foldCents(midi - prev) / 100;
+  return Math.abs(nearPrev - target) <= DISPLAY_KEEP_SEMITONES ? nearPrev : nearTarget;
+}
+
 /**
  * 時間 t 的這一格要不要拿來判斷 note？
  *
