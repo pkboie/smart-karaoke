@@ -21,14 +21,23 @@ def lin(x, good, bad):
     return float(np.clip(s, 0, 100))
 
 
+def band(x, lo_bad, lo_good, hi_good, hi_bad):
+    """x 在 [lo_good, hi_good] 區間給 100 分，向兩側線性遞減至 0 分。"""
+    if x < lo_good:
+        return lin(x, lo_good, lo_bad)
+    if x > hi_good:
+        return lin(x, hi_good, hi_bad)
+    return 100.0
+
+
 def rule_scores(f, strict=True):
     tol = 50 if strict else 100
     pitch = 0.5 * lin(f["pitch"]["median_abs_cents"], 10, tol * 2) + \
         0.5 * (f["pitch"]["hit_rate_50c" if strict else "hit_rate_100c"] * 100)
     rhythm = lin(f["rhythm"]["median_abs_onset_ms"], 40, 400)
     contour = 0.6 * f["contour"]["interval_accuracy"] * 100 + 0.4 * f["contour"]["note_coverage"] * 100
-    expression = 0.5 * lin(abs(f["expression"]["vibrato_cents"] - 25), 0, 40) + \
-        0.5 * lin(abs(f["expression"]["dynamics_std"] - 0.35), 0, 0.5)
+    expression = 0.5 * band(f["expression"]["vibrato_cents"], 0, 20, 110, 230) + \
+        0.5 * band(f["expression"]["dynamics_std"], 0.10, 0.50, 0.95, 1.45)
     return {"pitch": round(pitch), "rhythm": round(rhythm),
             "contour": round(contour), "expression": round(expression)}
 
@@ -46,21 +55,40 @@ def _predict_with_model(target: str, row: dict[str, float]) -> float | None:
 
 
 def make_tips(f, scores, max_tips=3):
-    tips = []
-    bad_pitch = sorted([p for p in f["per_note"] if p["cent_error"] is not None and abs(p["cent_error"]) >= 50],
-                       key=lambda p: -abs(p["cent_error"]))
+    """依各面向特徵與分數產生最多 max_tips 條具體建議。"""
+    aspect_tips = []
+    if f["rhythm"]["early_rate"] > 0.2:
+        aspect_tips.append("常常搶拍，試著等伴奏的拍點再進")
+    elif f["rhythm"]["late_rate"] > 0.2:
+        aspect_tips.append("常常拖拍，進拍可以再早一點")
+    if f["contour"]["note_coverage"] < 0.7:
+        aspect_tips.append("有不少段落沒有唱到，記得跟著音準線唱完整")
+    if scores["expression"] < 50:
+        aspect_tips.append("長音可以加一點顫音或音量變化，聽起來會比較有感情")
+
+    pitch_tips = []
+    sung_errs = [
+        p["cent_error"] for p in f["per_note"]
+        if p["cent_error"] is not None and p.get("coverage", 1.0) >= 0.3
+    ]
+    if len(sung_errs) >= 4:
+        med_err = float(np.median(sung_errs))
+        if abs(med_err) >= 35:
+            direction = "偏高" if med_err > 0 else "偏低"
+            pitch_tips.append(f"整體音準{direction}約 {abs(med_err):.0f} cent，可對照伴奏微調音高")
+
+    bad_pitch = sorted(
+        [p for p in f["per_note"] if p["cent_error"] is not None and abs(p["cent_error"]) >= 50],
+        key=lambda p: -abs(p["cent_error"]),
+    )
     for p in bad_pitch[:2]:
         direction = "偏高" if p["cent_error"] > 0 else "偏低"
         label = f"「{p['lyric']}」" if p["lyric"] else f"第 {p['index'] + 1} 個音"
-        tips.append(f"{p['start']:.1f} 秒的{label}{direction} {abs(p['cent_error']):.0f} cent")
-    if f["rhythm"]["early_rate"] > 0.2:
-        tips.append("常常搶拍，試著等伴奏的拍點再進")
-    elif f["rhythm"]["late_rate"] > 0.2:
-        tips.append("常常拖拍，進拍可以再早一點")
-    if f["contour"]["note_coverage"] < 0.7:
-        tips.append("有不少段落沒有唱到，記得跟著音準線唱完整")
-    if scores["expression"] < 50:
-        tips.append("長音可以加一點顫音或音量變化，聽起來會比較有感情")
+        pitch_tips.append(f"{p['start']:.1f} 秒的{label}{direction} {abs(p['cent_error']):.0f} cent")
+
+    # 保留名額給非音準面向，避免單音異常擠掉節奏／漏唱／表現力建議
+    pitch_slots = max(1, max_tips - len(aspect_tips)) if pitch_tips else 0
+    tips = pitch_tips[:pitch_slots] + aspect_tips
     return tips[:max_tips] or ["表現很穩定，可以挑戰困難模式！"]
 
 

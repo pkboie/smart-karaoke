@@ -1,0 +1,10 @@
+﻿run,metric,total_frames,warmup_frames,measured_frames,mean_ms,median_ms,p95_ms,max_ms
+Run 1,find_pitch_ms,1108,20,1088,0.2262,0.2,0.4,1.0
+Run 1,capture_to_js_ms,1108,20,1088,25.1513,23.9896,29.3229,39.9896
+Run 1,capture_to_canvas_ms,1108,20,1088,30.1023,29.3229,39.9896,50.6562
+Run 2,find_pitch_ms,1108,20,1088,0.223,0.2,0.4,0.9
+Run 2,capture_to_js_ms,1108,20,1088,25.3033,23.9896,29.3229,37.3229
+Run 2,capture_to_canvas_ms,1108,20,1088,30.4161,29.3229,42.6562,47.9896
+Run 3,find_pitch_ms,1108,20,1088,0.2153,0.2,0.4,0.9
+Run 3,capture_to_js_ms,1108,20,1088,25.0533,23.9896,29.3229,37.3229
+Run 3,capture_to_canvas_ms,1108,20,1088,30.1244,29.3229,39.9896,50.6562

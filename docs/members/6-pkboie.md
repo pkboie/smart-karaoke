@@ -1,11 +1,11 @@
 # #6 pkboie：即時判分、音高準確度
 
-> 最後更新：2026-11-23（pitchy 加入、100 段 SNR）
+> 最後更新：2026-12-04（E1、W3 報告段落完成：`report/`，PR #46、#47）
 
 ## 目前在做
 
-- branch：`pitch/pitchy-node`（準備開 PR）
-- 內容：用 Node 跑前端的 pitchy，加入 E1 比較；MIR-1K 100 段 × 6 種 SNR 跑完
+- 沒有進行中的 branch（PR #46、#47 都已 merge）
+- 內容：W3 的實驗和報告都已完成；接下來 12/08 交實驗投影片給 #2
 
 ## 本週目標（對照 PROJECT_PLAN.md）
 
@@ -16,6 +16,19 @@
 - [x] 開 PR 合併修改 A（PR #6，11/23）
 - [x] pitchy Node 腳本，E1 有 3 種方法（YIN、pYIN、pitchy）
 - [x] MIR-1K 100 段 + 各 SNR 的完整數字
+- [x] E1 的圖
+- [x] CREPE-tiny 加入 E1
+- [x] 逐音符判分改進（M2 檢查點 11/29，PR #20）
+- [x] E1 範圍確認：只用 MIR-1K（demo 歌不適合當標準答案，原因見下方）
+- [x] W3 錯誤注入提案、整合組員回饋進 PROJECT_PLAN 第 9 節
+- [x] `experiments/inject_errors.py`（PR #35，12/02，比預定晚 1 天）
+- [x] 前後端一致性 + 前端判斷窗修正（PR #36）
+- [x] 難度門檻分析（PR #37）；過程中發現並修正 `detect_pitch()` 時間漂移（PR #38，song6 song.json 曲尾晚 466 ms）
+- [x] E1 定稿、報告補「範圍調整」（PR #46，12/04）
+- [x] W3 三項結果報告段落；錯誤注入用最新 master 重跑（PR #47，12/04）
+- [ ] 12/08：實驗投影片（英文，圖 + 一句結論）交給 #2
+- [ ] 12/15：Q&A 題庫 2 題
+- [ ] 12/14、12/16：彩排
 
 ## 已完成
 
@@ -30,6 +43,90 @@
   - `experiments/pitchy_f0.mjs`：Node 跑 `frontend/vendor/pitchy.js`，判斷條件和 `main.js` 完全一致（2048 樣本、clarity > 0.85、RMS > 0.01、60–1100 Hz）
   - `pitch_benchmark.py --methods pitchy`：先重新取樣到 48 kHz（瀏覽器麥克風的取樣率，2048 樣本 ≈ 43 ms，與 demo 一致）
   - MIR-1K 100 段 × 3 方法 × 6 種 SNR：`experiments/results/e1_mir1k_100_snr.csv`
+- 2026-11-25：**E1 圖**
+  - `experiments/plot_e1.py` → `experiments/results/e1_snr.png`；`summarize()` 算每個 (方法, SNR) 的平均與 95% CI（NaN 不算進 n）
+  - `tests/check_plot_summary.py`：手算小資料檢查 `summarize()`，通過
+- 2026-11-27：**CREPE-tiny 加入 E1**
+  - 100 段 × 6 種 SNR：`experiments/results/e1_mir1k_100_snr_crepe.csv`（和 `e1_mir1k_100_snr.csv` 同一批段，`plot_e1.py` 預設兩個一起讀）
+  - `plot_e1.py` 新增 `paired_diff()`：同一段 a − b 的平均、95% CI、各自較好的段數；`tests/check_paired_diff.py` 手算檢查，通過
+- 2026-11-27：**逐音符判分改進**（`frontend/note-judge.js`）
+  - 音符開頭 min(80 ms, 音符長度 ÷ 2) 不算（唱新音時的滑音不是唱錯）→ 12/02 改成前後各放寬 50 ms（PR #36）
+  - 音符唱完後，每格先折八度再取**中位數**，|中位數| < 容許值 = 命中；唱到的格數 < 30% → 未判定（和後端 `per_note` 的 coverage 一致）
+  - 即時命中率改成「已判定的音符中命中幾個」，和結果頁同單位
+  - `tests/check_note_judge.mjs`：18 個手算案例，通過
+- 2026-11-28：**E1 範圍調整：只用 MIR-1K**（見下方「E1 範圍調整」）
+- 2026-11-28：**W3 錯誤注入提案**：song6 前 60 秒原型找到 3 個評分問題（真歌拖拍不扣分、音高錯誤扣到節奏、原唱表現力 22）；#1、#3、#4、#5 回饋已整合進 PROJECT_PLAN 第 9 節
+
+- 2026-12-02：**錯誤注入工具**（PR #35）：`experiments/inject_errors.py`、`tests/check_inject.py`；結果見下方「W3 結果」
+- 2026-12-02：**前後端一致性**（PR #36）：`experiments/frontend_replay.mjs`（headless Chrome 虛擬麥克風）、`experiments/frontend_consistency.py`；前端判斷窗改成前後各放寬 50 ms（拿掉跳開頭 80 ms）
+- 2026-12-02：**難度門檻分析**（PR #37）：`experiments/difficulty_threshold.py` → `experiments/results/difficulty_threshold.png`
+- 2026-12-02：**修正 `detect_pitch()` 時間漂移**（PR #38）：22050 Hz 時 hop = round(220.5) = 220 樣本（9.977 ms），以前時間寫成 `arange(n) * 0.01` → 每秒多 2.27 ms。`offline/make_song.py` 用 22050 Hz 產生 song6 的 song.json → 音符在 60 s 晚 136 ms、曲尾（205 s）晚 466 ms。改成 `arange(n) * hop / sr`，song6 所有音符時間 × 220/220.5（歌詞不動）；`tests/check_pitch_times.py`（舊寫法 22050 Hz 失敗）。song2 檢查過沒有漂移；MIR-1K 16 kHz（hop 剛好 160）→ E1 不受影響
+- 2026-12-04：**E1 報告段落**（PR #46）：`report/e1_pitch_accuracy.qmd`／`.html`（Quarto，直接用瀏覽器開 html）；含範圍調整、限制（E1 和 E3 用不同的 100 段）
+- 2026-12-04：**W3 報告段落**（PR #47）：`report/w3_scoring_validation.qmd`／`.html`、`report/make_inject_tables.py`（從 CSV 產生上色的注入結果表）。錯誤注入用 master `338363a`（含 #42）重跑：song6 60 s、song2 105 s × trace／音訊層級 → `experiments/results/inject_song{6,2}_{trace,audio}.csv`；trace 層級和 #5 的 `*_w3_trace.csv` 完全相同
+
+## W3 結果（2026-12-02，song6 前 60 秒、117 個音符；**已用修正時間後的 song6**）
+
+> 完整版（含 song2、音訊層級、上色表格）見 `report/w3_scoring_validation.html`
+
+### 錯誤注入（`inject_errors.py`，數字是和 baseline 相比的差）
+
+| 條件 | 音準 | 節奏 | 走向 | 判讀 |
+| --- | --- | --- | --- | --- |
+| 整段 ±25 / ±50 / ±100 cent | −5～−13 / −23～−40 / −64～−71 | 0～−17 | 0～−15 | ✓ 主要扣音準 |
+| 整段 +200 cent | −66 | −100 | −32 | ✗ 問題 2 |
+| 局部唱偏 25% ±100 | −14 | 0 | −7～−8 | ✓ |
+| 整段延遲 100 / 200 / 350 / 500 ms | 0 | −17 / −44 / −86 / −100 | 0 | ✓（12/04 重跑；#42 關掉整首時間補償前是 −17 / 0 / 0 / 0） |
+| 後半段拖拍 100 / 200 / 350 ms | −1 | −17 / −44 / −86 | 0 | ✓ |
+| 亂唱 20% / 50% | −12 / −57 | 0 | −11 / −40 | ✓ |
+| 音訊層級 ±100 cent（pitchy） | −55～−66 | −44～−58 | −16～−17 | trace 層級節奏只有 −3～−17 → 問題 2 主要在「變調 → 重新偵測」 |
+
+### 前後端一致性（同一音檔在 headless Chrome 重播）
+
+- 人聲和伴奏在同一個 AudioContext、同一個 `when` 開始播；瀏覽器 trace 和離線 pitchy 在 0 ms 位移時 99.6% 的格子差 < 20 cent → 時間對齊
+- 改之前：原唱只有 53% 判命中（後端 91%），主因是「跳開頭 80 ms」在短音符（中位數 0.2 s）上把格子跳光；自動修正 song.json 邊界只 +0.03～0.05，不值得做
+- 修改後（注入的錯誤有標準答案；「時間修正後」= 也修正 song6 時間漂移）：
+
+| 條件 | 應該是 | 前端改前 | 判斷窗修改後 | 時間修正後 | 後端 |
+| --- | --- | --- | --- | --- | --- |
+| 原唱、簡單 ±100 | 命中 | 0.53 | 0.87 | **0.94** | 0.91 |
+| 原唱、困難 ±50 | 命中 | 0.29 | 0.69 | **0.88** | 0.73 |
+| +50 cent、簡單 | 命中 | 0.41 | 0.76 | **0.84** | 0.86 |
+| +100 cent、困難 | 沒命中 | 0.51 | 0.82 | **0.85** | 0.69 |
+
+- 上表「後端」= `abs_cent_error` < 門檻（音準分數裡的 hit_rate 用這個）。**結果頁的逐音符清單**用的是有號的 `cent_error`，原唱困難模式是 87%（演唱畫面 94%）
+- 整首 song6（205 s）瀏覽器重播、困難模式，演唱畫面／結果頁命中率（前、中、後三段）：修正前 66／34／**18%** vs. 86／71／78%；修正後 **93／87／87%** vs. 85／74／79%
+- 演唱畫面和結果頁還差 7～13 點：主要是後端 DTW 在短音符上對錯格子（例：37.2 s 的音符 onset −1350 ms、誤差 474 cent；一個參考音符被對到 3～5 倍的格子）。修正前就存在，不是這次造成的 → 給 #5 參考（和問題 2 同一塊）
+
+### 難度門檻（`difficulty_threshold.py`）
+
+命中率 = **已判定的音符中，命中幾 %**（和演唱畫面的「即時命中率」同定義）。前端即時：
+
+| 整段偏移（cent） | 0 | ±25 | ±50 | ±75 | ±100 | ±150 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 簡單 ±100 | **100** | 99～100 | 90～94 | 68～73 | 41～63 | 5～7 |
+| 困難 ±50 | **94** | 68～74 | 37～59 | 29～35 | 7～8 | 0 |
+
+- 時間漂移修正前，原唱在困難模式只有 74%、簡單 94%；修正後 94%、100% → 之前偏低是 song.json 時間錯了，不是門檻太嚴
+- MIR-1K 1000 段：伴奏照 A440（偏離中位數 2 cent）；業餘歌手每個音符相對伴奏偏離中位數 **20 cent**，39% > 25 cent、15% > 40 cent（只看得到 ±50 內，唱錯半音的會被當成 50 以內 → 實際只會更大）
+- **結論：維持現行門檻**。簡單 ±100 ≈「有沒有唱在對的半音」：偏 ±50 內 90% 以上、偏一個半音約一半。困難 ±50 ≈「唱在對的半音而且夠準」：原唱 94%、偏 25 cent 約 70%，正好落在業餘歌手的典型偏差上，有鑑別力
+- 限制：只有 song6 一段、headless 取樣率 44.1 kHz、不含設備延遲與麥克風收音
+
+## E1 範圍調整（2026-11-28）
+
+PROJECT_PLAN 的 E1 原本是「MIR-1K 100 段 + 2 首手動修正的 demo 歌」，**改成只用 MIR-1K**。
+
+- demo 歌的參考音符是 pYIN 自動產生、人工只檢查明顯錯誤（對 demo 畫面足夠）。要當 E1 的標準答案，需要逐音符校正音高與起訖時間，以目前人力做不到
+- 直接拿來評估會偏向 pYIN（循環論證）。實測 song6 前 60 秒 117 個音符，逐音符正確率（每音符取中位數、±50 cent）：
+
+  | 方法 | 逐格 rpa | 逐音符 |
+  | --- | --- | --- |
+  | YIN | 0.748 | 0.991 |
+  | pYIN | 0.783 | **1.000** |
+  | pitchy | 0.456 | 0.663 |
+
+  pYIN 拿到 100% 是因為答案就是它產生的。另外部分音符的結束時間比實際演唱晚（例：14.15 s「愛」，15.0 s 後歌手已唱下一個音），跳過音符開頭後三種方法都變差，表示音符邊界也不適合當答案
+- MIR-1K 本身是業餘歌手演唱中文流行歌、人工逐格標註，和本系統的使用情境相近
+- 已用 MIR-1K 20 段確認 pitchy 的時間對齊正確（前後挪動 ±20 ms 吻合率都下降，0 ms 最高 0.955），E1 的 pitchy 數字有效
 
 ## E1 結果（MIR-1K 隨機 100 段，seed 0）
 
@@ -40,28 +137,40 @@
 | YIN | 0.965 ± 0.006 | 0.971 | 1.000 | 0.578 | 12.2 |
 | pYIN | 0.967 ± 0.005 | 0.968 | 0.994 | 0.314 | 11.7 |
 | pitchy | 0.937 ± 0.011 | 0.942 | 0.943 | **0.036** | **7.7** |
+| CREPE-tiny | 0.951 ± 0.006 | 0.951 | 0.960 | 0.077 | 13.2 |
 
-- YIN 和 pYIN 的 rpa 差距小於信賴區間，**統計上分不出高下**；pitchy 明顯較低
+- YIN vs. pYIN：兩個 CI 重疊，但兩者跑的是**同樣 100 段**，應該用**配對比較**（同一段相減再算 CI；兩者逐段相關 0.92，段落難度的晃動會抵消）：
+  pYIN − YIN = **+0.0025 ± 0.0023**（95% CI 不含 0；39 段較好、26 段較差、35 段平手）→ pYIN **統計上略好，但只差 0.25 個百分點，實務上可忽略**
+- pitchy 明顯較低
+- CREPE-tiny vs. pYIN（配對）：crepe − pYIN = **−0.016 ± 0.004**（10 段較好、83 段較差）→ 顯著但差距小；損失來自有聲判斷較保守（recall 0.960 vs. 0.994），說有聲時 99% 正確（rpa ÷ recall 0.991）
+- CREPE 的 `mean_abs_cents` 偏高有一部分是 torchcrepe 自己加的：輸出音高每格 20 cent，會加 ±20 cent 的隨機 dither（`torchcrepe/convert.py`，沒有 seed → 每次跑 cent 數字略有不同）
 - pitchy 的損失幾乎全是**漏聽**（rpa ≈ recall），聽到時誤差最小、誤報率比 pYIN 低近 10 倍 → 支持前端選用 pitchy
 - **YIN 的 recall = 1.000 不代表它好**：我們 `detect_pitch()` 裡 YIN 的有聲判斷是「音量 > 最大音量 2%」（`scoring/pitch_utils.py:42`），幾乎全判有聲。報告要註明
 - pitchy 的耗時（約 23 ms／秒）含重新取樣與啟動 Node，**不是演算法速度**，不要拿來和 YIN／pYIN 比
 
 ### 混入伴奏（rpa / voicing_fa）
 
-| SNR (dB) | YIN | pYIN | pitchy |
-| --- | --- | --- | --- |
-| clean | 0.965 / 0.578 | 0.967 / 0.314 | 0.937 / 0.036 |
-| 20 | 0.948 / 0.954 | 0.958 / 0.411 | 0.908 / 0.050 |
-| 10 | 0.769 / 0.995 | **0.851** / 0.465 | 0.650 / **0.100** |
-| 5 | 0.540 / 0.997 | 0.596 / 0.508 | 0.335 / 0.121 |
-| 0 | 0.304 / 0.999 | 0.257 / 0.574 | 0.111 / 0.139 |
-| −5 | 0.152 / 1.000 | 0.093 / 0.602 | 0.034 / 0.151 |
+![E1：rpa 與 voicing_fa 隨 SNR 的變化](../../experiments/results/e1_snr.png)
 
-三種方法壞掉的方式不同：
+（`python experiments/plot_e1.py` 重畫；陰影 = 95% CI）
+
+| SNR (dB) | YIN | pYIN | pitchy | CREPE-tiny |
+| --- | --- | --- | --- | --- |
+| clean | 0.965 / 0.578 | 0.967 / 0.314 | 0.937 / 0.036 | 0.951 / 0.077 |
+| 20 | 0.948 / 0.954 | 0.958 / 0.411 | 0.908 / 0.050 | 0.945 / 0.211 |
+| 10 | 0.769 / 0.995 | 0.851 / 0.465 | 0.650 / **0.100** | **0.913** / 0.236 |
+| 5 | 0.540 / 0.997 | 0.596 / 0.508 | 0.335 / 0.121 | **0.851** / 0.249 |
+| 0 | 0.304 / 0.999 | 0.257 / 0.574 | 0.111 / 0.139 | **0.699** / 0.276 |
+| −5 | 0.152 / 1.000 | 0.093 / 0.602 | 0.034 / 0.151 | **0.417** / 0.311 |
+
+四種方法壞掉的方式不同：
 - **YIN**：把伴奏當人聲（10 dB 時 fa 0.995），八度錯誤大增
-- **pYIN**：rpa 最穩，但誤報升到一半
+- **pYIN**：rpa 最穩，但誤報升到一半。10 dB 配對比較 pYIN − YIN = **+0.083 ± 0.014**（93 段較好、7 段較差）→ 有伴奏時明顯比 YIN 穩
+- **0 dB 以下 YIN 的 rpa 反超 pYIN 是假象**：YIN 每格都判有聲（recall 1.000），不會因漏判失分；看「聽到的格子答對幾成」（rpa ÷ recall），0 dB 時 YIN 0.30、pYIN 0.37、pitchy 0.49
 - **pitchy**：伴奏讓 clarity 掉到門檻 0.85 以下 → 整格丟掉，**漏聽而不亂猜**（10 dB 時聽到的格子仍有 9 成正確）
 - → 「一定要戴耳機」的量化依據：伴奏漏到 10 dB，pitchy 漏掉約 28% 的演唱
+- **CREPE-tiny**：有伴奏時 rpa 最穩。10 dB 配對比較 crepe − pYIN = **+0.062 ± 0.019**（79 段較好、17 段較差）；0 dB 時 rpa ÷ recall = 0.95（pYIN 0.37）。代價是 fa：20 dB 就從 0.077 跳到 0.211 —— 人聲停下來（換氣）時只剩伴奏，CREPE 會抓到**伴奏樂器的音高**（`titon_5_04` 誤判格中 81% 與單獨伴奏的音高相差 < 50 cent）
+- CREPE 用的是 torchcrepe 預設的 **Viterbi 解碼（看整段）**，和 pYIN 一樣**不能即時**；速度中位數 77 ms／秒音訊（CPU）。在本專題定位為離線的上限參考，前端仍用 pitchy
 - `mean_abs_cents` 在 ≤ 5 dB 時接近隨機（約 200 cent），只看到 10 dB 即可
 
 ## 給大家的使用說明
@@ -80,10 +189,19 @@
 
 ```bash
 python experiments/pitch_benchmark.py --limit 10                       # MIR-1K 隨機 10 段
-python experiments/pitch_benchmark.py --limit 100 --methods yin pyin crepe
+python experiments/pitch_benchmark.py --limit 100 --methods yin pyin crepe   # crepe 需另外安裝，見下方
 python experiments/pitch_benchmark.py --snr-db clean 20 10 5 0 -5      # 混入伴奏
 python experiments/pitch_benchmark.py --dataset song --song <id>       # 自家歌（song.json 必須手動修正過）
 python tests/check_pitch_metrics.py                                    # 檢查指標
+node tests/check_note_judge.mjs                                        # 檢查逐音符判分
+python experiments/plot_e1.py                                          # 重畫 E1 圖 + 印出 crepe − pYIN 配對比較
+```
+
+**CREPE 的安裝（只裝 CPU 版）**：torchcrepe 會 import torchaudio，而 PyPI 上的 torchaudio 是 CUDA 版（沒有 NVIDIA GPU 會出現 `libcudart.so` 錯誤）。CPU 版 torchaudio 支援 Python 3.14 的最新版是 2.11，torch 要同版本：
+
+```bash
+uv pip install --python .venv torch==2.11.0 torchaudio==2.11.0 --index-url https://download.pytorch.org/whl/cpu
+uv pip install --python .venv torchcrepe
 ```
 
 參數：`--limit 0` = 全部 1000 段；`--seed` 換抽樣；`--out` 改輸出路徑。
@@ -96,13 +214,19 @@ python tests/check_pitch_metrics.py                                    # 檢查�
 
 ## 卡住／需要別人
 
-- **#1**：**E3 的 MIR-1K 部分已經跑完**（上表，`e1_mir1k_100_snr.csv`），可以直接用。建議你專心做自錄的耳機 vs. 喇叭對照，以及自適應 VAD 能不能拉高 pitchy 的 recall（漏聽主因是固定門檻）
-- **#2**：CSV 已有 `ms_per_sec` 欄位可當 E2 起點。注意第一段有暖機成本（YIN 38 ms，之後 2–3 ms），請取中位數或丟掉第一次
-- **#4**：你的 `codex/difficulty-ui` 改到了 `main.js` 的逐音符判分。我要改 `sample()`（忽略音符開頭 80 ms、改用中位數判定），想等你那支 merge 後再開 `pitch/note-judging`，避免衝突
+- **#1**：E1 和 E3 用的是**不同的 100 段**（只有 43 段重疊），趨勢一致（例：pYIN 5 dB E1 0.596、E3 0.617）；報告和投影片引用時請註明是哪一份
+- **#4**：真人示意 6 段請同時存音檔，可以用 `experiments/frontend_consistency.py` 的流程重播。PR #38（已 merge）修正 song6 song.json 時間漂移（曲尾原本晚 466 ms）後，原唱困難模式 94%，UI 不用另外加說明
+- **#5**：問題 2 仍在（12/04 重跑）：trace +200 cent 節奏 −83～−100；音訊層級 ±100 cent 節奏 −14～−58。song2 後半段拖拍 100 ms 完全不扣（song6 −17）
+- **#3、#5**：song6 表現力在整首偏移時不穩：−100 cent −35、+100 cent −4、亂唱 50% −33；音訊層級變調反而 +9。原因未查
+- **#5**：E1 不需要 demo 歌了，不用為了 E1 修音高 👍
+- **#5**：PR #38（已 merge）改了你的 `data/songs/song6/song.json`（音符時間 × 220/220.5，歌詞沒動）和 `scoring/pitch_utils.py` 的 `detect_pitch()` 時間計算，請幫忙看。之後用 `offline/make_song.py` 重新產生的歌就不會再漂移
+- **#5**：結果頁和演唱畫面困難模式差 7～13 點，主要來自 DTW 在短音符對錯格子（見「前後端一致性」），和問題 2 一起看
+- **#3、#5**：音準分數的 hit_rate 用 `abs_cent_error` = median(|每格誤差|)，顫音會撐大（原唱困難 76%，結果頁清單用有號中位數是 87%）；要不要統一由你們決定
+- **#5**：離線 Acapella：`build_arrow_references.py` 和 `extract_dataset.py` 都在 22050 Hz 呼叫 `detect_pitch()`，PR #38 後要**兩個一起重跑或都不重跑**（只重跑一個會差 0.23%）；現有 CSV 不受影響
 
 ## 接下來
 
-- E1 的圖（rpa 和 voicing_fa 隨 SNR 變化的折線圖）
-- CREPE-tiny（確認 torch 是否支援 Python 3.14），E1 的第 4 種方法
-- 等 #1 PR #5、#4 difficulty-ui merge 後改進逐音符判分（屆時函式名是 `processAudioFrame()`）
-- E1 完整結果與圖（12/04）
+- 12/08：實驗投影片交給 #2（E1 雜訊曲線 + 一句結論；W3 要不要放一張和 #2 討論）
+- #4 真人示意音檔交來後：用 `frontend_replay.mjs` 重播，檢查真人歌聲的演唱畫面 vs. 結果頁
+- 12/15：準備 Q&A 2 題（素材：兩份報告的「限制」）
+- 可選：CLARITY_MIN 0.85 → 0.7 用 100 段重跑，結果再和 #1、#4 討論

@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from scoring.features import extract_features, flatten  # noqa: E402
 from scoring.pitch_utils import detect_pitch, hz_to_midi  # noqa: E402
-
+from scoring.vibrato import extract_vibrato_features  # noqa: E402
 
 def wav_to_frames(path, method="pyin"):
     import librosa
@@ -101,6 +101,11 @@ def main():
                     help="data/songs/ 底下的參考歌曲 id")
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--method", default="pyin")
+    ap.add_argument(
+        "--include-vibrato",
+        action="store_true",
+        help="加入實驗性 4-8 Hz Vibrato 特徵欄位",
+    )
     args = ap.parse_args()
 
     # 必須選擇一種音訊來源
@@ -131,13 +136,23 @@ def main():
             for singer_id, y, sr in read_arrow_audio(arrow_path):
 
                 frames = audio_to_frames(y, sr, args.method)
-                feats = extract_features(song, frames)
+                feats = extract_features(
+                    song,
+                    frames,
+                    apply_key_shift=True,
+                    apply_global_offset=True,
+                )
 
-                rows.append({
+                row = {
                     "song": args.song,
                     "singer_id": singer_id,
-                    **flatten(feats)
-                })
+                    **flatten(feats),
+                }
+
+                if args.include_vibrato:
+                    row.update(extract_vibrato_features(frames))
+
+                rows.append(row)
 
                 print(
                     f"song={args.song}, singer_id={singer_id} 完成",
@@ -155,13 +170,18 @@ def main():
 
         for wav in wav_files:
             frames = wav_to_frames(wav, args.method)
-            feats = extract_features(song, frames)
+            feats = extract_features(song, frames, apply_key_shift=True)
 
-            rows.append({
+            row = {
                 "file": wav.name,
                 "song": args.song,
-                **flatten(feats)
-            })
+                **flatten(feats),
+            }
+
+            if args.include_vibrato:
+                row.update(extract_vibrato_features(frames))
+
+            rows.append(row)
 
             print(f"{wav.name} 完成", flush=True)
 

@@ -1,0 +1,57 @@
+{
+  "no_human_labels_used": true,
+  "strict_inductive_loso": false,
+  "test_audio_used_for_alignment": true,
+  "notes": "Independent original vocals as references. Manual excerpt matching required. This is transductive (held-out singer 0 used for coarse alignment): do NOT call LOSO unbiased. Per-singer offset/key shift still uses each evaluation audio as an input feature transform.",
+  "feature_source_sha256": "8e02f53ac915ef248207762e0a5caf1bbd7b487034279052497505724115d400",
+  "alignments": [
+    {
+      "song": "song1",
+      "reference": "data/features/e4_independent_references/song1_full_original.json",
+      "start_sec": 32.6,
+      "end_sec": 120.6,
+      "target_duration_sec": 77.01,
+      "alignment_source": "manual_3_segment_listening_approximate_using_test_singer0"
+    },
+    {
+      "song": "song2",
+      "reference": "data/features/e4_independent_references/song2_full_original.json",
+      "start_sec": 30.1,
+      "end_sec": 106.4,
+      "target_duration_sec": 72.45,
+      "alignment_source": "v2_chroma_candidate_manually_listened_using_test_singer0"
+    },
+    {
+      "song": "song3",
+      "reference": "data/features/e4_independent_references/song3_full_original.json",
+      "start_sec": 12.3,
+      "end_sec": 110.5,
+      "target_duration_sec": 98.21,
+      "alignment_source": "v2_chroma_candidate_manually_listened_using_test_singer0"
+    },
+    {
+      "song": "song4",
+      "reference": "data/features/e4_independent_references/song4_full_original.json",
+      "start_sec": 149.2,
+      "end_sec": 244.8,
+      "target_duration_sec": 95.53,
+      "alignment_source": "v2_chroma_candidate_manually_listened_using_test_singer0"
+    },
+    {
+      "song": "song5",
+      "reference": "data/features/e4_independent_references/song5_full_original.json",
+      "start_sec": 11.7,
+      "end_sec": 112.8,
+      "target_duration_sec": 100.89,
+      "alignment_source": "v2_chroma_candidate_manually_listened_using_test_singer0"
+    },
+    {
+      "song": "song6",
+      "reference": "data/features/e4_independent_references/song6_full_original.json",
+      "start_sec": 10.4,
+      "end_sec": 87.3,
+      "target_duration_sec": 76.74,
+      "alignment_source": "v2_chroma_candidate_manually_listened_using_test_singer0"
+    }
+  ]
+}
