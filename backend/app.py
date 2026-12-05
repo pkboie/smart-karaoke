@@ -44,6 +44,7 @@ class Trace(BaseModel):
     song: str
     offset_ms: float = 0.0
     strict: bool = True
+    stop_sec: float | None = None   # 中途停止時的歌曲時間；只評這之前的音符
     frames: list[Frame]
     label: str | None = None
 
@@ -93,7 +94,7 @@ def score_trace(trace: Trace):
         trace_path.unlink(missing_ok=True)
         raise
 
-    feats = extract_features(song, frames, offset_ms=trace.offset_ms)
+    feats = extract_features(song, frames, offset_ms=trace.offset_ms, stop_sec=trace.stop_sec)
     result = score(feats, strict=trace.strict)
     result["per_note"] = feats["per_note"]
     return result

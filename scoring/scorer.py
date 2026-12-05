@@ -92,7 +92,12 @@ def make_tips(f, scores, max_tips=3):
     return tips[:max_tips] or ["表現很穩定，可以挑戰困難模式！"]
 
 
+NO_NOTES_TIP = "唱的時間太短，還沒有可以評分的音符"
+
+
 def score(features, strict=True):
+    if features.get("no_notes"):
+        return {"overall": 0, "pitch": 0, "rhythm": 0, "contour": 0, "expression": 0, "tips": [NO_NOTES_TIP]}
     s = rule_scores(features, strict=strict)
     row = None
 

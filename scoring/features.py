@@ -294,12 +294,19 @@ def extract_features(
     offset_ms=0.0,
     apply_key_shift=False,
     apply_global_offset=False,
+    stop_sec=None,
 ):
+    """stop_sec：使用者中途按「結束」時的歌曲時間。不是 None 時只用 end <= stop_sec 的音符算特徵
+    （沒唱到的後半段不扣分）；per_note 仍回傳全部音符，沒評的標 "skipped": True。
+    一個可評的音符都沒有 → 回傳 {"no_notes": True, ...}，scorer.score 給 0 分和提示。"""
     # tuning 補償：整首錄音偏離標準音高（song6 低 37 cent）。音符是標準音高的整數 MIDI，
     # 跟著伴奏唱得剛好的人會偏 tuning_cents → 判分前先從使用者音高扣掉。舊歌沒有這個欄位 = 0。
     tuning = float(song.get("tuning_cents") or 0) / 100.0
     if tuning:
         frames = [{**f, "midi": f["midi"] - tuning} if f.get("midi") is not None else f for f in frames]
+        song = {**song, "tuning_cents": 0}          # 已經扣過；stop_sec 路徑會再呼叫一次，不能再扣
+    if stop_sec is not None:
+        return _extract_until(song, frames, offset_ms, apply_key_shift, apply_global_offset, float(stop_sec))
     notes = song["notes"]
     duration = song.get("duration") or (notes[-1]["end"] + 2.0)
 
@@ -416,6 +423,27 @@ def extract_features(
         },
         "per_note": per_note,
     }
+
+
+def _skipped_note(idx, note):
+    return {"index": idx, "lyric": note.get("lyric", ""), "start": note["start"],
+            "target_midi": note["midi"], "sung_midi": None, "cent_error": None,
+            "abs_cent_error": None, "onset_ms": None, "coverage": 0.0, "skipped": True}
+
+
+def _extract_until(song, frames, offset_ms, apply_key_shift, apply_global_offset, stop_sec):
+    notes = song["notes"]
+    kept = [i for i, n in enumerate(notes) if n["end"] <= stop_sec]
+    if not kept:
+        return {"no_notes": True, "offset_sec": 0.0, "key_shift": 0,
+                "per_note": [_skipped_note(i, n) for i, n in enumerate(notes)]}
+    duration = song.get("duration") or (notes[-1]["end"] + 2.0)
+    sub = {**song, "notes": [notes[i] for i in kept], "duration": min(duration, stop_sec + 1.0)}
+    feats = extract_features(sub, frames, offset_ms, apply_key_shift, apply_global_offset)
+    per_note = [_skipped_note(i, n) for i, n in enumerate(notes)]
+    for p, i in zip(feats["per_note"], kept):
+        per_note[i] = {**p, "index": i}
+    return {**feats, "per_note": per_note}
 
 
 def flatten(features):
