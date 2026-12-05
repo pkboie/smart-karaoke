@@ -269,6 +269,17 @@ canvas {
   font-size: clamp(29px, 4vw, 48px);
 }
 
+/* 卡拉 OK 跑字：還沒唱的字較暗，唱到的字變亮金色並稍微放光 */
+#lyric span {
+  color: rgba(197, 208, 198, 0.45);
+  transition: color 0.08s linear, text-shadow 0.08s linear;
+}
+
+#lyric span.sung {
+  color: #ffd36b;
+  text-shadow: 0 0 12px rgba(255, 210, 110, 0.55), 0 2px 6px #000;
+}
+
 #next-lyric {
   margin-top: 5px;
   color: var(--muted);

@@ -51,8 +51,11 @@ export function lyricsAt(lines, time) {
   const previous = lines[(upcoming < 0 ? lines.length : upcoming) - 1];
   const shortPause = previous && next && next.start - previous.end <= 1.25;
 
+  const showing = previous && (time < previous.end || shortPause) ? previous : null;
   return {
-    current: previous && (time < previous.end || shortPause) ? previous.text.trim() : "",
+    current: showing ? showing.text.trim() : "",
     next: next?.text.trim() ?? "",
+    // 跑字用：目前顯示的那一行（有 chars 時，main.js 會逐字上色）
+    currentLine: showing,
   };
 }

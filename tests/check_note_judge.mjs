@@ -4,7 +4,7 @@
 //
 // 每個案例的答案都可以手算，算法寫在旁邊的註解。
 
-import { displayMidi, inJudgeWindow, judgeNote, targetAt, WINDOW_PAD_SEC } from "../frontend/note-judge.js";
+import { displayMidi, inJudgeWindow, judgeNote, targetAt, tuningSemitones, WINDOW_PAD_SEC } from "../frontend/note-judge.js";
 
 let failed = 0;
 function check(name, fn) {
@@ -105,6 +105,11 @@ check("displayMidi：線的第一格，搬到目標附近", expectEq(displayMidi
 check("displayMidi：不會跟著上一格越跑越遠", expectEq(displayMidi(50, 60, 50), 62));
 // 正常情況（唱在目標附近）結果和原本一樣
 check("displayMidi：唱在目標附近不受影響", expectEq(displayMidi(60.3, 60, 60.1), 60.3));
+
+// tuning 補償：song.json 的 tuning_cents（整首錄音偏離標準音高幾 cent）→ 判分前要從偵測到的 midi 扣掉幾個半音
+check("tuningSemitones：−37 cent → −0.37", expectEq(tuningSemitones({ tuning_cents: -37 }), -0.37));
+check("tuningSemitones：舊歌沒有欄位 → 0", expectEq(tuningSemitones({}), 0));
+check("tuningSemitones：沒有歌 → 0", expectEq(tuningSemitones(null), 0));
 
 console.log(failed ? `\n${failed} 個失敗` : "\n全部通過");
 process.exit(failed ? 1 : 0);

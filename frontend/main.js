@@ -2,9 +2,9 @@
 // 即時音高偵測在瀏覽器裡做（pitchy），唱完把 trace 送到後端評分。
 // pitchy 4.1.0 已打包在 vendor/，現場 demo 沒有網路也能用
 import { PitchDetector } from "./vendor/pitchy.js";
-import { displayMidi, inJudgeWindow, judgeNote, targetAt, WINDOW_PAD_SEC } from "./note-judge.js?v=3";
+import { displayMidi, inJudgeWindow, judgeNote, targetAt, tuningSemitones, WINDOW_PAD_SEC } from "./note-judge.js?v=4";
 import { measureLoopbackLatency } from "./latency-calibration.js?v=v1safe";
-import { loadLyricLines, lyricsAt } from "./lyrics.js";
+import { loadLyricLines, lyricsAt } from "./lyrics.js?v=2";
 import { RESULT_KEY } from "./song-flow.js";
 
 const $ = (id) => document.getElementById(id);
@@ -467,7 +467,8 @@ function processAudioFrame(packet) {
   // 逐音符判分：先收集判斷窗內（音符前後各放寬 WINDOW_PAD_SEC）的有聲格，音符唱完再由 noteResult() 取中位數判定。
   // 相鄰音符的判斷窗會重疊，所以一格可能要放進兩個音符（不能用 findIndex 只放第一個）
   if (voiced) {
-    song.notes.forEach((n, i) => { if (inJudgeWindow(t, n)) noteStats[i].midis.push(midi); });
+    const judged = midi - tuningSemitones(song);   // 扣掉整首錄音的 tuning 偏差再判
+    song.notes.forEach((n, i) => { if (inJudgeWindow(t, n)) noteStats[i].midis.push(judged); });
   }
 }
 
@@ -516,7 +517,7 @@ function draw() {
     const fx = x(f.t);
     if (fx < 0 || !f.voiced) { prevShown = null; continue; }
     const target = targetAt(song.notes, f.t) ?? (lo + hi) / 2;
-    const shown = displayMidi(f.midi, target, prevShown);
+    const shown = displayMidi(f.midi - tuningSemitones(song), target, prevShown);
     if (prevShown !== null) ctx.lineTo(fx, y(shown)); else ctx.moveTo(fx, y(shown));
     prevShown = shown;
   }
@@ -527,14 +528,34 @@ function draw() {
   ctx.fillRect(W * NOW_X - 1, 0, 2, H);
 
   // 歌詞、進度、即時命中率
-  const { current, next } = lyricsAt(lyricLines, now);
-  if (currentLyric.textContent !== current) currentLyric.textContent = current;
+  const { current, next, currentLine } = lyricsAt(lyricLines, now);
+  renderLyric(currentLine, current, now);
   if (nextLyric.textContent !== next) nextLyric.textContent = next;
   $("bar").style.width = `${(100 * now) / (songBufferDuration || song.duration || 1)}%`;
   // 即時命中率 = 已判定的音符中命中幾個（和結果頁一樣以音符為單位）
   const judged = song.notes.map((_, i) => noteResult(i)).filter((r) => r);
   const hits = judged.filter((r) => r.hit).length;
   $("live").textContent = `即時命中率 ${judged.length ? Math.round((100 * hits) / judged.length) : 0}%`;
+}
+
+// 卡拉 OK 跑字：有逐字時間（chars）就每字一個 <span>，唱到的字加 class "sung"；沒有就照舊顯示整行文字。
+// 換行時才重建 span，之後每一幀只切換 class（不重建 DOM）。
+let shownLine = null;
+function renderLyric(line, text, now) {
+  if (!line?.chars?.length) {
+    shownLine = null;
+    if (currentLyric.textContent !== text) currentLyric.textContent = text;
+    return;
+  }
+  if (shownLine !== line) {
+    shownLine = line;
+    currentLyric.replaceChildren(...line.chars.map((c) => {
+      const span = document.createElement("span");
+      span.textContent = c.text;
+      return span;
+    }));
+  }
+  line.chars.forEach((c, i) => currentLyric.children[i]?.classList.toggle("sung", c.start <= now));
 }
 
 function loop() {
