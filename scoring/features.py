@@ -295,6 +295,11 @@ def extract_features(
     apply_key_shift=False,
     apply_global_offset=False,
 ):
+    # tuning 補償：整首錄音偏離標準音高（song6 低 37 cent）。音符是標準音高的整數 MIDI，
+    # 跟著伴奏唱得剛好的人會偏 tuning_cents → 判分前先從使用者音高扣掉。舊歌沒有這個欄位 = 0。
+    tuning = float(song.get("tuning_cents") or 0) / 100.0
+    if tuning:
+        frames = [{**f, "midi": f["midi"] - tuning} if f.get("midi") is not None else f for f in frames]
     notes = song["notes"]
     duration = song.get("duration") or (notes[-1]["end"] + 2.0)
 

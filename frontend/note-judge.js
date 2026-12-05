@@ -87,3 +87,10 @@ export function judgeNote(midis, targetMidi, tolerance, expectedFrames = 0) {
   const centError = cents.length % 2 === 1 ? cents[mid] : (cents[mid - 1] + cents[mid]) / 2;
   return { centError, hit: Math.abs(centError) < tolerance };
 }
+
+// tuning 補償：song.json 的 tuning_cents = 整首錄音偏離標準音高幾 cent（song6 是 −37）。
+// 音符是標準音高的整數 MIDI，判分和畫線前要從偵測到的 midi 扣掉這麼多半音；送後端的 frames 保留原始值（後端自己扣）。
+export function tuningSemitones(song) {
+  const cents = Number(song?.tuning_cents);
+  return Number.isFinite(cents) ? cents / 100 : 0;
+}

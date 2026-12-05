@@ -60,6 +60,10 @@ def list_songs():
     out = []
     for d in sorted(SONGS.glob("*/song.json")):
         meta = json.loads(d.read_text(encoding="utf-8"))
+        # 只列可以唱的歌：song.json 寫的伴奏檔案要真的存在（song1～5 只有音符、沒有伴奏）
+        accompaniment = meta.get("accompaniment")
+        if not accompaniment or not (d.parent / accompaniment).is_file():
+            continue
         out.append({"id": d.parent.name, "title": meta.get("title", d.parent.name)})
     return out
 

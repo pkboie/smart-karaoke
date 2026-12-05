@@ -11,3 +11,8 @@ node_modules/
 *.zip
 *.rar
 data/replay/
+
+# 歌詞檔（版權，不進 git）
+*.lrc
+.venv-import/
+*.mp3
