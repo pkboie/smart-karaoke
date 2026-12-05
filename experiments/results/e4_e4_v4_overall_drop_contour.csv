@@ -1,0 +1,5 @@
+﻿model,pooled_rho,rho_ci_low,rho_ci_high,per_song_rho,mae,mae_ci_low,mae_ci_high
+Baseline (Mean),-0.1157,-0.2841,0.0588,,1.8901,1.6224,2.1797
+Baseline (Pitch-only),0.1739,0.0039,0.329,0.1034,1.8517,1.5996,2.1234
+Ridge,0.1442,-0.0504,0.3183,0.0796,1.9576,1.7084,2.2603
+RandomForest,0.3088,0.1112,0.4836,0.3602,1.5954,1.3906,1.8549

@@ -32,12 +32,21 @@ def band(x, lo_bad, lo_good, hi_good, hi_bad):
 
 def rule_scores(f, strict=True):
     tol = 50 if strict else 100
-    pitch = 0.5 * lin(f["pitch"]["median_abs_cents"], 10, tol * 2) + \
-        0.5 * (f["pitch"]["hit_rate_50c" if strict else "hit_rate_100c"] * 100)
-    rhythm = lin(f["rhythm"]["median_abs_onset_ms"], 40, 400)
-    contour = 0.6 * f["contour"]["interval_accuracy"] * 100 + 0.4 * f["contour"]["note_coverage"] * 100
-    expression = 0.5 * band(f["expression"]["vibrato_cents"], 0, 20, 110, 230) + \
-        0.5 * band(f["expression"]["dynamics_std"], 0.10, 0.50, 0.95, 1.45)
+    # 按結束前漏唱的音符視為沒唱到（錯誤），依 note_coverage 扣減各面向得分。
+    cov = float(np.clip(f["contour"]["note_coverage"], 0.0, 1.0))
+    pitch = (0.5 * lin(f["pitch"]["median_abs_cents"], 10, tol * 2) +
+             0.5 * (f["pitch"]["hit_rate_50c" if strict else "hit_rate_100c"] * 100)) * cov
+    rhythm = lin(f["rhythm"]["median_abs_onset_ms"], 40, 400) * cov
+    contour = 0.6 * f["contour"]["interval_accuracy"] * 100 + 0.4 * cov * 100
+    expr = f["expression"]
+    if "vibrato_band_energy" in expr:
+        vib_score = 0.7 * lin(expr["vibrato_band_energy"], 0.45, 0.12) + \
+            0.3 * lin(expr.get("vibrato_band_rms_cents", 0.0), 20.0, 4.0)
+        dyn_score = band(expr["dynamics_std"], 0.10, 0.45, 0.95, 1.45)
+        expression = (0.6 * vib_score + 0.4 * dyn_score) * cov
+    else:
+        expression = (0.5 * band(expr["vibrato_cents"], 0, 20, 110, 230) +
+                      0.5 * band(expr["dynamics_std"], 0.10, 0.50, 0.95, 1.45)) * cov
     return {"pitch": round(pitch), "rhythm": round(rhythm),
             "contour": round(contour), "expression": round(expression)}
 
@@ -54,8 +63,13 @@ def _predict_with_model(target: str, row: dict[str, float]) -> float | None:
     return float(np.clip(pred, 0, 100))
 
 
+LOW_COVERAGE_TIP = "有效收音太少，大部分音符沒有唱到，請檢查麥克風並靠近收音"
+
+
 def make_tips(f, scores, max_tips=3):
     """依各面向特徵與分數產生最多 max_tips 條具體建議。"""
+    if f["contour"]["note_coverage"] < 0.25:
+        return [LOW_COVERAGE_TIP]
     aspect_tips = []
     if f["rhythm"]["early_rate"] > 0.2:
         aspect_tips.append("常常搶拍，試著等伴奏的拍點再進")

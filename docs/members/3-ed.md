@@ -1,11 +1,11 @@
 # #3 ed：評分模型與建議
 
-> 最後更新：2026-12-04
+> 最後更新：2026-12-05
 
 ## 目前在做
 
-- branch：`model/expression-rules`
-- 內容：已依據 #5 的 `apply_global_offset=False` 與 #6 的 `experiments/inject_errors.py` 完成 `make_tips()` 在 `song6`／`song2` 錯誤注入下的驗證與調整；接下來等 #5 的 4–8 Hz Vibrato 特徵與無洩漏正式 Features 完成 E4 定稿（12/07）。
+- 本地進度基於 `master`（`aac4852`，含 PR #53），待推新分支供 #5／#6／#4 review。
+- 內容：已完成 **4–8 Hz 顫音評分整合**、**八度折疊修復**、**按結束前漏唱音符扣分與極低覆蓋率提示**，並完成 **E4 定稿（v4 獨立原唱參考 + 4–8 Hz 顫音特徵）**四目標 LOSO 與消融實驗；接下來整理 12/08 英文投影片交給 #2。
 
 ## 本週目標（對照 PROJECT_PLAN.md）
 
@@ -23,7 +23,9 @@
 - [x] 合併 `features_v3_experimental.csv` 與 `labels.csv`（`data/features/all_v3_experimental.csv`），驗證高分代理參考下的特徵方向與模型行為
 - [x] 依真人高分群與原唱分布重調 `scorer.py` 表現力規則門檻（問題 3）
 - [x] 依 #6 `inject_errors.py` 與 #5 `apply_global_offset=False` 結果驗證並調整 `make_tips()`（12/05 前完成）
-- [ ] 待取得「無標籤洩漏」的正式參考特徵後重跑 E4 定稿（12/07）與交投影片（12/08）
+- [x] 整合 #5 4–8 Hz 顫音特徵與 #6 `fold_cents` 修正、完成漏唱扣分與低覆蓋率建議保護（12/05）
+- [x] 以無標籤洩漏參考特徵（`features_e4_leakfree.csv`）＋ 4–8 Hz 顫音完成 E4 定稿實驗（12/07 目標提前完成）
+- [ ] 整理 E4 英文投影片（圖 + 一句結論）交給 #2（12/08）
 
 ## 已完成
 
@@ -48,15 +50,29 @@
   - 調整 `scoring/scorer.py` 的 `make_tips()`：(1) 新增整體系統性音高偏移檢查（有效音符 $\ge 4$ 且中位數 $|\text{cent\_error}| \ge 35$ 時優先提示整體偏高／偏低）；(2) 當同時有節奏／漏唱／表現力問題時為非音準建議保留名額，避免單音 outlier 佔滿 `max_tips=3`。
   - 調整後驗證：`tests/simulate_singing.py` 通過（正常唱 `93` → 穩定、偏高半音 `50` → 整體偏高約 101 cent、拖拍 350ms `72` → 常常拖拍、亂唱 `15` → 單音偏高 500 cent）；`song6` `shift_all ±50/+100` 均能正確給出整體偏高／偏低建議。
   - 就 #6 詢問的 `hit_rate`（`abs_cent_error`，原唱困難 76%）與結果頁清單（有號中位數 `cent_error`，87%）一致化議題，評估後建議維持現狀：清單須保留正負號且接近即時判定（94%），而 `abs_cent_error` 保留音內穩定度懲罰且不影響既有離線特徵。
+- 2026-12-05：
+  - **Review PR #53（`scoring/scorer.py`）**：確認 `no_notes` 判斷（回傳全 0 分與 `NO_NOTES_TIP`、不進 `rule_scores()` 也不載入模型）無誤。
+  - **表現力特徵與八度修正（整合 #5 `vibrato.py` + #6 `fold_cents`）**：
+    - `scoring/vibrato.py`：為 `extract_vibrato_features()` 新增 `resample=False` 與 `_resample_uniform()`，修正瀏覽器實測 trace 因時間間隔微幅抖動或重複時間戳拋出 `ValueError`（實測 15 筆中 7 筆原本會失敗）的問題；預設 `resample=False` 維持既有測試相容。
+    - `scoring/features.py`：將 `vibrato_cents` 改為 `np.std(fold_cents(seg - np.median(seg)))` 消除八度誤判爆衝（`song2` 原唱 `1206.7 → ~30–50`）；並呼叫 `extract_vibrato_features(frames, resample=True)` 輸出 `vibrato_band_energy`、`vibrato_band_rms_cents`、`vibrato_periodicity`、`vibrato_detected_ratio` 至 `expression`；`_extract_until()` 同步依 `stop_sec` 過濾 `sub_frames`。
+    - `scoring/scorer.py`：`rule_scores()` 表現力改以 4–8 Hz 顫音（`0.7 * lin(vibrato_band_energy, 0.45, 0.12) + 0.3 * lin(vibrato_band_rms_cents, 20.0, 4.0)`，佔 60%）搭配音量動態（`band(dynamics_std, 0.10, 0.45, 0.95, 1.45)`，佔 40%）；對 Acapella（$n=132$）人類 `expression` 的 Spearman $\rho$ 由 **$-0.192$** 提升至 **`+0.654`**，原唱（`song6_full` / `song2`）表現力達 `100`（音訊 ±100 cent 移調穩定維持 `100 / 100 / 100`），而既有實唱／測試 trace 表現力落在 `10–55`（如原本誤拿 `97` 的 `song6` 實唱降至 `40`），不再高於原唱。
+  - **漏唱扣分與低覆蓋率建議保護（`scoring/scorer.py`）**：
+    - `rule_scores()` 依 `cov = note_coverage` 縮放 `pitch`、`rhythm`、`expression`，使按結束前漏唱的音符皆視為未唱到（錯誤），解決極低覆蓋率（如手機外放僅收到 4/53 顆音符、`cov = 0.075`）卻拿 `rhythm = 100` 的漏洞（修正後 `o=4, p=1, r=8, c=6, e=3`；全靜音為全 0）。
+    - `make_tips()` 新增 `note_coverage < 0.25` 保護，優先回傳「有效收音太少，大部分音符沒有唱到，請檢查麥克風並靠近收音」，避免拿零星雜訊誤報搶拍或偏高。
+  - **回歸驗證通過**：`tests/simulate_singing.py`（正常 `95` > 拖拍 350ms `73` > 偏高半音 `55` > 亂唱 `14`）、`tests/test_pitch_rhythm_independence.py`、`experiments/test_w3_vibrato_integration.py`、`tests/check_tuning.py`、`tests/check_inject.py`、`experiments/inject_errors.py`（`song6` 60s baseline `91`、`shift_all` 不誤扣表現力／節奏）、`scoring/train.py --demo`。
+  - **E4 定稿實驗完成（見下方筆記第 6 節）**：
+    - 合併 #5 獨立原唱參考特徵 `all_e4_leakfree.csv` 與 `features_vibrato_experimental.csv`（4–8 Hz 顫音特徵）為 `data/features/all_e4_v4_vibrato.csv`（132 筆 × 27 欄，無標籤洩漏）；同步更新 `scoring/train.py` 的 `make_demo_data()` 涵蓋新欄位。
+    - 以 `--no-save-model` 跑完 `e4_v4_`（10 特徵）與 `e4_v4_vib_`（14 特徵）共 16 組四目標與特徵消融 LOSO 實驗並輸出 CSV 與圖表至 `experiments/results/`。
 
 ## 卡住／需要別人
 
-- **需要 #5 協助（接續 v3 實驗的下一步）**：
-  - 目前 v3 已驗證「高品質參考旋律＋`usr_aligned`／八度折疊修正」確實能讓所有音準／節奏／走向特徵方向轉正。但因 v3 選參考歌手時看過測試曲人類評分（即使拿掉該 6 筆參考歌手仍屬標籤洩漏），**正式 E4 仍需要無標籤洩漏的參考來源**（例如正式原曲分離人聲 `song2`／`song6` 或不看標籤的參考選擇）。
-  - `scoring/features.py` 套用 `key_shift` 後，整首偏高半音會被自動移調而不扣音準分（無論模型或規則式都可能受影響），需共同確認伴奏播放下的 Demo 是否應懲罰非預期移調，或僅在 Acapella 清唱比較時啟用移調補償。
-  - `expression.vibrato_cents`（標準差）仍會被走音晃動拉高（一般群平均 `107.4` vs. 參考歌手 `29.3`，與評分 $\rho=-0.216$），支持按 W3 計畫改為 4–8 Hz 顫音頻帶能量。
-- **需要 #4 知會整合狀態**：已清空本機測試產生的探索版 `models/*.joblib`；Demo 整合請維持無模型規則式 fallback，但需留意 `bd68932` 修改 `scoring/features.py` 對「整首偏高半音」的給分影響。
-- **等待全組自錄資料（預計 12/01–12/04）**：自錄 trace 收齊後，會依據各條件測試結果微調 `scorer.py` 中 `make_tips()` 的文字建議門檻與內容。
+- **需要 #5 協助**：
+  - 實測 PR #50（`_relative_pitch_for_dtw`）在原版 `data/songs/song6/song.json`（205 s）搭配 `pitchy` 時總分仍會掉至 `29`（`pitch=9, rhythm=0`），而 `song6_full` 可達 `95`（簡單）／`87`（困難），需由 #5 修復 PR #50 回歸並跑 `tests/check_partial_score.py`。
+  - E4 v4（`features_e4_leakfree.csv`）因使用單一線性伸縮對齊，導致 `pitch`/`contour` 特徵在 5/6 首歌與人評負相關、且依 `e4_provenance.json` 仍屬 `transductive alignment`；若報告須報嚴格 inductive LOSO 需註明限制或再優化非線性對齊。
+- **需要 #2／#4 知會**：
+  - 本人實測自唱 trace（`song6_full_20261205T093918`）音準中位數誤差僅 `-4 cent`、`cov = 93.9%`，但 `onset_ms` 全面系統性晚 `+300 ms`（`latency` 填 `0` 時節奏為 `26–28` 分），請確認設備／藍牙延遲校正流程，並維持 Demo `models/` 空白（改進後規則式已可穩定區分原唱與自唱）。
+- **需要 #6 知會**：
+  - PR #53 `scoring/scorer.py` review 通過；`fold_cents` 與 4–8 Hz 顫音已直接整合進 `scoring/features.py`／`scorer.py`，可再以 `tests/check_expression_stability.py` 交叉驗證並更新 W3 報告表格。
 
 ## 筆記
 
@@ -109,5 +125,28 @@
 - **跨歌分布一致**：`song1` 到 `song6` 的中位數與四分位距（IQR）相當穩定，沒有單一歌曲給分特別鬆或特別嚴的偏差，適合進行 Leave-One-Song-Out（LOSO）交叉驗證。
 
 ### 5. 訓練與後端推論管線說明（給 #4 整合與 Demo 備案參考）
-- **多目標訓練指令**：`python scoring/train.py data/features/all_v3_experimental.csv --target <overall|pitch|rhythm|expression> --prefix v3_exp_` 會自動對應欄位並輸出 `models/<target>.joblib`，同時將評估數據與散佈圖存至 `experiments/results/`。
+- **多目標訓練指令**：`python scoring/train.py data/features/all_e4_v4_vibrato.csv --target <overall|pitch|rhythm|expression> --prefix e4_v4_vib_` 會自動對應欄位並輸出 `models/<target>.joblib`（加上 `--no-save-model` 則僅產出評估數據與散佈圖至 `experiments/results/`）。
 - **後端自動降級機制**：`scorer.py` 會個別檢查 `models/overall.joblib`、`pitch.joblib`、`rhythm.joblib`、`expression.joblib` 是否存在；存在的面向用模型預測，不存在的面向（包含無標籤的 `contour`）自動維持規則式給分，Demo 時若需退回純規則式只需清空 `models/` 即可。
+
+### 6. E4 定稿比較：獨立原唱參考（v4）vs. 加入 4–8 Hz 顫音（132 筆 LOSO）
+
+- **資料來源與限制**：採用 #5 無人工標籤洩漏的獨立原唱參考 `features_e4_leakfree.csv`（v4，10 特徵）與再併入 4 個參考無關 4–8 Hz 顫音特徵的 `all_e4_v4_vibrato.csv`（v4 + vib，14 特徵）；依 `e4_provenance.json` 註記，v4 區段對齊曾使用 held-out singer 0 音訊輔助粗對齊，屬 **transductive alignment**，報告須誠實揭露非嚴格 inductive LOSO。
+
+| 目標 | 版本 | Pitch-only $\rho$ | Ridge $\rho$ (95% CI) | Ridge MAE | RF $\rho$ (95% CI) | RF MAE |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| `overall` | v4（10 特徵） | 0.174 | 0.263 [0.09, 0.42] | 1.993 | 0.284 [0.09, 0.45] | 1.682 |
+| `overall` | **v4 + 4–8 Hz vib（14 特徵）** | 0.174 | **0.516** [0.38, 0.64] | **1.765** | **0.696** [0.57, 0.79] | **1.233** |
+| `pitch` | v4（10 特徵） | 0.098 | 0.205 [0.04, 0.36] | 2.067 | 0.286 [0.09, 0.46] | 1.693 |
+| `pitch` | **v4 + 4–8 Hz vib（14 特徵）** | 0.098 | **0.554** [0.43, 0.67] | **1.750** | **0.726** [0.61, 0.81] | **1.157** |
+| `rhythm` | v4（10 特徵） | 0.159 | 0.236 [0.07, 0.40] | 2.051 | 0.323 [0.13, 0.48] | 1.628 |
+| `rhythm` | **v4 + 4–8 Hz vib（14 特徵）** | 0.159 | **0.537** [0.41, 0.66] | **1.730** | **0.748** [0.64, 0.83] | **1.169** |
+| `expression` | v4（10 特徵） | 0.155 | 0.272 [0.11, 0.43] | 2.140 | 0.306 [0.13, 0.48] | 1.713 |
+| `expression` | **v4 + 4–8 Hz vib（14 特徵）** | 0.155 | **0.530** [0.39, 0.66] | **1.874** | **0.664** [0.54, 0.77] | **1.343** |
+
+- **v4 + 4–8 Hz vib Overall 特徵消融（Ridge / RF pooled $\rho$）**：
+  - 完整 14 特徵：`0.516 / 0.696`
+  - 移除 `pitch`：`0.524 / 0.693`
+  - 移除 `rhythm`：`0.538 / 0.702`
+  - 移除 `contour`：`0.541 / 0.698`
+  - **移除 `expression`**：**`0.160 / 0.259`**（Ridge 降 `0.356`、RF 降 `0.437`，且 95% CI 與完整組完全不重疊；說明 4–8 Hz 顫音特徵對跨歌曲泛化貢獻最大，同時也反映 v4 線性伸縮參考對齊下 `pitch`/`rhythm`/`contour` 雜訊仍高）。
+- **為何 Demo 維持規則式（不放 `models/*.joblib`）**：以 v4（10 特徵）訓練的模型在 `tests/simulate_singing.py` 仍呈分數倒置（Ridge 正常 `21.3` < 亂唱 `54.4`、RF 正常 `39.2` < 亂唱 `69.9`）；且 Acapella 樣本僅 132 筆、多數為 1–6 分一般演唱者，模型預測容易壓低原唱分數，故 Demo 維持空 `models/` 並以校正後的規則式計分。

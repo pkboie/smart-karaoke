@@ -204,6 +204,10 @@ def make_demo_data(n_songs=6, n_singers=22, seed=0):
                 "contour.note_coverage": np.clip(0.9 + 0.05 * skill, 0, 1),
                 "expression.vibrato_cents": max(0, 20 + 8 * skill + rng.normal(0, 5)),
                 "expression.dynamics_std": max(0, 0.3 + 0.05 * skill + rng.normal(0, 0.05)),
+                "expression.vibrato_band_energy": np.clip(0.35 + 0.15 * skill + rng.normal(0, 0.05), 0, 1),
+                "expression.vibrato_band_rms_cents": max(0, 12 + 6 * skill + rng.normal(0, 3)),
+                "expression.vibrato_periodicity": np.clip(0.75 + 0.08 * skill + rng.normal(0, 0.04), 0, 1),
+                "expression.vibrato_detected_ratio": np.clip(0.15 + 0.10 * skill + rng.normal(0, 0.04), 0, 1),
             }
             r["overall"] = float(np.clip(5 + 2.0 * skill + rng.normal(0, 0.5), 1, 10))
             r["pitch"] = float(np.clip(5.2 + 2.1 * skill + rng.normal(0, 0.5), 1, 10))
