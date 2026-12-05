@@ -39,6 +39,7 @@ tuned = extract_features({"notes": notes, "duration": 2.5, "tuning_cents": -37},
 check("沒補償：判成偏低約 37 cent", abs(plain["pitch"]["median_abs_cents"] - 37) < 3)
 check("有補償：誤差約 0", tuned["pitch"]["median_abs_cents"] < 3)
 check("有補償：困難模式全命中", tuned["pitch"]["hit_rate_50c"] == 1.0)
+check("stop_sec 路徑也補償、而且只扣一次", abs(extract_features({"notes": notes, "duration": 2.5, "tuning_cents": -37}, frames, stop_sec=2.0)["pitch"]["median_abs_cents"]) < 3)
 check("沒有 tuning_cents 欄位的舊歌行為不變", extract_features({"notes": notes, "duration": 2.5, "tuning_cents": 0}, frames)["pitch"] == plain["pitch"])
 
 print("\n全部通過" if not failed else f"\n{failed} 個失敗")

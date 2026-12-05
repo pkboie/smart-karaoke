@@ -666,6 +666,8 @@ $("stop").onclick = () => finish();
 async function finish() {
   if (!running) return;
   running = false;
+  // 中途按「結束」：後端只評這個時間以前的音符（要在 stopMic() 之前算，之後時鐘就沒了）
+  const stopSec = currentSongTime() - latencySec();
   if (E2_MODE) {
     summarizeE2Pitch();
     summarizeE2Pipeline();
@@ -692,6 +694,7 @@ async function finish() {
         song: songId,
         offset_ms: 0,
         strict: tolerance === 50,
+        stop_sec: Number.isFinite(stopSec) && stopSec > 0 ? stopSec : null,
         frames,
         label: $("trace-label").value.trim() || undefined,
       }),
