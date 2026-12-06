@@ -1,4 +1,4 @@
-# 任意歌曲匯入：成果摘要（2026-12-05，分支 `feature/any-song`）
+# 任意歌曲匯入：成果摘要（2026-12-05；已 merge：#52、#53）
 
 對照 [設計文件](2026-12-04-any-song-design.md) 的每個目標。數字都是 12/05 實際跑出來的（commit `bf4d25d`）。
 怎麼用見 [docs/import_song.md](../../import_song.md)；對專案的影響見 [docs/any_song_changes.md](../../any_song_changes.md)。
@@ -56,7 +56,7 @@
 
 ## G4：評分
 
-> 下表是 `feature/any-song` 分支上的結果。PR 拆分後：**tuning** 在 PR 1；**中途停止、vibrato** 在 PR 2；**rhythm** 改用 #5 的 PR #50（master 已 merge，用同一組錯誤注入測試也全部通過）。
+> 下表是 `feature/any-song` 分支上的結果。實際 merge 的：**tuning** 在 #52、**中途停止**在 #53。**vibrato** 沒送（交給 #3、#5）。**rhythm** 改用 #5 的 PR #50，但 #50 在完整版歌曲上有回歸（原唱 84 → 29 分），待 #5 修正；在那之前 master 上的 rhythm 數字和下表不同，見 [any_song_changes.md](../../any_song_changes.md) 2-1。
 
 | 項目 | 目標 | 結果 |
 |---|---|---|
