@@ -1,0 +1,8 @@
+song,level,condition,size,overall,pitch,rhythm,contour,expression,d_overall,d_pitch,d_rhythm,d_contour,d_expression
+song6,audio,baseline,0,87,75,97,90,100,0,0,0,0,0
+song6,audio,shift_all,-100,57,2,97,87,100,-30,-73,0,-3,0
+song6,audio,shift_all,-50,69,34,97,81,100,-18,-41,0,-9,0
+song6,audio,shift_all,-25,76,51,97,84,100,-11,-24,0,-6,0
+song6,audio,shift_all,25,83,69,97,87,91,-4,-6,0,-3,-9
+song6,audio,shift_all,50,79,58,97,84,100,-8,-17,0,-6,0
+song6,audio,shift_all,100,59,7,97,85,100,-28,-68,0,-5,0

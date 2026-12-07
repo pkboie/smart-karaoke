@@ -30,40 +30,72 @@ def band(x, lo_bad, lo_good, hi_good, hi_bad):
     return 100.0
 
 
+FULL_COVERAGE = 0.85  # 正常演唱（含原唱）覆蓋率約 0.93–0.97，達此值即視為唱完整
+
+
+def coverage_factor(f) -> float:
+    """漏唱扣分係數：覆蓋率 ≥ FULL_COVERAGE 不扣，以下線性扣到 0。
+
+    直接乘 note_coverage 會讓唱完整的人也每面向少 3–7 分，
+    並讓音準／節奏分數混進「有沒有唱到」。
+    """
+    cov = float(np.clip(f["contour"]["note_coverage"], 0.0, 1.0))
+    return min(1.0, cov / FULL_COVERAGE)
+
+
 def rule_scores(f, strict=True):
     tol = 50 if strict else 100
-    # 按結束前漏唱的音符視為沒唱到（錯誤），依 note_coverage 扣減各面向得分。
+    # 按結束前漏唱的音符視為沒唱到（錯誤）：覆蓋率過低時扣減各面向得分。
     cov = float(np.clip(f["contour"]["note_coverage"], 0.0, 1.0))
+    k = coverage_factor(f)
     pitch = (0.5 * lin(f["pitch"]["median_abs_cents"], 10, tol * 2) +
-             0.5 * (f["pitch"]["hit_rate_50c" if strict else "hit_rate_100c"] * 100)) * cov
-    rhythm = lin(f["rhythm"]["median_abs_onset_ms"], 40, 400) * cov
+             0.5 * (f["pitch"]["hit_rate_50c" if strict else "hit_rate_100c"] * 100)) * k
+    rhythm = lin(f["rhythm"]["median_abs_onset_ms"], 40, 400) * k
     contour = 0.6 * f["contour"]["interval_accuracy"] * 100 + 0.4 * cov * 100
     expr = f["expression"]
     if "vibrato_band_energy" in expr:
         vib_score = 0.7 * lin(expr["vibrato_band_energy"], 0.45, 0.12) + \
             0.3 * lin(expr.get("vibrato_band_rms_cents", 0.0), 20.0, 4.0)
         dyn_score = band(expr["dynamics_std"], 0.10, 0.45, 0.95, 1.45)
-        expression = (0.6 * vib_score + 0.4 * dyn_score) * cov
+        expression = (0.6 * vib_score + 0.4 * dyn_score) * k
     else:
         expression = (0.5 * band(expr["vibrato_cents"], 0, 20, 110, 230) +
-                      0.5 * band(expr["dynamics_std"], 0.10, 0.50, 0.95, 1.45)) * cov
+                      0.5 * band(expr["dynamics_std"], 0.10, 0.50, 0.95, 1.45)) * k
     return {"pitch": round(pitch), "rhythm": round(rhythm),
             "contour": round(contour), "expression": round(expression)}
 
 
+_MODEL_CACHE: dict[Path, tuple[float, dict]] = {}
+
+
+def _load_bundle(model_path: Path) -> dict:
+    """載入並快取模型；檔案更新（mtime 改變）時自動重新載入。"""
+    mtime = model_path.stat().st_mtime
+    cached = _MODEL_CACHE.get(model_path)
+    if cached is None or cached[0] != mtime:
+        import joblib
+        _MODEL_CACHE[model_path] = (mtime, joblib.load(model_path))
+    return _MODEL_CACHE[model_path][1]
+
+
 def _predict_with_model(target: str, row: dict[str, float]) -> float | None:
-    """若 models/<target>.joblib 存在則載入預測並縮放至 0–100，否則回傳 None。"""
+    """若 models/<target>.joblib 存在則載入預測並縮放至 0–100，否則回傳 None。
+
+    模型需要的特徵欄位缺少或不是有限值時也回傳 None（退回規則式），不讓評分當掉。
+    """
     model_path = MODELS_DIR / f"{target}.joblib"
     if not model_path.exists():
         return None
-    import joblib
-    bundle = joblib.load(model_path)
-    x = np.array([[row[c] for c in bundle["columns"]]])
-    pred = float(bundle["model"].predict(x)[0] * bundle.get("scale", 1.0))
+    bundle = _load_bundle(model_path)
+    values = [row.get(c) for c in bundle["columns"]]
+    if any(v is None or not np.isfinite(v) for v in values):
+        return None
+    pred = float(bundle["model"].predict(np.array([values], dtype=float))[0] * bundle.get("scale", 1.0))
     return float(np.clip(pred, 0, 100))
 
 
-LOW_COVERAGE_TIP = "有效收音太少，大部分音符沒有唱到，請檢查麥克風並靠近收音"
+MAX_TIP_CENTS = 400
+LOW_COVERAGE_TIP ="有效收音太少，大部分音符沒有唱到，請檢查麥克風並靠近收音"
 
 
 def make_tips(f, scores, max_tips=3):
@@ -91,8 +123,13 @@ def make_tips(f, scores, max_tips=3):
             direction = "偏高" if med_err > 0 else "偏低"
             pitch_tips.append(f"整體音準{direction}約 {abs(med_err):.0f} cent，可對照伴奏微調音高")
 
+    # 單音建議只挑「真的有唱到、且誤差合理」的音：
+    # 覆蓋率太低的音多半只收到零星雜訊；誤差 ≥ 400 cent（接近折疊上限 ±600）
+    # 多半是對齊錯或偵測跳音，報出來反而誤導。
     bad_pitch = sorted(
-        [p for p in f["per_note"] if p["cent_error"] is not None and abs(p["cent_error"]) >= 50],
+        [p for p in f["per_note"]
+         if p["cent_error"] is not None and p.get("coverage", 1.0) >= 0.3
+         and 50 <= abs(p["cent_error"]) < MAX_TIP_CENTS],
         key=lambda p: -abs(p["cent_error"]),
     )
     for p in bad_pitch[:2]:
@@ -113,6 +150,7 @@ def score(features, strict=True):
     if features.get("no_notes"):
         return {"overall": 0, "pitch": 0, "rhythm": 0, "contour": 0, "expression": 0, "tips": [NO_NOTES_TIP]}
     s = rule_scores(features, strict=strict)
+    k = coverage_factor(features)  # 模型是用唱完整的資料訓練的，漏唱扣分要另外套上
     row = None
 
     for target in ("pitch", "rhythm", "expression"):
@@ -121,7 +159,7 @@ def score(features, strict=True):
                 row = flatten(features)
             pred = _predict_with_model(target, row)
             if pred is not None:
-                s[target] = round(pred)
+                s[target] = round(pred * k)
 
     overall = 0.4 * s["pitch"] + 0.25 * s["rhythm"] + 0.2 * s["contour"] + 0.15 * s["expression"]
     if (MODELS_DIR / "overall.joblib").exists():
@@ -129,6 +167,6 @@ def score(features, strict=True):
             row = flatten(features)
         pred_overall = _predict_with_model("overall", row)
         if pred_overall is not None:
-            overall = pred_overall
+            overall = pred_overall * k
 
     return {"overall": round(overall), **s, "tips": make_tips(features, s)}

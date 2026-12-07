@@ -1,5 +1,5 @@
-﻿model,pooled_rho,rho_ci_low,rho_ci_high,per_song_rho,mae,mae_ci_low,mae_ci_high
-Baseline (Mean),-0.0947,-0.2671,0.0827,,2.1416,1.8401,2.4709
-Baseline (Pitch-only),0.1548,-0.0114,0.3211,0.1656,2.0984,1.8173,2.3879
-Ridge,0.2721,0.1088,0.4258,0.2902,2.14,1.8361,2.4264
-RandomForest,0.3056,0.1251,0.4787,0.3121,1.7133,1.4721,1.9614
+﻿model,per_song_rho,per_song_ci_low,per_song_ci_high,pooled_rho,rho_ci_low,rho_ci_high,mae,mae_ci_low,mae_ci_high
+Baseline (Mean),,,,-0.0947,-0.2687,0.0861,2.1416,1.8477,2.4587
+Baseline (Pitch-only),0.1656,-0.0284,0.3484,0.1548,-0.0116,0.3089,2.0984,1.8324,2.3883
+Ridge,0.2902,0.0978,0.4556,0.2721,0.1062,0.4233,2.14,1.881,2.4366
+RandomForest,0.3121,0.1113,0.483,0.3056,0.128,0.4604,1.7133,1.4856,1.9771

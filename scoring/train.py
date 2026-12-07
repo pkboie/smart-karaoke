@@ -10,7 +10,8 @@
     python scoring/train.py data/features/all.csv --target overall --drop-group pitch
     python scoring/train.py --demo --plot          # 用假資料測試流程並輸出圖表
 
-輸出：每個模型的 Spearman ρ（合併 & 每首歌平均）、MAE、95% CI；
+輸出：每個模型的 Spearman ρ（主指標：每首歌平均；合併 ρ 僅供參考）、MAE、
+      分層 bootstrap 95% CI；
       結果存到 experiments/results/；最佳模型存到 models/<target>.joblib
 """
 from __future__ import annotations
@@ -54,19 +55,32 @@ def _safe_spearman(x: np.ndarray, y: np.ndarray) -> float:
     return float(spearmanr(x, y).correlation)
 
 
-def _bootstrap_ci(preds: np.ndarray, y: np.ndarray, n_boot: int = 1000, seed: int = 42):
+def _per_song_rho(preds: np.ndarray, y: np.ndarray, groups: np.ndarray) -> float:
+    rhos = [_safe_spearman(preds[groups == s], y[groups == s]) for s in np.unique(groups)]
+    return float(np.nanmean(rhos)) if not np.all(np.isnan(rhos)) else float("nan")
+
+
+def _ci(vals):
+    vals = [v for v in vals if not np.isnan(v)]
+    return tuple(np.percentile(vals, [2.5, 97.5])) if vals else (float("nan"), float("nan"))
+
+
+def _bootstrap_ci(preds: np.ndarray, y: np.ndarray, groups: np.ndarray, n_boot: int = 1000, seed: int = 42):
+    """分層 bootstrap：每首歌各自重抽歌手，保留「同一首歌的資料彼此相關」的結構。
+
+    逐筆重抽會把同一首歌的資料當成互相獨立，在只有 6 首歌時會低估不確定性。
+    回傳合併 ρ、每首歌平均 ρ、MAE 三者的 95% CI。
+    """
     rng = np.random.default_rng(seed)
-    n = len(y)
-    rhos, maes = [], []
+    song_idx = [np.flatnonzero(groups == s) for s in np.unique(groups)]
+    pooled, per_song, maes = [], [], []
     for _ in range(n_boot):
-        idx = rng.integers(0, n, size=n)
-        r = _safe_spearman(preds[idx], y[idx])
-        if not np.isnan(r):
-            rhos.append(r)
-        maes.append(float(np.mean(np.abs(preds[idx] - y[idx]))))
-    rho_ci = tuple(np.percentile(rhos, [2.5, 97.5])) if rhos else (float("nan"), float("nan"))
-    mae_ci = tuple(np.percentile(maes, [2.5, 97.5]))
-    return rho_ci, mae_ci
+        idx = np.concatenate([rng.choice(ix, size=len(ix), replace=True) for ix in song_idx])
+        p, t, g = preds[idx], y[idx], groups[idx]
+        pooled.append(_safe_spearman(p, t))
+        per_song.append(_per_song_rho(p, t, g))
+        maes.append(float(np.mean(np.abs(p - t))))
+    return _ci(pooled), _ci(per_song), _ci(maes)
 
 
 def evaluate(df: pd.DataFrame, feature_cols: list[str], target_col: str):
@@ -84,13 +98,17 @@ def evaluate(df: pd.DataFrame, feature_cols: list[str], target_col: str):
     records = []
     oof_preds = {}
 
-    header = f"{'模型':<24} {'合併 ρ (95% CI)':<24} {'每首平均 ρ':<12} {'MAE (95% CI)':<22}"
+    # 主指標是「每首歌平均 ρ」：合併 ρ 會混進歌與歌之間的平均分差異
+    # （例如 Baseline (Mean) 理論上應為 0，合併 ρ 卻可能不是 0），只當參考。
+    header = f"{'模型':<24} {'每首平均 ρ (95% CI)':<24} {'合併 ρ (95% CI)':<24} {'MAE (95% CI)':<22}"
     print(header)
     print("-" * len(header))
 
+    def fmt(v, ci):
+        return "   N/A" if np.isnan(v) else f"{v:6.3f} [{ci[0]:.2f}, {ci[1]:.2f}]"
+
     for name, model in candidates.items():
         preds = np.zeros_like(y, dtype=float)
-        song_rhos = []
 
         for tr, te in LeaveOneGroupOut().split(X, y, g):
             if model == "mean":
@@ -101,55 +119,65 @@ def evaluate(df: pd.DataFrame, feature_cols: list[str], target_col: str):
             else:
                 preds[te] = model.fit(X[tr], y[tr]).predict(X[te])
 
-            song_rhos.append(_safe_spearman(preds[te], y[te]))
-
         pooled_rho = _safe_spearman(preds, y)
-        per_song_rho = float(np.nanmean(song_rhos)) if not np.all(np.isnan(song_rhos)) else float("nan")
+        per_song_rho = _per_song_rho(preds, y, g)
         mae = float(np.mean(np.abs(preds - y)))
-        rho_ci, mae_ci = _bootstrap_ci(preds, y)
+        rho_ci, song_ci, mae_ci = _bootstrap_ci(preds, y, g)
 
         oof_preds[name] = preds
         records.append({
             "model": name,
+            "per_song_rho": round(per_song_rho, 4),
+            "per_song_ci_low": round(song_ci[0], 4),
+            "per_song_ci_high": round(song_ci[1], 4),
             "pooled_rho": round(pooled_rho, 4),
             "rho_ci_low": round(rho_ci[0], 4),
             "rho_ci_high": round(rho_ci[1], 4),
-            "per_song_rho": round(per_song_rho, 4),
             "mae": round(mae, 4),
             "mae_ci_low": round(mae_ci[0], 4),
             "mae_ci_high": round(mae_ci[1], 4),
         })
 
-        rho_str = f"{pooled_rho:6.3f} [{rho_ci[0]:.2f}, {rho_ci[1]:.2f}]"
-        song_str = f"{per_song_rho:6.3f}" if not np.isnan(per_song_rho) else "   N/A"
-        mae_str = f"{mae:6.3f} [{mae_ci[0]:.2f}, {mae_ci[1]:.2f}]"
-        print(f"{name:<24} {rho_str:<24} {song_str:<12} {mae_str:<22}")
+        print(f"{name:<24} {fmt(per_song_rho, song_ci):<24} {fmt(pooled_rho, rho_ci):<24} {fmt(mae, mae_ci):<22}")
 
     return pd.DataFrame(records), oof_preds
+
+
+def pick_best(res_df: pd.DataFrame) -> str:
+    """依每首歌平均 ρ 挑最佳非 Baseline 模型。
+
+    注意：模型是用同一組 LOSO 結果挑的，挑出來的那個數字會偏樂觀；
+    報告請列出所有模型，不要只報最佳者。
+    """
+    ml_rows = res_df[~res_df["model"].str.startswith("Baseline")]
+    return ml_rows.loc[ml_rows["per_song_rho"].idxmax(), "model"]
 
 
 def save_plots(res_df: pd.DataFrame, oof_preds: dict[str, np.ndarray], df: pd.DataFrame, target_col: str, tag: str):
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
-    # 圖 1：各模型 Spearman ρ 長條圖（含 95% 信賴區間誤差線）
+    # 圖 1：各模型「每首歌平均」Spearman ρ 長條圖（含分層 bootstrap 95% CI）
+    # Baseline (Mean) 在同一首歌內預測值都相同，ρ 無定義，畫成 0 並標 N/A。
     fig, ax = plt.subplots(figsize=(8, 4.8))
     x = np.arange(len(res_df))
-    rhos = res_df["pooled_rho"].to_numpy()
-    yerr_low = np.maximum(0, rhos - res_df["rho_ci_low"].to_numpy())
-    yerr_high = np.maximum(0, res_df["rho_ci_high"].to_numpy() - rhos)
+    rhos = res_df["per_song_rho"].to_numpy(dtype=float)
+    heights = np.nan_to_num(rhos)
+    yerr_low = np.nan_to_num(np.maximum(0, rhos - res_df["per_song_ci_low"].to_numpy(dtype=float)))
+    yerr_high = np.nan_to_num(np.maximum(0, res_df["per_song_ci_high"].to_numpy(dtype=float) - rhos))
 
     colors = ["#95A5A6" if m.startswith("Baseline") else "#4C72B0" for m in res_df["model"]]
-    bars = ax.bar(x, rhos, yerr=[yerr_low, yerr_high], capsize=5, color=colors, edgecolor="black", alpha=0.9)
+    bars = ax.bar(x, heights, yerr=[yerr_low, yerr_high], capsize=5, color=colors, edgecolor="black", alpha=0.9)
     ax.set_xticks(x)
     ax.set_xticklabels(res_df["model"], rotation=15, ha="right")
-    ax.set_ylabel("Pooled Spearman ρ (LOSO)")
-    ax.set_title(f"Model Comparison — Target: {tag} (with 95% Bootstrap CI)", fontweight="bold")
-    ax.set_ylim(min(0, float(np.nanmin(rhos)) - 0.1), 1.05)
+    ax.set_ylabel("Mean per-song Spearman ρ (LOSO)")
+    ax.set_title(f"Model Comparison — Target: {tag} (95% stratified bootstrap CI)", fontweight="bold")
+    ax.set_ylim(min(0, float(np.nanmin(heights)) - 0.1), 1.05)
     ax.grid(axis="y", linestyle="--", alpha=0.5)
 
     for bar, r in zip(bars, rhos):
-        if not np.isnan(r):
-            ax.text(bar.get_x() + bar.get_width() / 2, r + 0.03, f"{r:.3f}", ha="center", va="bottom", fontsize=9)
+        label = "N/A" if np.isnan(r) else f"{r:.3f}"
+        ax.text(bar.get_x() + bar.get_width() / 2, max(r, 0) + 0.03 if not np.isnan(r) else 0.03,
+                label, ha="center", va="bottom", fontsize=9)
 
     plt.tight_layout()
     bar_path = RESULTS_DIR / f"e4_{tag}_rho_bar.png"
@@ -157,8 +185,7 @@ def save_plots(res_df: pd.DataFrame, oof_preds: dict[str, np.ndarray], df: pd.Da
     plt.close()
 
     # 圖 2：最佳非 Baseline 模型的「預測 vs. 人類評分」散佈圖（依歌曲著色）
-    ml_rows = res_df[~res_df["model"].str.startswith("Baseline")]
-    best_name = ml_rows.loc[ml_rows["pooled_rho"].idxmax(), "model"]
+    best_name = pick_best(res_df)
     best_preds = oof_preds[best_name]
     y_true = df[target_col].to_numpy()
 
@@ -261,8 +288,8 @@ def main():
 
     res_df, oof_preds = evaluate(df, feature_cols, target_col)
 
-    ml_rows = res_df[~res_df["model"].str.startswith("Baseline")]
-    best = ml_rows.loc[ml_rows["pooled_rho"].idxmax(), "model"]
+    best = pick_best(res_df)
+    print("\n（最佳模型是用同一組 LOSO 結果挑的，數字偏樂觀；報告請列出所有模型。）")
     model = models()[best].fit(df[feature_cols].to_numpy(), df[target_col].to_numpy())
 
     if args.plot or not args.demo:
