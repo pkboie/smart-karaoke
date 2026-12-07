@@ -453,10 +453,43 @@ def analyze_window(midi, hop_sec):
     )
 
 
+def _resample_uniform(valid_frames):
+    """Project sorted frames with jittered or duplicate timestamps onto a uniform grid."""
+    times = np.asarray([float(f["t"]) for f in valid_frames], dtype=float)
+    pos_diffs = np.diff(times)
+    pos_diffs = pos_diffs[pos_diffs > 1e-6]
+    if len(pos_diffs) == 0:
+        return None, 0.0
+    hop_sec = float(np.median(pos_diffs))
+    if hop_sec <= 0 or 1.0 / hop_sec <= 16.0:
+        return None, hop_sec
+
+    t0 = float(times[0])
+    t1 = float(times[-1])
+    n = int(round((t1 - t0) / hop_sec)) + 1
+    midi_sum = np.zeros(n, dtype=float)
+    midi_cnt = np.zeros(n, dtype=int)
+    for frame in valid_frames:
+        value = frame.get("midi")
+        if not frame.get("voiced") or value is None:
+            continue
+        numeric = float(value)
+        if not np.isfinite(numeric):
+            continue
+        idx = int(round((float(frame["t"]) - t0) / hop_sec))
+        if 0 <= idx < n:
+            midi_sum[idx] += numeric
+            midi_cnt[idx] += 1
+
+    midi = np.where(midi_cnt > 0, midi_sum / np.maximum(midi_cnt, 1), np.nan)
+    return midi, hop_sec
+
+
 def extract_vibrato_features(
     frames,
     window_sec=1.0,
     step_sec=0.25,
+    resample=False,
 ):
     """Summarize candidate vibrato across original pitch frames.
 
@@ -465,8 +498,9 @@ def extract_vibrato_features(
         midi: MIDI pitch or None
         voiced: boolean
 
-    The returned five summary keys are backward compatible
-    with the previous experimental implementation.
+    When resample=True, non-uniform or duplicate frame timestamps (common in
+    live browser AudioWorklet traces) are projected onto a uniform median-hop
+    grid instead of raising ValueError.
     """
 
     empty = {
@@ -508,45 +542,42 @@ def extract_vibrato_features(
         raise ValueError("Frame times must be finite")
 
     intervals = np.diff(times)
-
-    if np.any(intervals <= 0):
-        raise ValueError(
-            "Frame timestamps must be unique and increasing"
+    needs_resample = bool(np.any(intervals <= 0))
+    if not needs_resample:
+        hop_sec = float(np.median(intervals))
+        if hop_sec <= 0 or 1.0 / hop_sec <= 16.0:
+            return dict(empty)
+        needs_resample = not np.allclose(
+            intervals,
+            hop_sec,
+            rtol=0.10,
+            atol=0.001,
         )
 
-    hop_sec = float(
-        np.median(intervals)
-    )
-
-    if hop_sec <= 0 or 1.0 / hop_sec <= 16.0:
-        return dict(empty)
-
-    if not np.allclose(
-        intervals,
-        hop_sec,
-        rtol=0.10,
-        atol=0.001,
-    ):
-        raise ValueError(
-            "Vibrato requires approximately uniform frame times"
-        )
-
-    pitches = []
-
-    for frame in valid_frames:
-        value = frame.get("midi")
-
-        if not frame.get("voiced") or value is None:
-            pitches.append(np.nan)
-            continue
-
-        numeric = float(value)
-
-        pitches.append(
-            numeric if np.isfinite(numeric) else np.nan
-        )
-
-    midi = np.asarray(pitches, dtype=float)
+    if needs_resample:
+        if not resample:
+            if np.any(intervals <= 0):
+                raise ValueError(
+                    "Frame timestamps must be unique and increasing"
+                )
+            raise ValueError(
+                "Vibrato requires approximately uniform frame times"
+            )
+        midi, hop_sec = _resample_uniform(valid_frames)
+        if midi is None:
+            return dict(empty)
+    else:
+        pitches = []
+        for frame in valid_frames:
+            value = frame.get("midi")
+            if not frame.get("voiced") or value is None:
+                pitches.append(np.nan)
+                continue
+            numeric = float(value)
+            pitches.append(
+                numeric if np.isfinite(numeric) else np.nan
+            )
+        midi = np.asarray(pitches, dtype=float)
 
     length = max(
         1,

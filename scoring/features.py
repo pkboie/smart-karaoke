@@ -11,6 +11,7 @@ from __future__ import annotations
 import numpy as np
 
 from .pitch_utils import fold_cents, notes_to_curve
+from .vibrato import extract_vibrato_features
 
 DTW_HOP = 0.05
 DTW_BAND_SEC = 1.5
@@ -397,8 +398,9 @@ def extract_features(
         js = sorted({j for i in range(a, min(b, n)) for j in ref_to_usr.get(i, [])})
         seg = np.array([usr[j] for j in js if not np.isnan(usr[j])])
         if len(seg) >= 6:
-            vib.append(float(np.std(seg - np.median(seg)) * 100))
+            vib.append(float(np.std(fold_cents(seg - np.median(seg)))))
     voiced_rms = usr_rms[~np.isnan(usr)]
+    vib_48 = extract_vibrato_features(frames, resample=True)
 
     return {
         "offset_sec": float(offset_sec),
@@ -420,6 +422,10 @@ def extract_features(
         "expression": {
             "vibrato_cents": float(np.mean(vib)) if vib else 0.0,
             "dynamics_std": float(np.std(voiced_rms) / (np.mean(voiced_rms) + 1e-9)) if len(voiced_rms) else 0.0,
+            "vibrato_band_energy": vib_48["vibrato_band_energy"],
+            "vibrato_band_rms_cents": vib_48["vibrato_band_rms_cents"],
+            "vibrato_periodicity": vib_48["vibrato_periodicity"],
+            "vibrato_detected_ratio": vib_48["vibrato_detected_ratio"],
         },
         "per_note": per_note,
     }
@@ -438,8 +444,10 @@ def _extract_until(song, frames, offset_ms, apply_key_shift, apply_global_offset
         return {"no_notes": True, "offset_sec": 0.0, "key_shift": 0,
                 "per_note": [_skipped_note(i, n) for i, n in enumerate(notes)]}
     duration = song.get("duration") or (notes[-1]["end"] + 2.0)
-    sub = {**song, "notes": [notes[i] for i in kept], "duration": min(duration, stop_sec + 1.0)}
-    feats = extract_features(sub, frames, offset_ms, apply_key_shift, apply_global_offset)
+    sub_dur = min(duration, stop_sec + 1.0)
+    sub_frames = [f for f in frames if float(f.get("t", 0.0)) - offset_ms / 1000.0 <= sub_dur]
+    sub = {**song, "notes": [notes[i] for i in kept], "duration": sub_dur}
+    feats = extract_features(sub, sub_frames, offset_ms, apply_key_shift, apply_global_offset)
     per_note = [_skipped_note(i, n) for i, n in enumerate(notes)]
     for p, i in zip(feats["per_note"], kept):
         per_note[i] = {**p, "index": i}
