@@ -346,15 +346,20 @@ def extract_features(
         key_shift = 0
 
     usr_aligned = usr - key_shift
-    # Pitch / contour use the original, unnormalized DTW path.
     path = banded_dtw(ref, usr_aligned, band)
 
-    # Only rhythm may need another alignment for a global key deviation.
+    # A global key deviation (whole song sung sharp/flat) must only cost
+    # pitch points. Aligning the raw curves would let DTW warp onto
+    # neighbouring notes that happen to match the shifted pitch, which
+    # inflates pitch and breaks contour (intervals are shift-invariant).
+    # So when a deviation >= 25 cents is detected, every aspect uses the
+    # path aligned on shift-corrected curves; errors are still measured on
+    # the uncorrected usr_aligned, so pitch is penalized in full.
     # Paired, same-time comparison avoids the full-song median regression.
-    rhythm_path = path
     rhythm_shift = _paired_pitch_shift_for_dtw(ref, usr_aligned)
     if abs(rhythm_shift) >= RHYTHM_SHIFT_MIN:
-        rhythm_path = banded_dtw(ref, usr_aligned - rhythm_shift, band)
+        path = banded_dtw(ref, usr_aligned - rhythm_shift, band)
+    rhythm_path = path
 
     ref_to_usr = {}
     for i, j in path:
