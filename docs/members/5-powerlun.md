@@ -1,7 +1,102 @@
 # #5：離線處理與特徵工程（Offline Pipeline & Feature Engineering）
 
-> 最後更新：2026-12-05
+> 最後更新：2026-12-10
 > 負責人：powerlun
+
+## 最新進度（2026-12-10）
+
+> 本節為 12/05 之後的新增工作紀錄。下方原有實驗、數據及待辦保留為歷史紀錄；如有狀態或演算法描述不一致，以本節為準。
+
+### 1. PR #50 整首歌曲 DTW 評分回歸修正（PR #56，已合併）
+
+- PR #50 原先讓參考曲線與使用者曲線各自扣除中位數，試圖避免整體移調干擾 Rhythm；但真實演唱的音符長度、換氣、漏音及八度誤判可能使兩條曲線的中位數本來就不同，造成完整歌曲 DTW 錯誤配對。
+- #6 回報 song6 原唱完整歌曲的總分曾由 84 降至 29（Pitch 71 → 9、Rhythm 100 → 0）；短片段測試未能充分捕捉此回歸。
+- 本次修正改以同時間有聲影格估計音高偏移，並進行八度折算；在偏移達 25 cents 時另外建立 Rhythm 的 DTW 對齊路徑，Pitch 保留原本的路徑，避免節奏修正干擾音準特徵。
+- 固定伴奏 Demo 仍保留唱錯 Key 與真正演唱延遲的扣分設計。
+- Branch：`fix/dtw-full-song-regression`；Commit：`a5ac904`；Merge commit：`a911907`。PR #56 已合併至 `master`，已由本機 `git log origin/master` 確認。
+- 相關測試：`tests/test_pitch_rhythm_independence.py`、`tests/check_partial_score.py`。合併後的最終整首歌曲回歸數據仍待確認；舊版 84／86／67 僅為歷史參考，不列為新版本實測結果。
+
+### 2. E4 Final、Vibrato 與中途停止評分
+
+- PR #49 已交付六首歌共 132 筆獨立原唱參考 E4 v4 Features。
+- PR #53 已合併：透過 `stop_sec` 限制評分範圍，未演唱的後續音符標記為 `skipped`；不傳入 `stop_sec` 的離線流程維持原有介面。
+- PR #55（#3）已合併：E4 Final、4–8 Hz Vibrato、Coverage Penalty 及逐首歌曲 Spearman correlation 評估整合。
+- 由於 #55 早於 #56 合併，最終 E4 特徵、模型與修正後評分版本是否一致，仍需與 #3 確認，不直接覆蓋既有實驗成果。
+- E4 v4 不使用測試標籤挑選參考歌手，但仍包含 transductive alignment；不宣稱已完成嚴格 inductive leak-free LOSO。
+
+### 3. 正式 Demo：《崴孟三百天禮物》
+
+- 依後續分工，#5 負責此首完整 Demo 歌曲。
+- 歌曲 ID：`weimong`；資料位置：`data/songs/weimong/`。
+- 使用既有 Demucs `htdemucs` 環境分離人聲及伴奏，沿用 #6 在 PR #52 提供的 `offline/import_song.py` 進行 pYIN 音高提取、音符生成、LRC 歌詞對齊及原唱自我檢查。
+- 完成 319 個參考音符、逐字歌詞時間軸與前端 Pitchy 重判；不需新增依賴套件或修改評分演算法。
+
+#### 自動品質驗證（2026-12-10）
+
+| 指標 | 結果 | 驗收標準 |
+|---|---:|---:|
+| Reference Notes | 319 | — |
+| Original Easy | 100.0% | ≥ 98% |
+| Original Hard | 99.4% | ≥ 90% |
+| Pitchy Easy | 99.7% | ≥ 98%（Demo 目標） |
+| Pitchy Hard | 98.1% | ≥ 90%（Demo 目標） |
+| Octave Errors | 0 | 0 |
+| Tuning | +2 cents | — |
+| Lyric Offset | -0.05 s | — |
+| Offset Confidence | 0.60 | ≥ 0.50 |
+| Lyric Coverage | 100% | ≥ 85% |
+
+- 自動匯入結果：PASS，`import_report.json` 中 `passed=true`、`reasons=[]`。
+- 自動校正共 3 輪，記錄 13 次音高調整或短音符合併。
+- Pitchy 未判定 2 個音符；有 1 個偵測器差異音符（index 102，70.52 秒），另有 1 行低信心歌詞（index 15）。上述皆為診斷資訊，不直接等同參考音符錯誤。
+
+#### 可疑音符分析與初步人工檢查
+
+以 `vocals.wav` 中每個參考音符區間的 RMS 音量相對於全曲音符音量中位數進行篩選。RMS 中位數為 -23.62 dBFS。
+
+| 可疑程度 | 相對 RMS 門檻 | 音符數量 |
+|---|---|---:|
+| HIGH | ≤ -20 dB | 0 |
+| MEDIUM | > -20 至 ≤ -15 dB | 2 |
+| LOW | > -15 至 ≤ -10 dB | 14 |
+| NORMAL | > -10 dB | 303 |
+| Total | — | 319 |
+
+- 產生 `note_volume_analysis.csv`、`suspect_notes.csv`，以及 `suspect_review/` 中 32 個聆聽片段（16 段原曲、16 段分離人聲），保留於本機。
+- 優先檢查低音量候選、70.52 秒偵測器差異與網頁音符／歌詞顯示，初步檢查未發現明確需要修改的異常。
+- 因無法可靠地靠聽辨判斷每個短音符是否為假音符，且低音量不等於無人聲，保留全部 319 個音符，未進行缺乏證據的刪除或修改。
+- RMS 僅為啟發式篩選，不能完全排除殘留伴奏，也不是獨立人工 Pitch Ground Truth。真人完整演唱與組員交叉驗收仍待確認。
+
+#### GitHub 交付
+
+歌曲資料已推送至 `feature/weimong-demo`，包含：
+
+- `data/songs/weimong/song.json`
+- `data/songs/weimong/lyrics_timing.json`
+- `data/songs/weimong/vocals.wav`
+- `data/songs/weimong/accompaniment.wav`
+- `data/songs/weimong/import_report.json`
+
+原始 MP3、LRC、診斷 CSV 及聆聽暫存片段未提交。歌曲 PR 合併後，組員更新 `master` 並重啟 backend 即可測試，無須重新執行 Demucs 或匯入。合併狀態及乾淨環境實測尚待確認；公開 repo 音檔及歌詞素材授權仍須依組內規範確認。
+
+### 4. 最新工作狀態與待辦
+
+- [x] W1–W2 Offline Pipeline、Feature Engineering。
+- [x] W3 全域時間補償修正（PR #43）。
+- [x] 4–8 Hz Vibrato 實驗（PR #45）。
+- [x] E4 v4 獨立原唱 Features（PR #49，132 筆）。
+- [x] 整首歌曲 DTW 回歸修正（PR #56，已合併）。
+- [x] 確認 PR #53、#55 已整合。
+- [x] Weimong 完整歌曲匯入、自動品質驗證、音量篩選及初步人工檢查。
+- [x] Weimong 歌曲資料 Push。
+- [ ] 確認 Weimong PR 合併及最新 master 歌曲載入。
+- [ ] 真人完整演唱與組員交叉驗收。
+- [ ] 與 #3 確認最終評分及 E4 特徵／模型一致性。
+- [ ] 群組交接及期末報告整理。
+
+主要開發工作已完成，12/10 功能凍結後不主動新增評分功能。以下 12/05 及之前的內容保留原始實驗紀錄。
+
+---
 
 ## 目前狀態（2026-12-05）
 
