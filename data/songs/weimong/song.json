@@ -1,0 +1,1923 @@
+{
+ "title": "崴孟三百天禮物",
+ "bpm": null,
+ "duration": 235.703,
+ "accompaniment": "accompaniment.wav",
+ "tuning_cents": 2,
+ "notes": [
+  {
+   "start": 2.84,
+   "end": 3.21,
+   "midi": 48,
+   "lyric": ""
+  },
+  {
+   "start": 3.28,
+   "end": 3.69,
+   "midi": 57,
+   "lyric": "崴"
+  },
+  {
+   "start": 5.61,
+   "end": 5.73,
+   "midi": 56,
+   "lyric": "寶"
+  },
+  {
+   "start": 5.73,
+   "end": 5.98,
+   "midi": 57,
+   "lyric": "送"
+  },
+  {
+   "start": 5.98,
+   "end": 6.2,
+   "midi": 55,
+   "lyric": "了"
+  },
+  {
+   "start": 6.2,
+   "end": 6.44,
+   "midi": 53,
+   "lyric": "好"
+  },
+  {
+   "start": 6.44,
+   "end": 6.59,
+   "midi": 54,
+   "lyric": "多"
+  },
+  {
+   "start": 6.59,
+   "end": 7.63,
+   "midi": 55,
+   "lyric": "禮物"
+  },
+  {
+   "start": 7.63,
+   "end": 7.8,
+   "midi": 51,
+   "lyric": "給"
+  },
+  {
+   "start": 7.8,
+   "end": 8.03,
+   "midi": 52,
+   "lyric": "孟"
+  },
+  {
+   "start": 8.1,
+   "end": 8.48,
+   "midi": 48,
+   "lyric": "寶"
+  },
+  {
+   "start": 9.24,
+   "end": 10.05,
+   "midi": 53,
+   "lyric": "但是"
+  },
+  {
+   "start": 11.18,
+   "end": 11.55,
+   "midi": 53,
+   "lyric": "孟"
+  },
+  {
+   "start": 11.61,
+   "end": 11.86,
+   "midi": 45,
+   "lyric": "寶"
+  },
+  {
+   "start": 12.07,
+   "end": 12.29,
+   "midi": 45,
+   "lyric": "很"
+  },
+  {
+   "start": 12.37,
+   "end": 12.63,
+   "midi": 46,
+   "lyric": "糟"
+  },
+  {
+   "start": 12.7,
+   "end": 12.93,
+   "midi": 48,
+   "lyric": "糕"
+  },
+  {
+   "start": 15.87,
+   "end": 15.99,
+   "midi": 48,
+   "lyric": "只"
+  },
+  {
+   "start": 16.08,
+   "end": 16.43,
+   "midi": 50,
+   "lyric": "準"
+  },
+  {
+   "start": 16.47,
+   "end": 17.17,
+   "midi": 57,
+   "lyric": "備了"
+  },
+  {
+   "start": 17.29,
+   "end": 17.73,
+   "midi": 53,
+   "lyric": "這"
+  },
+  {
+   "start": 17.73,
+   "end": 18.85,
+   "midi": 55,
+   "lyric": "首"
+  },
+  {
+   "start": 19.04,
+   "end": 19.6,
+   "midi": 48,
+   "lyric": "歌想"
+  },
+  {
+   "start": 19.66,
+   "end": 19.8,
+   "midi": 59,
+   "lyric": "唱"
+  },
+  {
+   "start": 19.8,
+   "end": 20.07,
+   "midi": 60,
+   "lyric": "給"
+  },
+  {
+   "start": 20.1,
+   "end": 20.44,
+   "midi": 55,
+   "lyric": "崴"
+  },
+  {
+   "start": 20.44,
+   "end": 20.74,
+   "midi": 57,
+   "lyric": "寶"
+  },
+  {
+   "start": 20.76,
+   "end": 21.41,
+   "midi": 53,
+   "lyric": "聽"
+  },
+  {
+   "start": 22.04,
+   "end": 22.28,
+   "midi": 53,
+   "lyric": "這"
+  },
+  {
+   "start": 22.28,
+   "end": 22.58,
+   "midi": 52,
+   "lyric": "首"
+  },
+  {
+   "start": 22.58,
+   "end": 23.45,
+   "midi": 53,
+   "lyric": ""
+  },
+  {
+   "start": 24.09,
+   "end": 24.23,
+   "midi": 52,
+   "lyric": "歌"
+  },
+  {
+   "start": 24.23,
+   "end": 24.69,
+   "midi": 53,
+   "lyric": "送"
+  },
+  {
+   "start": 24.69,
+   "end": 25.11,
+   "midi": 55,
+   "lyric": "給"
+  },
+  {
+   "start": 25.11,
+   "end": 25.27,
+   "midi": 56,
+   "lyric": "崴"
+  },
+  {
+   "start": 25.27,
+   "end": 25.7,
+   "midi": 57,
+   "lyric": ""
+  },
+  {
+   "start": 25.7,
+   "end": 27.8,
+   "midi": 55,
+   "lyric": "寶"
+  },
+  {
+   "start": 28.86,
+   "end": 29.1,
+   "midi": 48,
+   "lyric": "一"
+  },
+  {
+   "start": 29.25,
+   "end": 30.04,
+   "midi": 53,
+   "lyric": "二"
+  },
+  {
+   "start": 30.45,
+   "end": 30.69,
+   "midi": 53,
+   "lyric": "三"
+  },
+  {
+   "start": 30.69,
+   "end": 30.83,
+   "midi": 55,
+   "lyric": "三"
+  },
+  {
+   "start": 30.83,
+   "end": 31.08,
+   "midi": 57,
+   "lyric": "百"
+  },
+  {
+   "start": 31.12,
+   "end": 31.46,
+   "midi": 53,
+   "lyric": "天"
+  },
+  {
+   "start": 32.07,
+   "end": 32.27,
+   "midi": 48,
+   "lyric": "四"
+  },
+  {
+   "start": 32.44,
+   "end": 33.26,
+   "midi": 53,
+   "lyric": "五"
+  },
+  {
+   "start": 33.67,
+   "end": 33.93,
+   "midi": 53,
+   "lyric": "六"
+  },
+  {
+   "start": 33.95,
+   "end": 34.29,
+   "midi": 57,
+   "lyric": "六"
+  },
+  {
+   "start": 34.31,
+   "end": 34.5,
+   "midi": 59,
+   "lyric": "百"
+  },
+  {
+   "start": 34.5,
+   "end": 35.48,
+   "midi": 60,
+   "lyric": "天"
+  },
+  {
+   "start": 36.06,
+   "end": 36.39,
+   "midi": 50,
+   "lyric": "不"
+  },
+  {
+   "start": 36.46,
+   "end": 37.01,
+   "midi": 53,
+   "lyric": "知"
+  },
+  {
+   "start": 37.01,
+   "end": 37.28,
+   "midi": 55,
+   "lyric": "不"
+  },
+  {
+   "start": 37.29,
+   "end": 38.37,
+   "midi": 53,
+   "lyric": "覺在一"
+  },
+  {
+   "start": 38.37,
+   "end": 38.49,
+   "midi": 54,
+   "lyric": "起"
+  },
+  {
+   "start": 38.49,
+   "end": 38.89,
+   "midi": 57,
+   "lyric": "永"
+  },
+  {
+   "start": 38.89,
+   "end": 39.27,
+   "midi": 58,
+   "lyric": "永"
+  },
+  {
+   "start": 39.27,
+   "end": 39.59,
+   "midi": 60,
+   "lyric": "遠"
+  },
+  {
+   "start": 39.68,
+   "end": 40.1,
+   "midi": 55,
+   "lyric": "遠"
+  },
+  {
+   "start": 40.42,
+   "end": 40.85,
+   "midi": 48,
+   "lyric": "崴"
+  },
+  {
+   "start": 40.88,
+   "end": 41.15,
+   "midi": 57,
+   "lyric": "崴"
+  },
+  {
+   "start": 41.15,
+   "end": 41.72,
+   "midi": 55,
+   "lyric": "孟"
+  },
+  {
+   "start": 41.72,
+   "end": 43.49,
+   "midi": 57,
+   "lyric": "孟"
+  },
+  {
+   "start": 44.07,
+   "end": 44.37,
+   "midi": 57,
+   "lyric": "一"
+  },
+  {
+   "start": 44.43,
+   "end": 44.71,
+   "midi": 58,
+   "lyric": "起"
+  },
+  {
+   "start": 44.71,
+   "end": 44.91,
+   "midi": 60,
+   "lyric": "去"
+  },
+  {
+   "start": 44.92,
+   "end": 45.35,
+   "midi": 57,
+   "lyric": "日"
+  },
+  {
+   "start": 45.35,
+   "end": 46.58,
+   "midi": 55,
+   "lyric": "本"
+  },
+  {
+   "start": 47.19,
+   "end": 47.31,
+   "midi": 51,
+   "lyric": "厲"
+  },
+  {
+   "start": 47.31,
+   "end": 47.58,
+   "midi": 53,
+   "lyric": "害"
+  },
+  {
+   "start": 47.58,
+   "end": 47.84,
+   "midi": 55,
+   "lyric": "崴"
+  },
+  {
+   "start": 47.85,
+   "end": 48.07,
+   "midi": 53,
+   "lyric": "孟"
+  },
+  {
+   "start": 48.07,
+   "end": 48.66,
+   "midi": 55,
+   "lyric": "讓"
+  },
+  {
+   "start": 49.44,
+   "end": 51.04,
+   "midi": 48,
+   "lyric": "旅途順"
+  },
+  {
+   "start": 51.06,
+   "end": 51.23,
+   "midi": 57,
+   "lyric": "暢"
+  },
+  {
+   "start": 51.23,
+   "end": 51.73,
+   "midi": 58,
+   "lyric": "無"
+  },
+  {
+   "start": 51.73,
+   "end": 53.0,
+   "midi": 57,
+   "lyric": "阻"
+  },
+  {
+   "start": 53.64,
+   "end": 54.03,
+   "midi": 50,
+   "lyric": "有"
+  },
+  {
+   "start": 54.11,
+   "end": 54.43,
+   "midi": 52,
+   "lyric": "時"
+  },
+  {
+   "start": 54.45,
+   "end": 54.92,
+   "midi": 53,
+   "lyric": "候"
+  },
+  {
+   "start": 56.44,
+   "end": 56.59,
+   "midi": 52,
+   "lyric": "孟"
+  },
+  {
+   "start": 56.59,
+   "end": 57.14,
+   "midi": 53,
+   "lyric": "寶"
+  },
+  {
+   "start": 57.29,
+   "end": 57.52,
+   "midi": 45,
+   "lyric": "是"
+  },
+  {
+   "start": 57.52,
+   "end": 57.94,
+   "midi": 44,
+   "lyric": ""
+  },
+  {
+   "start": 58.27,
+   "end": 58.41,
+   "midi": 48,
+   "lyric": "怪"
+  },
+  {
+   "start": 58.41,
+   "end": 58.81,
+   "midi": 50,
+   "lyric": "怪"
+  },
+  {
+   "start": 58.88,
+   "end": 59.35,
+   "midi": 48,
+   "lyric": "寶"
+  },
+  {
+   "start": 60.44,
+   "end": 61.41,
+   "midi": 53,
+   "lyric": "還好"
+  },
+  {
+   "start": 62.04,
+   "end": 62.5,
+   "midi": 50,
+   "lyric": "有"
+  },
+  {
+   "start": 62.5,
+   "end": 62.88,
+   "midi": 53,
+   "lyric": "崴"
+  },
+  {
+   "start": 62.9,
+   "end": 64.0,
+   "midi": 48,
+   "lyric": "寶細心"
+  },
+  {
+   "start": 64.06,
+   "end": 64.47,
+   "midi": 57,
+   "lyric": "保"
+  },
+  {
+   "start": 64.47,
+   "end": 64.85,
+   "midi": 58,
+   "lyric": "護"
+  },
+  {
+   "start": 64.85,
+   "end": 65.26,
+   "midi": 60,
+   "lyric": "孟"
+  },
+  {
+   "start": 65.29,
+   "end": 65.79,
+   "midi": 55,
+   "lyric": "寶"
+  },
+  {
+   "start": 66.05,
+   "end": 66.25,
+   "midi": 47,
+   "lyric": "崴"
+  },
+  {
+   "start": 66.25,
+   "end": 66.47,
+   "midi": 48,
+   "lyric": ""
+  },
+  {
+   "start": 66.5,
+   "end": 66.76,
+   "midi": 57,
+   "lyric": "崴"
+  },
+  {
+   "start": 66.76,
+   "end": 67.31,
+   "midi": 55,
+   "lyric": "孟"
+  },
+  {
+   "start": 67.31,
+   "end": 69.03,
+   "midi": 57,
+   "lyric": "孟"
+  },
+  {
+   "start": 69.57,
+   "end": 69.98,
+   "midi": 57,
+   "lyric": "旅"
+  },
+  {
+   "start": 69.98,
+   "end": 70.24,
+   "midi": 58,
+   "lyric": "行"
+  },
+  {
+   "start": 70.24,
+   "end": 70.5,
+   "midi": 60,
+   "lyric": "三"
+  },
+  {
+   "start": 70.52,
+   "end": 70.93,
+   "midi": 57,
+   "lyric": "百"
+  },
+  {
+   "start": 70.93,
+   "end": 72.27,
+   "midi": 55,
+   "lyric": "天"
+  },
+  {
+   "start": 72.8,
+   "end": 73.16,
+   "midi": 53,
+   "lyric": "厲"
+  },
+  {
+   "start": 73.16,
+   "end": 73.42,
+   "midi": 55,
+   "lyric": "害"
+  },
+  {
+   "start": 73.42,
+   "end": 73.67,
+   "midi": 53,
+   "lyric": "崴"
+  },
+  {
+   "start": 73.67,
+   "end": 74.13,
+   "midi": 55,
+   "lyric": "孟"
+  },
+  {
+   "start": 75.03,
+   "end": 76.31,
+   "midi": 48,
+   "lyric": "讓"
+  },
+  {
+   "start": 76.34,
+   "end": 76.6,
+   "midi": 48,
+   "lyric": "旅"
+  },
+  {
+   "start": 76.62,
+   "end": 76.75,
+   "midi": 57,
+   "lyric": "途"
+  },
+  {
+   "start": 76.75,
+   "end": 77.25,
+   "midi": 58,
+   "lyric": "順"
+  },
+  {
+   "start": 77.29,
+   "end": 77.44,
+   "midi": 56,
+   "lyric": "暢"
+  },
+  {
+   "start": 77.44,
+   "end": 78.24,
+   "midi": 57,
+   "lyric": "無"
+  },
+  {
+   "start": 78.24,
+   "end": 78.66,
+   "midi": 55,
+   "lyric": "阻"
+  },
+  {
+   "start": 79.27,
+   "end": 79.57,
+   "midi": 50,
+   "lyric": "崴"
+  },
+  {
+   "start": 79.57,
+   "end": 80.7,
+   "midi": 52,
+   "lyric": "孟合作"
+  },
+  {
+   "start": 80.7,
+   "end": 81.72,
+   "midi": 53,
+   "lyric": "什"
+  },
+  {
+   "start": 82.1,
+   "end": 82.85,
+   "midi": 53,
+   "lyric": "麼"
+  },
+  {
+   "start": 82.85,
+   "end": 83.27,
+   "midi": 55,
+   "lyric": "難"
+  },
+  {
+   "start": 83.27,
+   "end": 83.4,
+   "midi": 56,
+   "lyric": "關"
+  },
+  {
+   "start": 83.4,
+   "end": 84.01,
+   "midi": 57,
+   "lyric": "都"
+  },
+  {
+   "start": 84.01,
+   "end": 84.46,
+   "midi": 60,
+   "lyric": "不"
+  },
+  {
+   "start": 84.5,
+   "end": 85.0,
+   "midi": 53,
+   "lyric": "怕"
+  },
+  {
+   "start": 85.21,
+   "end": 85.98,
+   "midi": 53,
+   "lyric": "孟"
+  },
+  {
+   "start": 86.08,
+   "end": 86.33,
+   "midi": 50,
+   "lyric": "寶"
+  },
+  {
+   "start": 86.47,
+   "end": 86.85,
+   "midi": 53,
+   "lyric": "總"
+  },
+  {
+   "start": 86.85,
+   "end": 87.01,
+   "midi": 56,
+   "lyric": "是"
+  },
+  {
+   "start": 87.01,
+   "end": 87.6,
+   "midi": 57,
+   "lyric": "心"
+  },
+  {
+   "start": 87.61,
+   "end": 87.83,
+   "midi": 53,
+   "lyric": "暖"
+  },
+  {
+   "start": 87.83,
+   "end": 89.54,
+   "midi": 55,
+   "lyric": "暖"
+  },
+  {
+   "start": 90.5,
+   "end": 91.27,
+   "midi": 48,
+   "lyric": "因"
+  },
+  {
+   "start": 91.31,
+   "end": 91.79,
+   "midi": 57,
+   "lyric": "為"
+  },
+  {
+   "start": 91.86,
+   "end": 92.05,
+   "midi": 54,
+   "lyric": "崴"
+  },
+  {
+   "start": 92.05,
+   "end": 92.47,
+   "midi": 55,
+   "lyric": "崴"
+  },
+  {
+   "start": 92.47,
+   "end": 94.95,
+   "midi": 53,
+   "lyric": "寶"
+  },
+  {
+   "start": 105.66,
+   "end": 105.86,
+   "midi": 50,
+   "lyric": "孟"
+  },
+  {
+   "start": 105.86,
+   "end": 106.24,
+   "midi": 53,
+   "lyric": "寶"
+  },
+  {
+   "start": 106.24,
+   "end": 106.45,
+   "midi": 50,
+   "lyric": "愛"
+  },
+  {
+   "start": 106.46,
+   "end": 106.82,
+   "midi": 53,
+   "lyric": "崴"
+  },
+  {
+   "start": 106.83,
+   "end": 107.05,
+   "midi": 50,
+   "lyric": "寶"
+  },
+  {
+   "start": 107.05,
+   "end": 107.43,
+   "midi": 53,
+   "lyric": "崴寶"
+  },
+  {
+   "start": 107.43,
+   "end": 107.64,
+   "midi": 50,
+   "lyric": "愛"
+  },
+  {
+   "start": 107.64,
+   "end": 108.06,
+   "midi": 53,
+   "lyric": "孟寶"
+  },
+  {
+   "start": 108.86,
+   "end": 109.02,
+   "midi": 50,
+   "lyric": "崴"
+  },
+  {
+   "start": 109.04,
+   "end": 109.42,
+   "midi": 53,
+   "lyric": "寶想"
+  },
+  {
+   "start": 109.42,
+   "end": 109.63,
+   "midi": 50,
+   "lyric": "孟"
+  },
+  {
+   "start": 109.64,
+   "end": 110.02,
+   "midi": 53,
+   "lyric": "寶"
+  },
+  {
+   "start": 110.08,
+   "end": 110.23,
+   "midi": 50,
+   "lyric": "孟"
+  },
+  {
+   "start": 110.23,
+   "end": 110.38,
+   "midi": 48,
+   "lyric": "寶"
+  },
+  {
+   "start": 110.44,
+   "end": 110.63,
+   "midi": 53,
+   "lyric": "想"
+  },
+  {
+   "start": 110.63,
+   "end": 110.82,
+   "midi": 55,
+   "lyric": "崴"
+  },
+  {
+   "start": 110.82,
+   "end": 111.27,
+   "midi": 57,
+   "lyric": "寶"
+  },
+  {
+   "start": 111.64,
+   "end": 111.88,
+   "midi": 53,
+   "lyric": "崴"
+  },
+  {
+   "start": 111.88,
+   "end": 112.04,
+   "midi": 50,
+   "lyric": "孟"
+  },
+  {
+   "start": 112.07,
+   "end": 112.21,
+   "midi": 52,
+   "lyric": "愛"
+  },
+  {
+   "start": 112.21,
+   "end": 112.48,
+   "midi": 53,
+   "lyric": "孟"
+  },
+  {
+   "start": 112.48,
+   "end": 112.67,
+   "midi": 50,
+   "lyric": "崴"
+  },
+  {
+   "start": 112.67,
+   "end": 113.47,
+   "midi": 53,
+   "lyric": "孟"
+  },
+  {
+   "start": 113.47,
+   "end": 113.61,
+   "midi": 50,
+   "lyric": "崴"
+  },
+  {
+   "start": 113.7,
+   "end": 113.83,
+   "midi": 51,
+   "lyric": "想"
+  },
+  {
+   "start": 113.83,
+   "end": 114.07,
+   "midi": 53,
+   "lyric": "崴"
+  },
+  {
+   "start": 114.07,
+   "end": 114.27,
+   "midi": 50,
+   "lyric": "孟"
+  },
+  {
+   "start": 114.28,
+   "end": 115.08,
+   "midi": 53,
+   "lyric": "孟"
+  },
+  {
+   "start": 115.09,
+   "end": 115.29,
+   "midi": 50,
+   "lyric": "想"
+  },
+  {
+   "start": 115.29,
+   "end": 115.44,
+   "midi": 52,
+   "lyric": ""
+  },
+  {
+   "start": 115.44,
+   "end": 115.66,
+   "midi": 53,
+   "lyric": ""
+  },
+  {
+   "start": 115.66,
+   "end": 115.86,
+   "midi": 50,
+   "lyric": "崴"
+  },
+  {
+   "start": 115.86,
+   "end": 116.3,
+   "midi": 53,
+   "lyric": "崴"
+  },
+  {
+   "start": 116.5,
+   "end": 116.71,
+   "midi": 50,
+   "lyric": "孟"
+  },
+  {
+   "start": 116.71,
+   "end": 116.88,
+   "midi": 48,
+   "lyric": "崴"
+  },
+  {
+   "start": 116.89,
+   "end": 117.02,
+   "midi": 58,
+   "lyric": "想"
+  },
+  {
+   "start": 117.02,
+   "end": 117.25,
+   "midi": 60,
+   "lyric": "孟"
+  },
+  {
+   "start": 117.26,
+   "end": 117.49,
+   "midi": 57,
+   "lyric": "孟"
+  },
+  {
+   "start": 117.49,
+   "end": 117.69,
+   "midi": 58,
+   "lyric": ""
+  },
+  {
+   "start": 117.69,
+   "end": 119.3,
+   "midi": 60,
+   "lyric": "崴"
+  },
+  {
+   "start": 120.46,
+   "end": 120.87,
+   "midi": 48,
+   "lyric": "崴"
+  },
+  {
+   "start": 120.89,
+   "end": 121.22,
+   "midi": 57,
+   "lyric": "崴"
+  },
+  {
+   "start": 121.22,
+   "end": 121.74,
+   "midi": 55,
+   "lyric": "孟"
+  },
+  {
+   "start": 121.74,
+   "end": 122.62,
+   "midi": 57,
+   "lyric": ""
+  },
+  {
+   "start": 124.08,
+   "end": 124.37,
+   "midi": 57,
+   "lyric": "孟"
+  },
+  {
+   "start": 124.42,
+   "end": 124.67,
+   "midi": 58,
+   "lyric": "一"
+  },
+  {
+   "start": 124.68,
+   "end": 124.89,
+   "midi": 60,
+   "lyric": "起"
+  },
+  {
+   "start": 124.92,
+   "end": 125.1,
+   "midi": 55,
+   "lyric": "去"
+  },
+  {
+   "start": 125.1,
+   "end": 125.35,
+   "midi": 57,
+   "lyric": "日"
+  },
+  {
+   "start": 125.35,
+   "end": 126.48,
+   "midi": 55,
+   "lyric": "本"
+  },
+  {
+   "start": 127.11,
+   "end": 127.23,
+   "midi": 46,
+   "lyric": "厲"
+  },
+  {
+   "start": 127.23,
+   "end": 127.54,
+   "midi": 53,
+   "lyric": "害"
+  },
+  {
+   "start": 127.54,
+   "end": 127.78,
+   "midi": 55,
+   "lyric": "崴"
+  },
+  {
+   "start": 127.78,
+   "end": 128.06,
+   "midi": 53,
+   "lyric": "孟"
+  },
+  {
+   "start": 128.06,
+   "end": 128.71,
+   "midi": 55,
+   "lyric": "讓"
+  },
+  {
+   "start": 129.49,
+   "end": 131.03,
+   "midi": 48,
+   "lyric": "旅"
+  },
+  {
+   "start": 131.03,
+   "end": 131.2,
+   "midi": 57,
+   "lyric": "途"
+  },
+  {
+   "start": 131.2,
+   "end": 131.71,
+   "midi": 58,
+   "lyric": "順"
+  },
+  {
+   "start": 131.71,
+   "end": 131.83,
+   "midi": 56,
+   "lyric": "暢"
+  },
+  {
+   "start": 131.83,
+   "end": 132.69,
+   "midi": 57,
+   "lyric": "無"
+  },
+  {
+   "start": 132.69,
+   "end": 133.01,
+   "midi": 55,
+   "lyric": "阻"
+  },
+  {
+   "start": 133.53,
+   "end": 133.95,
+   "midi": 50,
+   "lyric": "有"
+  },
+  {
+   "start": 134.07,
+   "end": 134.46,
+   "midi": 52,
+   "lyric": "時"
+  },
+  {
+   "start": 134.46,
+   "end": 134.91,
+   "midi": 53,
+   "lyric": "候"
+  },
+  {
+   "start": 136.31,
+   "end": 136.63,
+   "midi": 52,
+   "lyric": ""
+  },
+  {
+   "start": 136.63,
+   "end": 137.2,
+   "midi": 53,
+   "lyric": "孟"
+  },
+  {
+   "start": 137.6,
+   "end": 138.28,
+   "midi": 45,
+   "lyric": "寶"
+  },
+  {
+   "start": 138.29,
+   "end": 138.45,
+   "midi": 48,
+   "lyric": "是"
+  },
+  {
+   "start": 138.45,
+   "end": 138.75,
+   "midi": 50,
+   "lyric": "怪"
+  },
+  {
+   "start": 138.86,
+   "end": 139.28,
+   "midi": 48,
+   "lyric": "怪"
+  },
+  {
+   "start": 139.28,
+   "end": 139.47,
+   "midi": 46,
+   "lyric": "寶"
+  },
+  {
+   "start": 139.47,
+   "end": 139.67,
+   "midi": 46,
+   "lyric": "還"
+  },
+  {
+   "start": 140.39,
+   "end": 141.45,
+   "midi": 53,
+   "lyric": "好"
+  },
+  {
+   "start": 142.03,
+   "end": 142.46,
+   "midi": 50,
+   "lyric": "有"
+  },
+  {
+   "start": 142.46,
+   "end": 142.59,
+   "midi": 52,
+   "lyric": "崴"
+  },
+  {
+   "start": 142.59,
+   "end": 142.87,
+   "midi": 53,
+   "lyric": "寶"
+  },
+  {
+   "start": 142.89,
+   "end": 144.02,
+   "midi": 48,
+   "lyric": "細心"
+  },
+  {
+   "start": 144.05,
+   "end": 144.46,
+   "midi": 57,
+   "lyric": "保"
+  },
+  {
+   "start": 144.46,
+   "end": 144.86,
+   "midi": 58,
+   "lyric": "護"
+  },
+  {
+   "start": 144.86,
+   "end": 145.26,
+   "midi": 60,
+   "lyric": "孟"
+  },
+  {
+   "start": 145.27,
+   "end": 145.97,
+   "midi": 55,
+   "lyric": "寶"
+  },
+  {
+   "start": 146.09,
+   "end": 146.46,
+   "midi": 48,
+   "lyric": "崴"
+  },
+  {
+   "start": 146.51,
+   "end": 146.81,
+   "midi": 57,
+   "lyric": "崴"
+  },
+  {
+   "start": 146.81,
+   "end": 147.3,
+   "midi": 55,
+   "lyric": "孟"
+  },
+  {
+   "start": 147.3,
+   "end": 149.15,
+   "midi": 57,
+   "lyric": "孟"
+  },
+  {
+   "start": 149.46,
+   "end": 149.99,
+   "midi": 57,
+   "lyric": "旅"
+  },
+  {
+   "start": 149.99,
+   "end": 150.25,
+   "midi": 58,
+   "lyric": "行"
+  },
+  {
+   "start": 150.26,
+   "end": 150.49,
+   "midi": 60,
+   "lyric": "三"
+  },
+  {
+   "start": 150.51,
+   "end": 150.87,
+   "midi": 56,
+   "lyric": "百"
+  },
+  {
+   "start": 150.87,
+   "end": 152.13,
+   "midi": 55,
+   "lyric": "天"
+  },
+  {
+   "start": 152.5,
+   "end": 152.73,
+   "midi": 47,
+   "lyric": "厲"
+  },
+  {
+   "start": 152.73,
+   "end": 152.87,
+   "midi": 49,
+   "lyric": "害"
+  },
+  {
+   "start": 152.87,
+   "end": 153.16,
+   "midi": 53,
+   "lyric": ""
+  },
+  {
+   "start": 153.16,
+   "end": 153.4,
+   "midi": 55,
+   "lyric": ""
+  },
+  {
+   "start": 153.4,
+   "end": 153.67,
+   "midi": 53,
+   "lyric": "崴"
+  },
+  {
+   "start": 153.67,
+   "end": 154.27,
+   "midi": 55,
+   "lyric": "孟"
+  },
+  {
+   "start": 155.04,
+   "end": 155.51,
+   "midi": 48,
+   "lyric": "讓"
+  },
+  {
+   "start": 155.67,
+   "end": 156.26,
+   "midi": 48,
+   "lyric": "旅"
+  },
+  {
+   "start": 156.36,
+   "end": 156.59,
+   "midi": 48,
+   "lyric": "途"
+  },
+  {
+   "start": 156.61,
+   "end": 156.81,
+   "midi": 57,
+   "lyric": "順"
+  },
+  {
+   "start": 156.81,
+   "end": 157.24,
+   "midi": 58,
+   "lyric": "暢"
+  },
+  {
+   "start": 157.27,
+   "end": 158.09,
+   "midi": 57,
+   "lyric": "無"
+  },
+  {
+   "start": 158.09,
+   "end": 158.46,
+   "midi": 60,
+   "lyric": ""
+  },
+  {
+   "start": 158.47,
+   "end": 158.8,
+   "midi": 56,
+   "lyric": "阻"
+  },
+  {
+   "start": 158.8,
+   "end": 159.26,
+   "midi": 55,
+   "lyric": "崴"
+  },
+  {
+   "start": 159.32,
+   "end": 159.56,
+   "midi": 50,
+   "lyric": "孟"
+  },
+  {
+   "start": 159.56,
+   "end": 160.73,
+   "midi": 52,
+   "lyric": "合"
+  },
+  {
+   "start": 160.73,
+   "end": 161.8,
+   "midi": 53,
+   "lyric": "作"
+  },
+  {
+   "start": 162.09,
+   "end": 162.84,
+   "midi": 53,
+   "lyric": "什"
+  },
+  {
+   "start": 162.85,
+   "end": 163.26,
+   "midi": 55,
+   "lyric": "麼"
+  },
+  {
+   "start": 163.26,
+   "end": 163.42,
+   "midi": 56,
+   "lyric": "難"
+  },
+  {
+   "start": 163.42,
+   "end": 163.88,
+   "midi": 57,
+   "lyric": "關"
+  },
+  {
+   "start": 163.88,
+   "end": 164.03,
+   "midi": 59,
+   "lyric": "都"
+  },
+  {
+   "start": 164.03,
+   "end": 164.44,
+   "midi": 60,
+   "lyric": "不"
+  },
+  {
+   "start": 164.48,
+   "end": 165.02,
+   "midi": 53,
+   "lyric": "怕"
+  },
+  {
+   "start": 165.24,
+   "end": 166.01,
+   "midi": 53,
+   "lyric": "孟"
+  },
+  {
+   "start": 166.09,
+   "end": 166.32,
+   "midi": 50,
+   "lyric": "寶"
+  },
+  {
+   "start": 166.46,
+   "end": 166.85,
+   "midi": 53,
+   "lyric": "總"
+  },
+  {
+   "start": 166.85,
+   "end": 167.03,
+   "midi": 55,
+   "lyric": "是"
+  },
+  {
+   "start": 167.03,
+   "end": 167.51,
+   "midi": 57,
+   "lyric": "心"
+  },
+  {
+   "start": 167.51,
+   "end": 167.82,
+   "midi": 54,
+   "lyric": "暖"
+  },
+  {
+   "start": 167.82,
+   "end": 169.8,
+   "midi": 55,
+   "lyric": "暖"
+  },
+  {
+   "start": 169.8,
+   "end": 170.11,
+   "midi": 55,
+   "lyric": "因"
+  },
+  {
+   "start": 170.53,
+   "end": 171.27,
+   "midi": 48,
+   "lyric": "為"
+  },
+  {
+   "start": 171.29,
+   "end": 171.84,
+   "midi": 57,
+   "lyric": "崴"
+  },
+  {
+   "start": 171.9,
+   "end": 172.5,
+   "midi": 55,
+   "lyric": "崴"
+  },
+  {
+   "start": 172.51,
+   "end": 174.62,
+   "midi": 53,
+   "lyric": "寶"
+  },
+  {
+   "start": 174.87,
+   "end": 175.3,
+   "midi": 50,
+   "lyric": "崴"
+  },
+  {
+   "start": 175.33,
+   "end": 175.64,
+   "midi": 59,
+   "lyric": "崴"
+  },
+  {
+   "start": 175.64,
+   "end": 176.18,
+   "midi": 57,
+   "lyric": "孟"
+  },
+  {
+   "start": 176.18,
+   "end": 177.95,
+   "midi": 59,
+   "lyric": "孟"
+  },
+  {
+   "start": 178.2,
+   "end": 178.73,
+   "midi": 59,
+   "lyric": "旅"
+  },
+  {
+   "start": 178.79,
+   "end": 179.03,
+   "midi": 60,
+   "lyric": "行"
+  },
+  {
+   "start": 179.03,
+   "end": 179.29,
+   "midi": 62,
+   "lyric": "永"
+  },
+  {
+   "start": 179.32,
+   "end": 179.48,
+   "midi": 58,
+   "lyric": "永"
+  },
+  {
+   "start": 179.48,
+   "end": 180.07,
+   "midi": 59,
+   "lyric": ""
+  },
+  {
+   "start": 180.07,
+   "end": 180.49,
+   "midi": 60,
+   "lyric": "遠"
+  },
+  {
+   "start": 180.49,
+   "end": 181.05,
+   "midi": 57,
+   "lyric": "遠"
+  },
+  {
+   "start": 181.64,
+   "end": 181.95,
+   "midi": 55,
+   "lyric": "厲"
+  },
+  {
+   "start": 181.95,
+   "end": 182.19,
+   "midi": 57,
+   "lyric": "害"
+  },
+  {
+   "start": 182.19,
+   "end": 182.84,
+   "midi": 55,
+   "lyric": "崴"
+  },
+  {
+   "start": 182.84,
+   "end": 183.48,
+   "midi": 57,
+   "lyric": "孟"
+  },
+  {
+   "start": 183.87,
+   "end": 185.42,
+   "midi": 50,
+   "lyric": "讓旅"
+  },
+  {
+   "start": 185.42,
+   "end": 185.62,
+   "midi": 59,
+   "lyric": "途"
+  },
+  {
+   "start": 185.62,
+   "end": 186.06,
+   "midi": 60,
+   "lyric": "順"
+  },
+  {
+   "start": 186.06,
+   "end": 186.92,
+   "midi": 59,
+   "lyric": "暢"
+  },
+  {
+   "start": 186.92,
+   "end": 187.17,
+   "midi": 62,
+   "lyric": "無"
+  },
+  {
+   "start": 187.25,
+   "end": 187.59,
+   "midi": 59,
+   "lyric": "阻"
+  },
+  {
+   "start": 187.59,
+   "end": 187.98,
+   "midi": 57,
+   "lyric": "崴"
+  },
+  {
+   "start": 188.02,
+   "end": 188.39,
+   "midi": 52,
+   "lyric": "孟"
+  },
+  {
+   "start": 188.39,
+   "end": 189.55,
+   "midi": 54,
+   "lyric": "合"
+  },
+  {
+   "start": 189.55,
+   "end": 191.67,
+   "midi": 55,
+   "lyric": "作什"
+  },
+  {
+   "start": 191.67,
+   "end": 192.09,
+   "midi": 57,
+   "lyric": "麼"
+  },
+  {
+   "start": 192.09,
+   "end": 192.27,
+   "midi": 58,
+   "lyric": "難"
+  },
+  {
+   "start": 192.27,
+   "end": 192.68,
+   "midi": 59,
+   "lyric": "關"
+  },
+  {
+   "start": 192.68,
+   "end": 193.21,
+   "midi": 62,
+   "lyric": "都"
+  },
+  {
+   "start": 193.26,
+   "end": 194.77,
+   "midi": 55,
+   "lyric": "不怕"
+  },
+  {
+   "start": 194.91,
+   "end": 195.14,
+   "midi": 52,
+   "lyric": "孟"
+  },
+  {
+   "start": 195.27,
+   "end": 195.66,
+   "midi": 55,
+   "lyric": "寶"
+  },
+  {
+   "start": 195.66,
+   "end": 195.88,
+   "midi": 57,
+   "lyric": "總"
+  },
+  {
+   "start": 195.88,
+   "end": 196.18,
+   "midi": 59,
+   "lyric": "是"
+  },
+  {
+   "start": 196.22,
+   "end": 196.35,
+   "midi": 67,
+   "lyric": "心"
+  },
+  {
+   "start": 196.42,
+   "end": 196.65,
+   "midi": 56,
+   "lyric": "暖"
+  },
+  {
+   "start": 196.65,
+   "end": 198.63,
+   "midi": 57,
+   "lyric": ""
+  },
+  {
+   "start": 199.26,
+   "end": 200.06,
+   "midi": 50,
+   "lyric": "暖"
+  },
+  {
+   "start": 200.09,
+   "end": 200.24,
+   "midi": 58,
+   "lyric": "因"
+  },
+  {
+   "start": 200.24,
+   "end": 200.67,
+   "midi": 59,
+   "lyric": "為"
+  },
+  {
+   "start": 200.73,
+   "end": 200.91,
+   "midi": 56,
+   "lyric": "崴"
+  },
+  {
+   "start": 200.91,
+   "end": 201.24,
+   "midi": 57,
+   "lyric": "崴"
+  },
+  {
+   "start": 201.26,
+   "end": 204.35,
+   "midi": 55,
+   "lyric": "寶"
+  },
+  {
+   "start": 204.49,
+   "end": 204.76,
+   "midi": 52,
+   "lyric": "孟"
+  },
+  {
+   "start": 204.87,
+   "end": 205.25,
+   "midi": 55,
+   "lyric": "寶"
+  },
+  {
+   "start": 205.25,
+   "end": 205.47,
+   "midi": 58,
+   "lyric": "總"
+  },
+  {
+   "start": 205.47,
+   "end": 206.02,
+   "midi": 59,
+   "lyric": "是"
+  },
+  {
+   "start": 206.02,
+   "end": 206.27,
+   "midi": 56,
+   "lyric": "心"
+  },
+  {
+   "start": 206.27,
+   "end": 208.23,
+   "midi": 57,
+   "lyric": "暖"
+  },
+  {
+   "start": 208.86,
+   "end": 209.01,
+   "midi": 49,
+   "lyric": "暖"
+  },
+  {
+   "start": 209.01,
+   "end": 209.66,
+   "midi": 50,
+   "lyric": ""
+  },
+  {
+   "start": 209.7,
+   "end": 210.23,
+   "midi": 59,
+   "lyric": "因"
+  },
+  {
+   "start": 210.23,
+   "end": 210.5,
+   "midi": 56,
+   "lyric": "為"
+  },
+  {
+   "start": 210.5,
+   "end": 210.91,
+   "midi": 57,
+   "lyric": "崴"
+  },
+  {
+   "start": 210.91,
+   "end": 214.06,
+   "midi": 55,
+   "lyric": "崴"
+  },
+  {
+   "start": 214.2,
+   "end": 214.35,
+   "midi": 43,
+   "lyric": "寶"
+  }
+ ]
+}
