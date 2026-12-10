@@ -279,15 +279,23 @@ def estimate_key_shift(ref, usr, max_shift=12, max_lag=30):
 
 # ---------- 3 & 4. 特徵 ----------
 
-def _relative_pitch_for_dtw(curve):
-    """Remove global pitch center for timing alignment only."""
-    curve = np.asarray(curve, dtype=float)
-    valid = np.isfinite(curve)
+RHYTHM_SHIFT_MIN = 0.25  # semitones, i.e. 25 cents
 
-    if not valid.any():
-        return curve.copy()
 
-    return curve - float(np.median(curve[valid]))
+def _paired_pitch_shift_for_dtw(ref, usr):
+    """Estimate global MIDI shift using simultaneously voiced frames.
+
+    Unlike independent medians, this compares pitches at the same time.
+    fold_cents excludes octave-detection mistakes from the median shift.
+    """
+    n = min(len(ref), len(usr))
+    a = np.asarray(ref[:n], dtype=float)
+    b = np.asarray(usr[:n], dtype=float)
+    paired = np.isfinite(a) & np.isfinite(b)
+    if np.count_nonzero(paired) < 20:
+        return 0.0
+    return float(np.median(fold_cents(b[paired] - a[paired])) / 100.0)
+
 
 def extract_features(
     song,
@@ -338,15 +346,22 @@ def extract_features(
         key_shift = 0
 
     usr_aligned = usr - key_shift
-    path = banded_dtw(
-        _relative_pitch_for_dtw(ref),
-        _relative_pitch_for_dtw(usr),
-        band,
-    )
+    # Pitch / contour use the original, unnormalized DTW path.
+    path = banded_dtw(ref, usr_aligned, band)
+
+    # Only rhythm may need another alignment for a global key deviation.
+    # Paired, same-time comparison avoids the full-song median regression.
+    rhythm_path = path
+    rhythm_shift = _paired_pitch_shift_for_dtw(ref, usr_aligned)
+    if abs(rhythm_shift) >= RHYTHM_SHIFT_MIN:
+        rhythm_path = banded_dtw(ref, usr_aligned - rhythm_shift, band)
 
     ref_to_usr = {}
     for i, j in path:
         ref_to_usr.setdefault(i, []).append(j)
+    rhythm_ref_to_usr = {}
+    for i, j in rhythm_path:
+        rhythm_ref_to_usr.setdefault(i, []).append(j)
 
     per_note = []
     for idx, note in enumerate(notes):
@@ -358,6 +373,12 @@ def extract_features(
         voiced_js = [j for j in js if np.isfinite(usr_aligned[j])]
         sung = np.asarray([usr_aligned[j] for j in voiced_js], dtype=float)
         coverage = len(sung) / max(1, b - a)
+        rhythm_js = sorted({j for i in range(a, min(b, n))
+                            for j in rhythm_ref_to_usr.get(i, [])})
+        rhythm_voiced_js = [j for j in rhythm_js if np.isfinite(usr_aligned[j])]
+        rhythm_coverage = len(rhythm_voiced_js) / max(1, b - a)
+        onset_ms = ((rhythm_voiced_js[0] - a) * DTW_HOP * 1000.0
+                    if rhythm_voiced_js and rhythm_coverage >= 0.3 else None)
         if len(sung):
             target_midi = float(note["midi"])
             frame_errors = np.asarray(fold_cents(sung - target_midi), dtype=float)
@@ -366,9 +387,8 @@ def extract_features(
             # opposite-sign pitch errors must not cancel each other.
             abs_cents = float(np.median(np.abs(frame_errors)))
             sung_med = target_midi + cents / 100.0
-            onset_ms = (voiced_js[0] - a) * DTW_HOP * 1000.0
         else:
-            sung_med, cents, abs_cents, onset_ms = None, None, None, None
+            sung_med, cents, abs_cents = None, None, None
         per_note.append({"index": idx, "lyric": note.get("lyric", ""), "start": note["start"],
                          "target_midi": note["midi"], "sung_midi": sung_med,
                          "cent_error": cents, "abs_cent_error": abs_cents,
@@ -376,7 +396,9 @@ def extract_features(
 
     sung_notes = [p for p in per_note if p["abs_cent_error"] is not None and p["coverage"] >= 0.3]
     cents = np.array([p["abs_cent_error"] for p in sung_notes]) if sung_notes else np.array([600.0])
-    onsets = np.array([p["onset_ms"] for p in sung_notes]) if sung_notes else np.array([1000.0])
+    rhythm_notes = [p for p in per_note
+                    if p["onset_ms"] is not None and p["coverage"] >= 0.3]
+    onsets = np.array([p["onset_ms"] for p in rhythm_notes]) if rhythm_notes else np.array([1000.0])
 
     # 旋律走向：相鄰兩個音的音程（保留既有計算方式）
     interval_err = []
