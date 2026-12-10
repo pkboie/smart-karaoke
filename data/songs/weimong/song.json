@@ -4,6 +4,12 @@
  "duration": 235.703,
  "accompaniment": "accompaniment.wav",
  "tuning_cents": 2,
+ "ref_expression": {
+  "vibrato_band_energy": 0.181,
+  "vibrato_band_rms_cents": 3.31,
+  "detector": "pitchy",
+  "hop_sec": 0.02133
+ },
  "notes": [
   {
    "start": 2.84,

@@ -454,6 +454,8 @@ def extract_features(
             "vibrato_periodicity": vib_48["vibrato_periodicity"],
             "vibrato_detected_ratio": vib_48["vibrato_detected_ratio"],
         },
+        # 原唱的顫音量（offline/ref_expression.py 寫進 song.json）；scorer 用來「和原唱比」，不是特徵
+        "ref_expression": song.get("ref_expression"),
         "per_note": per_note,
     }
 
@@ -482,10 +484,10 @@ def _extract_until(song, frames, offset_ms, apply_key_shift, apply_global_offset
 
 
 def flatten(features):
-    """輸出原本 10 個特徵 + offset_sec/key_shift，不含 per_note。"""
+    """輸出特徵 + offset_sec/key_shift，不含 per_note 和 ref_expression。"""
     row = {}
     for group, vals in features.items():
-        if group == "per_note":
+        if group in ("per_note", "ref_expression"):
             continue
         if group in ("offset_sec", "key_shift"):
             row[group] = vals

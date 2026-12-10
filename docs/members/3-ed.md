@@ -1,12 +1,14 @@
 # #3 ed：評分模型與建議
 
-> 最後更新：2026-12-07
+> 最後更新：2026-12-10
 
 ## 目前在做
 
-- 分支 `model/vibrato-e4-final`（已 merge 最新 `master`）送 PR，請 #5／#6 review。
-- 內容：**4–8 Hz 顫音評分整合**、**八度折疊修復**、**漏唱扣分與極低覆蓋率提示**、**E4 定稿**；12/07 追加：評估指標改以「每首歌平均 ρ + 分層 bootstrap CI」為主、漏唱扣分改為 85% 以上不扣、單音建議過濾離群值，並完成原唱上限、Acapella 人評、錯誤注入三種分數合理性驗證。
-- 接下來：12/08 E4 英文投影片交給 #2；**A1／A2 評分改動需 #5 在 12/09 前確認**；組員盲測排序（`experiments/blind_ranking.py`）。
+- PR #55（E4 定稿、顫音、漏唱扣分、每首歌平均 ρ）已 merge。
+- 分支 `fix/shift-invariant-alignment` 送 PR（請 #5 review `features.py`、#6 review `import_song.py`）：
+  1. 整首唱高／唱低時走向不再被連帶扣分（#56 後的回歸）
+  2. 表現力「和原唱比」：`song.json` 新增選填欄位 `ref_expression`
+- 接下來：組員盲測排序（`experiments/blind_ranking.py`）、Q&A 準備。
 
 ## 本週目標（對照 PROJECT_PLAN.md）
 
@@ -28,6 +30,7 @@
 - [x] 以無標籤洩漏參考特徵（`features_e4_leakfree.csv`）＋ 4–8 Hz 顫音完成 E4 定稿實驗（12/07 目標提前完成）
 - [x] E4 指標修正（每首歌平均 ρ、分層 bootstrap）並重跑 16 組；分數合理性驗證（原唱、Acapella 人評、錯誤注入）（12/07）
 - [ ] 整理 E4 英文投影片（圖 + 一句結論）交給 #2（12/08）
+- [x] #56 merge 後最終版本回歸驗證；修正整首移調時走向被扣分；表現力改成和原唱比（12/10）
 - [ ] 組員盲測排序（#4 真人示意 6 段 + 音檔，2–3 位評分者）
 
 ## 已完成
@@ -82,15 +85,30 @@
     - **錯誤注入重跑**（`experiments/results/inject_{song6,song2}_{trace,audio}_1207.csv`）：整首移調只扣音準且隨幅度單調（song6 `82 → 66 → 39 → 0`），節奏、表現力維持；整首延遲只扣節奏（`83 → 56 → 14 → 0`）。本次 scorer 修改對各條件影響僅 `+0~2` 分、無任何扣分。限制：song2 打亂 50% 時表現力 `100 → 40`（音高亂跳被當成不規律顫音）。
     - 回歸測試：`simulate_singing.py`（`95 / 55 / 73 / 14`，不變）、`test_pitch_rhythm_independence.py`、`check_tuning.py`、`check_inject.py`、`check_partial_score.py`、`test_w3_vibrato_integration.py`、`train.py --demo` 全部通過。
   - 新增 **`experiments/blind_ranking.py`**：組員盲測工具（音檔匿名打亂 → 評分者填 1–10 分 → 系統 vs. 評分者、評分者彼此的 Spearman ρ），用於驗證 demo 情境。
+- 2026-12-10：
+  - **#56 merge 後最終版本驗證**（`master` `4814a1b`）：既有 6 支測試全部通過；原唱（pitchy、整首，易／難）舊版 `song6` 由 `42 / 31` 恢復為 `92 / 85`（#56 修好 #50 回歸）、`song6_full` `96 / 89`、`song2_full` `94 / 88`、`simple_love` `85 / 81`、`weimong` `90 / 88`；12/07 回報的 song2 原唱音準 `68` 已恢復為 `75`。
+  - **修正：整首移調時走向被連帶扣分（`scoring/features.py`）**：
+    - 問題：#56 後只有節奏用「修正整首偏移」的 DTW 路徑，音準／走向仍用原始音高對齊；整首唱高／唱低時 DTW 會對到音高碰巧相近的鄰近音。錯誤注入 song6 整首 +200 cent：走向 `96 → 65`（音程不變，不該扣）、音準 `0 → 17`（應接近 0）。
+    - 修法：偵測到整首偏移 ≥ 25 cent（#56 的同時間配對估計）時，三個面向都用修正偏移後的路徑；誤差仍用原始音高計算，音準照樣全額扣分。偏移 < 25 cent 時路徑和原本完全相同。
+    - 結果：song6 +100／+200 cent 走向 `87 / 65 → 96 / 96`、音準 `19 / 17 → 3 / 0`；延遲類注入完全不變；6 首原唱分數不變；32 筆實錄 trace 有 8 筆變動，幅度 ±5 以內。
+    - 新增 `tests/check_shift_contour.py`（真實原唱 song6、song2 整首 ±100／±200 cent：走向差距 ≤ 3、音準 ≤ 10、節奏差距 ≤ 3）。master 上 13 項失敗、修正後全部通過；合成音高的 `test_pitch_rhythm_independence.py` 太乾淨，修正前也會通過。
+  - **表現力改成「和原唱比」**：
+    - 問題：顫音規則用固定門檻（越多越好），不太需要顫音的歌連原唱也拿低分（weimong `47`、simple_love `60`），現場每個人都會被提示「加一點顫音」。
+    - 新增 `offline/ref_expression.py`：用 pitchy、瀏覽器取樣間隔（1024 樣本／48 kHz）量原唱的 `vibrato_band_energy`、`vibrato_band_rms_cents`，寫入 `song.json` 的選填欄位 `ref_expression`；`offline/import_song.py` 匯入新歌時自動寫入。
+    - `scorer.vibrato_targets()`：滿分門檻 = `min(固定門檻, 原唱的量)`（下限 0.10／2 cent），0 分門檻同比例縮小。song2（0.82）、song6（0.48）原唱顫音多，門檻和固定門檻相同；沒有 `ref_expression` 的歌維持固定門檻（Acapella 人評驗證 `+0.64` 不受影響）。
+    - 原唱表現力：weimong `47 → 98`、simple_love `60 → 97`；song6、song2 維持 `100`。仍有鑑別力：把原唱顫音抹平（0.3 s 中位數濾波）或每個音唱成完全平直，表現力掉到 `40–43`（song6 抹平 `78`）。
+    - 實錄 trace：demo 歌（合成、無顫音）的表現力 `25–49 → 51–89`，其他歌不變。
+  - **回覆 #5：E4 和最終版本是否一致**：E4 特徵在 #49 產生（早於 #50）。#56 把音準／走向路徑改回 #50 之前的寫法，所以音準、走向特徵一致；不一致的是節奏（整首偏移 ≥ 25 cent 時另做對齊）和 `vibrato_cents`（E4 為未折八度的舊算法）。Demo 不放模型，不影響現場分數；建議不重跑 E4，報告註明「E4 特徵來自 #49 版本」。
 
 ## 卡住／需要別人
 
 - **需要 #5 協助**：
-  - 實測 PR #50（`_relative_pitch_for_dtw`）在原版 `data/songs/song6/song.json`（205 s）搭配 `pitchy` 時總分仍會掉至 `29`（`pitch=9, rhythm=0`），而 `song6_full` 可達 `95`（簡單）／`87`（困難），需由 #5 修復 PR #50 回歸並跑 `tests/check_partial_score.py`。
+  - ~~PR #50 回歸（song6 原唱整首掉到 29）~~：12/10 確認 #56 已修好（`92 / 85`）。
   - E4 v4（`features_e4_leakfree.csv`）因使用單一線性伸縮對齊，導致 `pitch`/`contour` 特徵在 5/6 首歌與人評負相關、且依 `e4_provenance.json` 仍屬 `transductive alignment`；若報告須報嚴格 inductive LOSO 需註明限制或再優化非線性對齊。
 - **需要 #2／#4 知會**：
   - 本人實測自唱 trace（`song6_full_20261205T093918`）音準中位數誤差僅 `-4 cent`、`cov = 93.9%`，但 `onset_ms` 全面系統性晚 `+300 ms`（`latency` 填 `0` 時節奏為 `26–28` 分），請確認設備／藍牙延遲校正流程，並維持 Demo `models/` 空白（改進後規則式已可穩定區分原唱與自唱）。
-- **需要 #5 確認（12/09 前）**：12/07 的 A1（漏唱扣分 85% 以上不扣）、A2（單音建議排除 ≥ 400 cent 與低覆蓋音符）會改變 Demo 分數。另外 song2 原唱 trace 音準由 12/02 的 `81` 變為 `68`（非本人改動造成，推測來自 #50 或 tuning 補償），請確認是否預期。
+- **需要 #5 review**：`fix/shift-invariant-alignment` 改了 `scoring/features.py` 的對齊路徑（偏移 ≥ 25 cent 時三個面向都用修正後路徑）。12/07 的 A1／A2 已隨 #55 merge；song2 原唱音準 `68` 的問題 #56 後已恢復為 `75`。
+- **需要所有人知道（demo 筆電）**：`song6_full`、`simple_love`、`song2_full` 是各自用 `import_song.py` 匯入、不在 git 裡，pull 之後要跑一次 `python offline/ref_expression.py` 才會有 `ref_expression`（沒跑也能用，只是表現力維持固定門檻）。之後用 `import_song.py` 匯入的新歌會自動寫入。
 - **需要 #4 配合**：真人示意 6 段的 trace + 音檔，用於組員盲測排序。
 - **需要 #6 知會**：W3 錯誤注入已用最新 `master` + 本分支重跑，另存 `*_1207.csv`（未覆蓋原檔），投影片若用新數字請以 `plot_w3_injection.py` 重畫。
 - **需要 #6 知會（PR #53）**：

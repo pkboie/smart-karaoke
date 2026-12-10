@@ -132,8 +132,11 @@ def main(argv: list[str] | None = None) -> int:
     front_rep = frontend_check(notes, np.arange(len(f0_front)) * HOP_SEC, hz_to_midi(f0_front) - tuning / 100.0,
                                times, midi)
 
+    # 原唱的顫音量（表現力改成「和原唱比」，見 offline/ref_expression.py）
+    from offline.ref_expression import ref_expression_from_f0
     song = {"title": args.title, "bpm": None, "duration": round(duration, 3),
-            "accompaniment": "accompaniment.wav", "tuning_cents": tuning, "notes": notes}
+            "accompaniment": "accompaniment.wav", "tuning_cents": tuning,
+            "ref_expression": ref_expression_from_f0(f0_front), "notes": notes}
     (out / "song.json").write_text(json.dumps(song, ensure_ascii=False, indent=1), encoding="utf-8")
     (out / "lyrics_timing.json").write_text(
         json.dumps({"title": args.title, "lines": timing_lines}, ensure_ascii=False, indent=1), encoding="utf-8")

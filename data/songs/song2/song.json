@@ -3,6 +3,12 @@
   "bpm": null,
   "duration": 261.329,
   "accompaniment": "accompaniment.wav",
+  "ref_expression": {
+    "vibrato_band_energy": 0.8206,
+    "vibrato_band_rms_cents": 33.98,
+    "detector": "pitchy",
+    "hop_sec": 0.02133
+  },
   "notes": [
     {
       "start": 33.12,
