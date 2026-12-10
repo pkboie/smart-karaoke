@@ -1,0 +1,293 @@
+{
+ "passed": true,
+ "reasons": [],
+ "notes": 319,
+ "self_check": {
+  "rounds": 3,
+  "fixed": [
+   {
+    "index": 48,
+    "reason": "pitch",
+    "before": {
+     "start": 34.31,
+     "end": 34.5,
+     "midi": 58,
+     "lyric": ""
+    },
+    "after": {
+     "start": 34.31,
+     "end": 34.5,
+     "midi": 59,
+     "lyric": ""
+    }
+   },
+   {
+    "index": 151,
+    "reason": "pitch",
+    "before": {
+     "start": 110.23,
+     "end": 110.38,
+     "midi": 47,
+     "lyric": ""
+    },
+    "after": {
+     "start": 110.23,
+     "end": 110.38,
+     "midi": 48,
+     "lyric": ""
+    }
+   },
+   {
+    "index": 166,
+    "reason": "pitch",
+    "before": {
+     "start": 115.09,
+     "end": 115.29,
+     "midi": 49,
+     "lyric": ""
+    },
+    "after": {
+     "start": 115.09,
+     "end": 115.29,
+     "midi": 50,
+     "lyric": ""
+    }
+   },
+   {
+    "index": 209,
+    "reason": "pitch",
+    "before": {
+     "start": 139.47,
+     "end": 139.67,
+     "midi": 45,
+     "lyric": ""
+    },
+    "after": {
+     "start": 139.47,
+     "end": 139.67,
+     "midi": 46,
+     "lyric": ""
+    }
+   },
+   {
+    "index": 242,
+    "reason": "pitch",
+    "before": {
+     "start": 158.47,
+     "end": 158.62,
+     "midi": 55,
+     "lyric": ""
+    },
+    "after": {
+     "start": 158.47,
+     "end": 158.62,
+     "midi": 56,
+     "lyric": ""
+    }
+   },
+   {
+    "index": 19,
+    "reason": "merged",
+    "before": {
+     "start": 16.47,
+     "end": 16.61,
+     "midi": 55,
+     "lyric": ""
+    },
+    "after": {
+     "start": 16.47,
+     "end": 17.17,
+     "midi": 57,
+     "lyric": ""
+    },
+    "into": 20,
+    "neighbour_before": {
+     "start": 16.61,
+     "end": 17.17,
+     "midi": 57,
+     "lyric": ""
+    }
+   },
+   {
+    "index": 103,
+    "reason": "merged",
+    "before": {
+     "start": 70.52,
+     "end": 70.66,
+     "midi": 55,
+     "lyric": ""
+    },
+    "after": {
+     "start": 70.52,
+     "end": 70.93,
+     "midi": 57,
+     "lyric": ""
+    },
+    "into": 104,
+    "neighbour_before": {
+     "start": 70.66,
+     "end": 70.93,
+     "midi": 57,
+     "lyric": ""
+    }
+   },
+   {
+    "index": 226,
+    "reason": "merged",
+    "before": {
+     "start": 150.51,
+     "end": 150.69,
+     "midi": 55,
+     "lyric": ""
+    },
+    "after": {
+     "start": 150.51,
+     "end": 150.87,
+     "midi": 57,
+     "lyric": ""
+    },
+    "into": 227,
+    "neighbour_before": {
+     "start": 150.69,
+     "end": 150.87,
+     "midi": 57,
+     "lyric": ""
+    }
+   },
+   {
+    "index": 243,
+    "reason": "merged",
+    "before": {
+     "start": 158.62,
+     "end": 158.8,
+     "midi": 57,
+     "lyric": ""
+    },
+    "after": {
+     "start": 158.47,
+     "end": 158.8,
+     "midi": 56,
+     "lyric": ""
+    },
+    "into": 242,
+    "neighbour_before": {
+     "start": 158.47,
+     "end": 158.62,
+     "midi": 56,
+     "lyric": ""
+    }
+   },
+   {
+    "index": 262,
+    "reason": "merged",
+    "before": {
+     "start": 169.63,
+     "end": 169.8,
+     "midi": 56,
+     "lyric": ""
+    },
+    "after": {
+     "start": 167.82,
+     "end": 169.8,
+     "midi": 55,
+     "lyric": ""
+    },
+    "into": 261,
+    "neighbour_before": {
+     "start": 167.82,
+     "end": 169.63,
+     "midi": 55,
+     "lyric": ""
+    }
+   },
+   {
+    "index": 278,
+    "reason": "merged",
+    "before": {
+     "start": 180.49,
+     "end": 180.61,
+     "midi": 56,
+     "lyric": ""
+    },
+    "after": {
+     "start": 180.49,
+     "end": 181.05,
+     "midi": 57,
+     "lyric": ""
+    },
+    "into": 279,
+    "neighbour_before": {
+     "start": 180.61,
+     "end": 181.05,
+     "midi": 57,
+     "lyric": ""
+    }
+   },
+   {
+    "index": 320,
+    "reason": "merged",
+    "before": {
+     "start": 209.7,
+     "end": 209.87,
+     "midi": 57,
+     "lyric": ""
+    },
+    "after": {
+     "start": 209.7,
+     "end": 210.23,
+     "midi": 59,
+     "lyric": ""
+    },
+    "into": 321,
+    "neighbour_before": {
+     "start": 209.87,
+     "end": 210.23,
+     "midi": 59,
+     "lyric": ""
+    }
+   },
+   {
+    "index": 227,
+    "reason": "pitch",
+    "before": {
+     "start": 150.51,
+     "end": 150.87,
+     "midi": 57,
+     "lyric": ""
+    },
+    "after": {
+     "start": 150.51,
+     "end": 150.87,
+     "midi": 56,
+     "lyric": ""
+    }
+   }
+  ],
+  "easy_hit_rate": 1.0,
+  "hard_hit_rate": 0.9937304075235109,
+  "octave_errors": 0,
+  "passed": true
+ },
+ "frontend_check": {
+  "notes": 319,
+  "unjudged": 2,
+  "easy_hit_rate": 0.9968454258675079,
+  "hard_hit_rate": 0.9810725552050473,
+  "detector_disagree": [
+   {
+    "index": 102,
+    "start": 70.52,
+    "pitchy_cents": -134,
+    "ref_cents": -13
+   }
+  ]
+ },
+ "lyrics": {
+  "offset_sec": -0.05,
+  "offset_confidence": 0.6,
+  "low_confidence_lines": [
+   15
+  ],
+  "lyric_coverage": 1.0
+ }
+}
