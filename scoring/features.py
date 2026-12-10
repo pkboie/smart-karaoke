@@ -346,15 +346,20 @@ def extract_features(
         key_shift = 0
 
     usr_aligned = usr - key_shift
-    # Pitch / contour use the original, unnormalized DTW path.
     path = banded_dtw(ref, usr_aligned, band)
 
-    # Only rhythm may need another alignment for a global key deviation.
+    # A global key deviation (whole song sung sharp/flat) must only cost
+    # pitch points. Aligning the raw curves would let DTW warp onto
+    # neighbouring notes that happen to match the shifted pitch, which
+    # inflates pitch and breaks contour (intervals are shift-invariant).
+    # So when a deviation >= 25 cents is detected, every aspect uses the
+    # path aligned on shift-corrected curves; errors are still measured on
+    # the uncorrected usr_aligned, so pitch is penalized in full.
     # Paired, same-time comparison avoids the full-song median regression.
-    rhythm_path = path
     rhythm_shift = _paired_pitch_shift_for_dtw(ref, usr_aligned)
     if abs(rhythm_shift) >= RHYTHM_SHIFT_MIN:
-        rhythm_path = banded_dtw(ref, usr_aligned - rhythm_shift, band)
+        path = banded_dtw(ref, usr_aligned - rhythm_shift, band)
+    rhythm_path = path
 
     ref_to_usr = {}
     for i, j in path:
@@ -449,6 +454,8 @@ def extract_features(
             "vibrato_periodicity": vib_48["vibrato_periodicity"],
             "vibrato_detected_ratio": vib_48["vibrato_detected_ratio"],
         },
+        # 原唱的顫音量（offline/ref_expression.py 寫進 song.json）；scorer 用來「和原唱比」，不是特徵
+        "ref_expression": song.get("ref_expression"),
         "per_note": per_note,
     }
 
@@ -477,10 +484,10 @@ def _extract_until(song, frames, offset_ms, apply_key_shift, apply_global_offset
 
 
 def flatten(features):
-    """輸出原本 10 個特徵 + offset_sec/key_shift，不含 per_note。"""
+    """輸出特徵 + offset_sec/key_shift，不含 per_note 和 ref_expression。"""
     row = {}
     for group, vals in features.items():
-        if group == "per_note":
+        if group in ("per_note", "ref_expression"):
             continue
         if group in ("offset_sec", "key_shift"):
             row[group] = vals

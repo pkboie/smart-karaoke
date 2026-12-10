@@ -72,7 +72,7 @@ uv pip install --python .venv-import demucs librosa soundfile opencc-python-reim
 
 ```
 data/songs/<id>/
-  song.json            音符（start、end、midi、lyric）、duration、tuning_cents
+  song.json            音符（start、end、midi、lyric）、duration、tuning_cents、ref_expression（原唱顫音量，表現力和原唱比）
   lyrics_timing.json   每行歌詞、每個字的時間（跑字用）
   vocals.wav           原唱人聲
   accompaniment.wav    伴奏（演唱時播放）

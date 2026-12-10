@@ -43,6 +43,31 @@ def coverage_factor(f) -> float:
     return min(1.0, cov / FULL_COVERAGE)
 
 
+# 顫音的滿分／0 分門檻。固定門檻依 Acapella 人評校正（和人評每首平均 ρ = +0.64）。
+VIB_ENERGY_GOOD, VIB_ENERGY_BAD = 0.45, 0.12
+VIB_RMS_GOOD, VIB_RMS_BAD = 20.0, 4.0
+VIB_ENERGY_FLOOR, VIB_RMS_FLOOR = 0.10, 2.0   # 原唱幾乎沒顫音時，門檻不再往下降
+
+
+def vibrato_targets(ref):
+    """回傳 ((energy 滿分, energy 0 分), (rms 滿分, rms 0 分))。
+
+    song.json 有原唱的 ref_expression 時「和原唱比」：滿分門檻 = min(固定門檻, 原唱的量)，
+    0 分門檻依同比例縮小。原唱顫音多的歌（song2、song6）門檻和固定門檻相同；
+    不太需要顫音的歌（weimong、simple_love），唱到跟原唱一樣多就滿分，
+    不會連原唱也被提示「加一點顫音」。沒有 ref_expression 的舊歌維持固定門檻。
+    """
+    e_good, r_good = VIB_ENERGY_GOOD, VIB_RMS_GOOD
+    if isinstance(ref, dict):
+        e_ref, r_ref = ref.get("vibrato_band_energy"), ref.get("vibrato_band_rms_cents")
+        if isinstance(e_ref, (int, float)) and np.isfinite(e_ref):
+            e_good = float(np.clip(e_ref, VIB_ENERGY_FLOOR, VIB_ENERGY_GOOD))
+        if isinstance(r_ref, (int, float)) and np.isfinite(r_ref):
+            r_good = float(np.clip(r_ref, VIB_RMS_FLOOR, VIB_RMS_GOOD))
+    return ((e_good, e_good * VIB_ENERGY_BAD / VIB_ENERGY_GOOD),
+            (r_good, r_good * VIB_RMS_BAD / VIB_RMS_GOOD))
+
+
 def rule_scores(f, strict=True):
     tol = 50 if strict else 100
     # 按結束前漏唱的音符視為沒唱到（錯誤）：覆蓋率過低時扣減各面向得分。
@@ -54,8 +79,9 @@ def rule_scores(f, strict=True):
     contour = 0.6 * f["contour"]["interval_accuracy"] * 100 + 0.4 * cov * 100
     expr = f["expression"]
     if "vibrato_band_energy" in expr:
-        vib_score = 0.7 * lin(expr["vibrato_band_energy"], 0.45, 0.12) + \
-            0.3 * lin(expr.get("vibrato_band_rms_cents", 0.0), 20.0, 4.0)
+        (e_good, e_bad), (r_good, r_bad) = vibrato_targets(f.get("ref_expression"))
+        vib_score = 0.7 * lin(expr["vibrato_band_energy"], e_good, e_bad) + \
+            0.3 * lin(expr.get("vibrato_band_rms_cents", 0.0), r_good, r_bad)
         dyn_score = band(expr["dynamics_std"], 0.10, 0.45, 0.95, 1.45)
         expression = (0.6 * vib_score + 0.4 * dyn_score) * k
     else:
