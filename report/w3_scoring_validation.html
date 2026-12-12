@@ -2260,7 +2260,8 @@ border-radius: 4px; text-align: center;
   <li><a href="#方法" id="toc-方法" class="nav-link" data-scroll-target="#方法"><span class="header-section-number">2.1</span> 方法</a></li>
   <li><a href="#結果trace-層級" id="toc-結果trace-層級" class="nav-link" data-scroll-target="#結果trace-層級"><span class="header-section-number">2.2</span> 結果：trace 層級</a></li>
   <li><a href="#結果音訊層級" id="toc-結果音訊層級" class="nav-link" data-scroll-target="#結果音訊層級"><span class="header-section-number">2.3</span> 結果：音訊層級</a></li>
-  <li><a href="#發現的問題" id="toc-發現的問題" class="nav-link" data-scroll-target="#發現的問題"><span class="header-section-number">2.4</span> 發現的問題</a></li>
+  <li><a href="#sec-fixed" id="toc-sec-fixed" class="nav-link" data-scroll-target="#sec-fixed"><span class="header-section-number">2.4</span> 和 12/04 相比：問題 2 已修正</a></li>
+  <li><a href="#sec-median" id="toc-sec-median" class="nav-link" data-scroll-target="#sec-median"><span class="header-section-number">2.5</span> 新發現：節奏分數只看中位數，少於一半的音符拖拍不扣分</a></li>
   </ul></li>
   <li><a href="#sec-consistency" id="toc-sec-consistency" class="nav-link" data-scroll-target="#sec-consistency"><span class="header-section-number">3</span> 前後端一致性</a>
   <ul class="collapse">
@@ -2268,6 +2269,7 @@ border-radius: 4px; text-align: center;
   <li><a href="#方法用同一個音檔重播" id="toc-方法用同一個音檔重播" class="nav-link" data-scroll-target="#方法用同一個音檔重播"><span class="header-section-number">3.2</span> 方法：用同一個音檔重播</a></li>
   <li><a href="#結果" id="toc-結果" class="nav-link" data-scroll-target="#結果"><span class="header-section-number">3.3</span> 結果</a></li>
   <li><a href="#整首歌演唱畫面-vs.-結果頁" id="toc-整首歌演唱畫面-vs.-結果頁" class="nav-link" data-scroll-target="#整首歌演唱畫面-vs.-結果頁"><span class="header-section-number">3.4</span> 整首歌：演唱畫面 vs. 結果頁</a></li>
+  <li><a href="#人工校正後的-demo-歌整首1212" id="toc-人工校正後的-demo-歌整首1212" class="nav-link" data-scroll-target="#人工校正後的-demo-歌整首1212"><span class="header-section-number">3.5</span> 人工校正後的 demo 歌整首（12/12）</a></li>
   </ul></li>
   <li><a href="#sec-difficulty" id="toc-sec-difficulty" class="nav-link" data-scroll-target="#sec-difficulty"><span class="header-section-number">4</span> 難度門檻</a>
   <ul class="collapse">
@@ -2301,10 +2303,16 @@ border-radius: 4px; text-align: center;
     <div>
     <div class="quarto-title-meta-heading">日期</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">2026年12月4日</p>
+      <p class="date">2026年12月12日</p>
     </div>
   </div>
   
+    <div>
+    <div class="quarto-title-meta-heading">修改於</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date-modified">2026年12月12日</p>
+    </div>
+  </div>
     
   </div>
   
@@ -2324,8 +2332,9 @@ border-radius: 4px; text-align: center;
 </div>
 <div class="callout-body-container callout-body">
 <ul>
-<li><strong>錯誤注入</strong>：在原唱上加入大小已知的錯誤，大部分錯誤都扣在對的面向：唱高、唱低扣音準，延遲、拖拍扣節奏，亂唱扣音準和走向。注入過程中找出 3 個評分問題，其中 2 個已修正；<strong>「音高錯太多時連節奏也被扣」還沒解決</strong>。</li>
-<li><strong>前後端一致性</strong>：同一份音檔在瀏覽器重播。修改前，演唱畫面連原唱都只判對 53%。修正判斷窗和時間漂移後升到 <strong>94%</strong>，和結果頁（91%）一致。</li>
+<li><strong>錯誤注入</strong>（12/12 用最終評分程式重跑，加入人工校正過的 demo 歌整首）：每一種錯誤都扣在對的面向：唱高唱低扣音準，延遲、拖拍扣節奏，亂唱扣音準和走向。12/04 時還沒解決的<strong>「音高錯太多時連節奏也被扣」已修正</strong>（整首 +200 cent 時，節奏扣分從 −83～−100 變成 0）。</li>
+<li><strong>新發現</strong>：節奏分數用「所有音符起音誤差的<strong>中位數</strong>」計算，所以<strong>只有不到一半的音符拖拍時完全不扣分</strong>。demo 歌整首後半段拖 350 ms（45% 的音符）節奏仍是 100；拖拍的音符超過一半時，節奏一下子掉到 14。</li>
+<li><strong>前後端一致性</strong>：同一份音檔在瀏覽器重播。修正判斷窗和時間漂移後，演唱畫面判對原唱的比例從 53% 升到 <strong>94%</strong>。人工校正後的 demo 歌整首：簡單 <strong>99.4%</strong>、困難 <strong>91.1%</strong>，沒有未判定的音符。</li>
 <li><strong>難度門檻</strong>：原唱在簡單模式 100% 命中、困難模式 94%。業餘歌手每個音符平均偏 20 cent，剛好落在困難模式能分出程度的範圍，所以<strong>維持現行門檻</strong>（簡單 ±100、困難 ±50 cent）。</li>
 </ul>
 </div>
@@ -2448,18 +2457,250 @@ border-radius: 4px; text-align: center;
 先把音檔本身變調，再用前端同一個偵測器（pitchy）重新偵測。這比較接近真實情況，但會包含偵測器的誤差。音訊層級只做音高偏移，因為延遲和亂唱在兩個層級的效果相同。
 </dd>
 </dl>
-<p>資料是 song6 的前 60 秒和 song2 的前 105 秒，也就是 #5 已經人工檢查過歌詞時間的範圍。表格中的數字是<strong>和原唱相比扣了幾分</strong>；粗體是應該扣的面向，顏色越深代表扣越多。</p>
+<p>資料有三份：</p>
+<ul>
+<li><strong>demo 歌整首</strong>：《月亮代表我的心》完整版（<code>song6_full</code>，206 秒、348 個音符）。參考音符經過人工校正（刪除假音符、修正鋸齒音符），是 demo 時實際使用的版本。</li>
+<li>song6 的前 60 秒、song2 的前 105 秒：12/04 第一次實驗用的範圍（#5 人工檢查過歌詞時間），保留下來和 12/04 的結果對照。</li>
+</ul>
+<p>所有結果都用 12/12 的 <code>master</code>（<code>8979724</code>，含 #56 的整首 DTW 修正、#59 的移調修正對齊與表現力和原唱比）重跑，這也是 12/10 功能凍結後 demo 使用的評分程式。表格中的數字是<strong>和原唱相比扣了幾分</strong>；粗體是應該扣的面向，顏色越深代表扣越多。</p>
 </section>
 <section id="結果trace-層級" class="level2" data-number="2.2">
 <h2 data-number="2.2" class="anchored" data-anchor-id="結果trace-層級"><span class="header-section-number">2.2</span> 結果：trace 層級</h2>
 <div class="tabset-margin-container"></div><div class="panel-tabset">
-<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href>song6（前 60 秒）</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href>song2（前 105 秒）</a></li></ul>
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href>demo 歌整首（song6_full）</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href>song6（前 60 秒）</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-3" role="tab" aria-controls="tabset-1-3" aria-selected="false" href>song2（前 105 秒）</a></li></ul>
 <div class="tab-content">
 <div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
+<div id="tbl-inject-s6f-trace" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-inject-s6f-trace-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+表 3: demo 歌整首、trace 層級：和原唱相比的分數變化
+</figcaption>
+<div aria-describedby="tbl-inject-s6f-trace-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>錯誤</th>
+<th>大小</th>
+<th>總分</th>
+<th>音準</th>
+<th>節奏</th>
+<th>走向</th>
+<th>表現力</th>
+<th>判讀</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>原唱（基準）</td>
+<td>—</td>
+<td>89</td>
+<td>73</td>
+<td>100</td>
+<td>98</td>
+<td>100</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>整首音高偏移</td>
+<td>−100 cent</td>
+<td>−29</td>
+<td><strong><span class="d3">−72</span></strong></td>
+<td><span class="d0">0</span></td>
+<td><span class="d0">0</span></td>
+<td><span class="d0">0</span></td>
+<td>✓</td>
+</tr>
+<tr class="odd">
+<td>整首音高偏移</td>
+<td>−50 cent</td>
+<td>−12</td>
+<td><strong><span class="d2">−29</span></strong></td>
+<td><span class="d0">0</span></td>
+<td><span class="d0">0</span></td>
+<td><span class="d0">0</span></td>
+<td>✓</td>
+</tr>
+<tr class="even">
+<td>整首音高偏移</td>
+<td>−25 cent</td>
+<td>−3</td>
+<td><strong><span class="d1">−8</span></strong></td>
+<td><span class="d0">0</span></td>
+<td><span class="d0">0</span></td>
+<td><span class="d0">0</span></td>
+<td>✓</td>
+</tr>
+<tr class="odd">
+<td>整首音高偏移</td>
+<td>+25 cent</td>
+<td>−6</td>
+<td><strong><span class="d1">−14</span></strong></td>
+<td><span class="d0">0</span></td>
+<td><span class="d0">0</span></td>
+<td><span class="d0">0</span></td>
+<td>✓</td>
+</tr>
+<tr class="even">
+<td>整首音高偏移</td>
+<td>+50 cent</td>
+<td>−16</td>
+<td><strong><span class="d2">−39</span></strong></td>
+<td><span class="d0">0</span></td>
+<td><span class="d0">0</span></td>
+<td><span class="d0">0</span></td>
+<td>✓</td>
+</tr>
+<tr class="odd">
+<td>整首音高偏移</td>
+<td>+100 cent</td>
+<td>−29</td>
+<td><strong><span class="d3">−72</span></strong></td>
+<td><span class="d0">0</span></td>
+<td><span class="d0">+1</span></td>
+<td><span class="d0">0</span></td>
+<td>✓</td>
+</tr>
+<tr class="even">
+<td>整首音高偏移</td>
+<td>+200 cent</td>
+<td>−29</td>
+<td><strong><span class="d3">−73</span></strong></td>
+<td><span class="d0">0</span></td>
+<td><span class="d0">0</span></td>
+<td><span class="d0">0</span></td>
+<td>✓</td>
+</tr>
+<tr class="odd">
+<td>局部唱偏（25% 音符）</td>
+<td>−100 cent</td>
+<td>−7</td>
+<td><strong><span class="d1">−12</span></strong></td>
+<td><span class="d0">0</span></td>
+<td><span class="d1">−10</span></td>
+<td><span class="d0">0</span></td>
+<td>✓</td>
+</tr>
+<tr class="even">
+<td>局部唱偏（25% 音符）</td>
+<td>+100 cent</td>
+<td>−7</td>
+<td><strong><span class="d1">−13</span></strong></td>
+<td><span class="d0">0</span></td>
+<td><span class="d1">−7</span></td>
+<td><span class="d0">0</span></td>
+<td>✓</td>
+</tr>
+<tr class="odd">
+<td>整首延遲</td>
+<td>100 ms</td>
+<td>−4</td>
+<td><span class="d0">0</span></td>
+<td><strong><span class="d1">−17</span></strong></td>
+<td><span class="d0">0</span></td>
+<td><span class="d0">0</span></td>
+<td>✓</td>
+</tr>
+<tr class="even">
+<td>整首延遲</td>
+<td>200 ms</td>
+<td>−11</td>
+<td><span class="d0">0</span></td>
+<td><strong><span class="d2">−44</span></strong></td>
+<td><span class="d0">0</span></td>
+<td><span class="d0">0</span></td>
+<td>✓</td>
+</tr>
+<tr class="odd">
+<td>整首延遲</td>
+<td>350 ms</td>
+<td>−22</td>
+<td><span class="d0">0</span></td>
+<td><strong><span class="d3">−86</span></strong></td>
+<td><span class="d0">0</span></td>
+<td><span class="d0">0</span></td>
+<td>✓</td>
+</tr>
+<tr class="even">
+<td>整首延遲</td>
+<td>500 ms</td>
+<td>−25</td>
+<td><span class="d0">0</span></td>
+<td><strong><span class="d3">−100</span></strong></td>
+<td><span class="d0">0</span></td>
+<td><span class="d0">0</span></td>
+<td>✓</td>
+</tr>
+<tr class="odd">
+<td>後半段拖拍</td>
+<td>100 ms</td>
+<td>0</td>
+<td><span class="d0">0</span></td>
+<td><strong><span class="d0">0</span></strong></td>
+<td><span class="d0">0</span></td>
+<td><span class="d0">0</span></td>
+<td>△ 幾乎沒扣</td>
+</tr>
+<tr class="even">
+<td>後半段拖拍</td>
+<td>200 ms</td>
+<td>0</td>
+<td><span class="d0">0</span></td>
+<td><strong><span class="d0">0</span></strong></td>
+<td><span class="d0">0</span></td>
+<td><span class="d0">0</span></td>
+<td>△ 幾乎沒扣</td>
+</tr>
+<tr class="odd">
+<td>後半段拖拍</td>
+<td>350 ms</td>
+<td>0</td>
+<td><span class="d0">0</span></td>
+<td><strong><span class="d0">0</span></strong></td>
+<td><span class="d0">0</span></td>
+<td><span class="d0">0</span></td>
+<td>△ 幾乎沒扣</td>
+</tr>
+<tr class="even">
+<td>亂唱</td>
+<td>20 % 音符</td>
+<td>−11</td>
+<td><strong><span class="d2">−20</span></strong></td>
+<td><span class="d0">0</span></td>
+<td><strong><span class="d1">−13</span></strong></td>
+<td><span class="d0">0</span></td>
+<td>✓</td>
+</tr>
+<tr class="odd">
+<td>亂唱</td>
+<td>50 % 音符</td>
+<td>−29</td>
+<td><strong><span class="d3">−55</span></strong></td>
+<td><span class="d0">0</span></td>
+<td><strong><span class="d2">−31</span></strong></td>
+<td><span class="d0">−3</span></td>
+<td>✓</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</div>
+<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
 <div id="tbl-inject-s6-trace" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-inject-s6-trace-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-表 3: song6、trace 層級：和原唱相比的分數變化
+表 4: song6、trace 層級：和原唱相比的分數變化
 </figcaption>
 <div aria-describedby="tbl-inject-s6-trace-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -2489,31 +2730,31 @@ border-radius: 4px; text-align: center;
 <tr class="odd">
 <td>原唱（基準）</td>
 <td>—</td>
-<td>92</td>
+<td>93</td>
 <td>83</td>
 <td>100</td>
 <td>97</td>
-<td>94</td>
+<td>100</td>
 <td></td>
 </tr>
 <tr class="even">
 <td>整首音高偏移</td>
 <td>−100 cent</td>
-<td>−41</td>
-<td><strong><span class="d3">−71</span></strong></td>
-<td><span class="d1">−17</span></td>
-<td><span class="d1">−15</span></td>
-<td><span class="d2">−35</span></td>
-<td>✗ 也扣表現力</td>
+<td>−34</td>
+<td><strong><span class="d3">−83</span></strong></td>
+<td><span class="d0">0</span></td>
+<td><span class="d0">−1</span></td>
+<td><span class="d0">0</span></td>
+<td>✓</td>
 </tr>
 <tr class="odd">
 <td>整首音高偏移</td>
 <td>−50 cent</td>
-<td>−16</td>
-<td><strong><span class="d2">−40</span></strong></td>
-<td><span class="d0">0</span></td>
+<td>−17</td>
+<td><strong><span class="d2">−42</span></strong></td>
 <td><span class="d0">0</span></td>
 <td><span class="d0">−1</span></td>
+<td><span class="d0">0</span></td>
 <td>✓</td>
 </tr>
 <tr class="even">
@@ -2522,49 +2763,49 @@ border-radius: 4px; text-align: center;
 <td>−6</td>
 <td><strong><span class="d1">−13</span></strong></td>
 <td><span class="d0">0</span></td>
-<td><span class="d0">0</span></td>
 <td><span class="d0">−1</span></td>
+<td><span class="d0">0</span></td>
 <td>✓</td>
 </tr>
 <tr class="odd">
 <td>整首音高偏移</td>
 <td>+25 cent</td>
-<td>−2</td>
+<td>−3</td>
 <td><strong><span class="d1">−5</span></strong></td>
 <td><span class="d0">0</span></td>
 <td><span class="d0">−1</span></td>
-<td><span class="d0">+1</span></td>
+<td><span class="d0">0</span></td>
 <td>✓</td>
 </tr>
 <tr class="even">
 <td>整首音高偏移</td>
 <td>+50 cent</td>
-<td>−9</td>
-<td><strong><span class="d2">−23</span></strong></td>
+<td>−11</td>
+<td><strong><span class="d2">−25</span></strong></td>
 <td><span class="d0">0</span></td>
+<td><span class="d0">−1</span></td>
 <td><span class="d0">0</span></td>
-<td><span class="d0">+1</span></td>
 <td>✓</td>
 </tr>
 <tr class="odd">
 <td>整首音高偏移</td>
 <td>+100 cent</td>
-<td>−29</td>
-<td><strong><span class="d3">−64</span></strong></td>
-<td><span class="d0">−3</span></td>
-<td><span class="d1">−10</span></td>
-<td><span class="d0">−4</span></td>
+<td>−33</td>
+<td><strong><span class="d3">−80</span></strong></td>
+<td><span class="d0">0</span></td>
+<td><span class="d0">−1</span></td>
+<td><span class="d0">0</span></td>
 <td>✓</td>
 </tr>
 <tr class="even">
 <td>整首音高偏移</td>
 <td>+200 cent</td>
-<td>−60</td>
-<td><strong><span class="d3">−66</span></strong></td>
-<td><span class="d3">−100</span></td>
-<td><span class="d2">−32</span></td>
-<td><span class="d1">−13</span></td>
-<td>✗ 也扣節奏、走向</td>
+<td>−34</td>
+<td><strong><span class="d3">−83</span></strong></td>
+<td><span class="d0">0</span></td>
+<td><span class="d0">−1</span></td>
+<td><span class="d0">0</span></td>
+<td>✓</td>
 </tr>
 <tr class="odd">
 <td>局部唱偏（25% 音符）</td>
@@ -2573,17 +2814,17 @@ border-radius: 4px; text-align: center;
 <td><strong><span class="d1">−14</span></strong></td>
 <td><span class="d0">0</span></td>
 <td><span class="d1">−7</span></td>
-<td><span class="d0">−1</span></td>
+<td><span class="d0">0</span></td>
 <td>✓</td>
 </tr>
 <tr class="even">
 <td>局部唱偏（25% 音符）</td>
 <td>+100 cent</td>
-<td>−7</td>
+<td>−8</td>
 <td><strong><span class="d1">−14</span></strong></td>
 <td><span class="d0">0</span></td>
 <td><span class="d1">−8</span></td>
-<td><span class="d0">+1</span></td>
+<td><span class="d0">0</span></td>
 <td>✓</td>
 </tr>
 <tr class="odd">
@@ -2619,10 +2860,10 @@ border-radius: 4px; text-align: center;
 <tr class="even">
 <td>整首延遲</td>
 <td>500 ms</td>
-<td>−25</td>
-<td><span class="d0">0</span></td>
+<td>−26</td>
+<td><span class="d0">−1</span></td>
 <td><strong><span class="d3">−100</span></strong></td>
-<td><span class="d0">0</span></td>
+<td><span class="d0">−1</span></td>
 <td><span class="d0">0</span></td>
 <td>✓</td>
 </tr>
@@ -2663,18 +2904,18 @@ border-radius: 4px; text-align: center;
 <td><strong><span class="d1">−12</span></strong></td>
 <td><span class="d0">0</span></td>
 <td><strong><span class="d1">−11</span></strong></td>
-<td><span class="d0">−2</span></td>
+<td><span class="d0">−4</span></td>
 <td>✓</td>
 </tr>
 <tr class="odd">
 <td>亂唱</td>
 <td>50 % 音符</td>
-<td>−36</td>
+<td>−33</td>
 <td><strong><span class="d3">−57</span></strong></td>
 <td><span class="d0">0</span></td>
 <td><strong><span class="d2">−40</span></strong></td>
-<td><span class="d2">−33</span></td>
-<td>✗ 也扣表現力</td>
+<td><span class="d1">−14</span></td>
+<td>✓</td>
 </tr>
 </tbody>
 </table>
@@ -2682,11 +2923,11 @@ border-radius: 4px; text-align: center;
 </figure>
 </div>
 </div>
-<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
+<div id="tabset-1-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-3-tab">
 <div id="tbl-inject-s2-trace" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-inject-s2-trace-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-表 4: song2、trace 層級：和原唱相比的分數變化
+表 5: song2、trace 層級：和原唱相比的分數變化
 </figcaption>
 <div aria-describedby="tbl-inject-s2-trace-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -2716,40 +2957,40 @@ border-radius: 4px; text-align: center;
 <tr class="odd">
 <td>原唱（基準）</td>
 <td>—</td>
-<td>83</td>
+<td>90</td>
 <td>81</td>
 <td>97</td>
 <td>93</td>
-<td>50</td>
+<td>100</td>
 <td></td>
 </tr>
 <tr class="even">
 <td>整首音高偏移</td>
 <td>−100 cent</td>
-<td>−34</td>
-<td><strong><span class="d3">−70</span></strong></td>
-<td><span class="d1">−14</span></td>
-<td><span class="d1">−11</span></td>
+<td>−32</td>
+<td><strong><span class="d3">−79</span></strong></td>
+<td><span class="d0">0</span></td>
+<td><span class="d0">−1</span></td>
 <td><span class="d0">0</span></td>
 <td>✓</td>
 </tr>
 <tr class="odd">
 <td>整首音高偏移</td>
 <td>−50 cent</td>
-<td>−14</td>
-<td><strong><span class="d2">−35</span></strong></td>
+<td>−16</td>
+<td><strong><span class="d2">−40</span></strong></td>
 <td><span class="d0">0</span></td>
-<td><span class="d0">0</span></td>
+<td><span class="d0">−1</span></td>
 <td><span class="d0">0</span></td>
 <td>✓</td>
 </tr>
 <tr class="even">
 <td>整首音高偏移</td>
 <td>−25 cent</td>
-<td>−5</td>
-<td><strong><span class="d1">−14</span></strong></td>
-<td><span class="d0">+3</span></td>
+<td>−6</td>
+<td><strong><span class="d1">−16</span></strong></td>
 <td><span class="d0">0</span></td>
+<td><span class="d0">−1</span></td>
 <td><span class="d0">0</span></td>
 <td>✓</td>
 </tr>
@@ -2767,31 +3008,31 @@ border-radius: 4px; text-align: center;
 <td>整首音高偏移</td>
 <td>+50 cent</td>
 <td>−10</td>
-<td><strong><span class="d2">−22</span></strong></td>
+<td><strong><span class="d2">−26</span></strong></td>
 <td><span class="d0">0</span></td>
-<td><span class="d0">−3</span></td>
+<td><span class="d0">−1</span></td>
 <td><span class="d0">0</span></td>
 <td>✓</td>
 </tr>
 <tr class="odd">
 <td>整首音高偏移</td>
 <td>+100 cent</td>
-<td>−25</td>
-<td><strong><span class="d3">−59</span></strong></td>
+<td>−31</td>
+<td><strong><span class="d3">−78</span></strong></td>
 <td><span class="d0">0</span></td>
-<td><span class="d1">−8</span></td>
+<td><span class="d0">−1</span></td>
 <td><span class="d0">0</span></td>
 <td>✓</td>
 </tr>
 <tr class="even">
 <td>整首音高偏移</td>
 <td>+200 cent</td>
-<td>−57</td>
-<td><strong><span class="d3">−75</span></strong></td>
-<td><span class="d3">−83</span></td>
-<td><span class="d2">−31</span></td>
+<td>−32</td>
+<td><strong><span class="d3">−81</span></strong></td>
 <td><span class="d0">0</span></td>
-<td>✗ 也扣節奏、走向</td>
+<td><span class="d0">−1</span></td>
+<td><span class="d0">0</span></td>
+<td>✓</td>
 </tr>
 <tr class="odd">
 <td>局部唱偏（25% 音符）</td>
@@ -2799,14 +3040,14 @@ border-radius: 4px; text-align: center;
 <td>−4</td>
 <td><strong><span class="d1">−9</span></strong></td>
 <td><span class="d0">0</span></td>
-<td><span class="d0">−3</span></td>
+<td><span class="d0">−4</span></td>
 <td><span class="d0">0</span></td>
 <td>✓</td>
 </tr>
 <tr class="even">
 <td>局部唱偏（25% 音符）</td>
 <td>+100 cent</td>
-<td>−7</td>
+<td>−6</td>
 <td><strong><span class="d1">−14</span></strong></td>
 <td><span class="d0">0</span></td>
 <td><span class="d1">−5</span></td>
@@ -2816,7 +3057,7 @@ border-radius: 4px; text-align: center;
 <tr class="odd">
 <td>整首延遲</td>
 <td>100 ms</td>
-<td>−4</td>
+<td>−3</td>
 <td><span class="d0">0</span></td>
 <td><strong><span class="d1">−14</span></strong></td>
 <td><span class="d0">0</span></td>
@@ -2826,7 +3067,7 @@ border-radius: 4px; text-align: center;
 <tr class="even">
 <td>整首延遲</td>
 <td>200 ms</td>
-<td>−11</td>
+<td>−10</td>
 <td><span class="d0">0</span></td>
 <td><strong><span class="d2">−41</span></strong></td>
 <td><span class="d0">0</span></td>
@@ -2836,7 +3077,7 @@ border-radius: 4px; text-align: center;
 <tr class="odd">
 <td>整首延遲</td>
 <td>350 ms</td>
-<td>−21</td>
+<td>−20</td>
 <td><span class="d0">0</span></td>
 <td><strong><span class="d3">−83</span></strong></td>
 <td><span class="d0">0</span></td>
@@ -2846,10 +3087,10 @@ border-radius: 4px; text-align: center;
 <tr class="even">
 <td>整首延遲</td>
 <td>500 ms</td>
-<td>−25</td>
+<td>−24</td>
 <td><span class="d0">0</span></td>
 <td><strong><span class="d3">−97</span></strong></td>
-<td><span class="d0">0</span></td>
+<td><span class="d0">−2</span></td>
 <td><span class="d0">0</span></td>
 <td>✓</td>
 </tr>
@@ -2913,21 +3154,129 @@ border-radius: 4px; text-align: center;
 </div>
 <p>大部分的錯誤都扣在對的面向：</p>
 <ul>
-<li><strong>音高偏移</strong>：音準分數隨偏移變大而穩定下降（±25 cent 扣 5～14 分，±100 cent 扣 59～71 分），節奏幾乎不動。</li>
+<li><strong>音高偏移</strong>：音準分數隨偏移變大而穩定下降（±25 cent 扣 5～16 分，±50 cent 扣 25～42 分，±100 cent 以上扣 72～83 分，幾乎扣到 0），<strong>節奏、走向都不動</strong>。</li>
 <li><strong>延遲與拖拍</strong>：只扣節奏，而且延遲越久扣越多。整首延遲 200 ms 以上會扣分，是 #5 在 PR #42 關掉 demo 的「整首時間補償」之後才有的效果。在那之前，固定的延遲會被系統自動對齊回來，200～500 ms 的延遲完全不扣分。</li>
 <li><strong>亂唱</strong>：同時扣音準和走向，符合預期。</li>
+<li><strong>例外：demo 歌整首的後半段拖拍完全沒扣分</strong>，原因見 <a href="#sec-median" class="quarto-xref">第 2.5</a>。</li>
 </ul>
 </section>
 <section id="結果音訊層級" class="level2" data-number="2.3">
 <h2 data-number="2.3" class="anchored" data-anchor-id="結果音訊層級"><span class="header-section-number">2.3</span> 結果：音訊層級</h2>
 <div class="tabset-margin-container"></div><div class="panel-tabset">
-<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-2-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-1" role="tab" aria-controls="tabset-2-1" aria-selected="true" href>song6（前 60 秒）</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-2-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-2" role="tab" aria-controls="tabset-2-2" aria-selected="false" href>song2（前 105 秒）</a></li></ul>
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-2-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-1" role="tab" aria-controls="tabset-2-1" aria-selected="true" href>demo 歌整首（song6_full）</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-2-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-2" role="tab" aria-controls="tabset-2-2" aria-selected="false" href>song6（前 60 秒）</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-2-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-3" role="tab" aria-controls="tabset-2-3" aria-selected="false" href>song2（前 105 秒）</a></li></ul>
 <div class="tab-content">
 <div id="tabset-2-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-2-1-tab">
+<div id="tbl-inject-s6f-audio" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-inject-s6f-audio-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+表 6: demo 歌整首、音訊層級：和原唱相比的分數變化
+</figcaption>
+<div aria-describedby="tbl-inject-s6f-audio-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>錯誤</th>
+<th>大小</th>
+<th>總分</th>
+<th>音準</th>
+<th>節奏</th>
+<th>走向</th>
+<th>表現力</th>
+<th>判讀</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>原唱（基準）</td>
+<td>—</td>
+<td>89</td>
+<td>73</td>
+<td>100</td>
+<td>97</td>
+<td>100</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>整首音高偏移</td>
+<td>−100 cent</td>
+<td>−29</td>
+<td><strong><span class="d3">−72</span></strong></td>
+<td><span class="d0">0</span></td>
+<td><span class="d0">−1</span></td>
+<td><span class="d0">0</span></td>
+<td>✓</td>
+</tr>
+<tr class="odd">
+<td>整首音高偏移</td>
+<td>−50 cent</td>
+<td>−11</td>
+<td><strong><span class="d2">−26</span></strong></td>
+<td><span class="d0">0</span></td>
+<td><span class="d0">−1</span></td>
+<td><span class="d0">0</span></td>
+<td>✓</td>
+</tr>
+<tr class="even">
+<td>整首音高偏移</td>
+<td>−25 cent</td>
+<td>−1</td>
+<td><strong><span class="d0">−1</span></strong></td>
+<td><span class="d0">0</span></td>
+<td><span class="d0">−1</span></td>
+<td><span class="d0">0</span></td>
+<td>△ 幾乎沒扣</td>
+</tr>
+<tr class="odd">
+<td>整首音高偏移</td>
+<td>+25 cent</td>
+<td>−4</td>
+<td><strong><span class="d1">−8</span></strong></td>
+<td><span class="d0">0</span></td>
+<td><span class="d0">−3</span></td>
+<td><span class="d0">0</span></td>
+<td>✓</td>
+</tr>
+<tr class="even">
+<td>整首音高偏移</td>
+<td>+50 cent</td>
+<td>−14</td>
+<td><strong><span class="d2">−32</span></strong></td>
+<td><span class="d0">0</span></td>
+<td><span class="d0">−2</span></td>
+<td><span class="d0">0</span></td>
+<td>✓</td>
+</tr>
+<tr class="odd">
+<td>整首音高偏移</td>
+<td>+100 cent</td>
+<td>−29</td>
+<td><strong><span class="d3">−71</span></strong></td>
+<td><span class="d0">0</span></td>
+<td><span class="d0">−2</span></td>
+<td><span class="d0">0</span></td>
+<td>✓</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</div>
+<div id="tabset-2-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-2-2-tab">
 <div id="tbl-inject-s6-audio" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-inject-s6-audio-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-表 5: song6、音訊層級：和原唱相比的分數變化
+表 7: song6、音訊層級：和原唱相比的分數變化
 </figcaption>
 <div aria-describedby="tbl-inject-s6-audio-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -2957,72 +3306,72 @@ border-radius: 4px; text-align: center;
 <tr class="odd">
 <td>原唱（基準）</td>
 <td>—</td>
-<td>88</td>
+<td>90</td>
 <td>79</td>
 <td>100</td>
 <td>91</td>
-<td>91</td>
+<td>100</td>
 <td></td>
 </tr>
 <tr class="even">
 <td>整首音高偏移</td>
 <td>−100 cent</td>
-<td>−42</td>
-<td><strong><span class="d3">−66</span></strong></td>
-<td><span class="d3">−58</span></td>
-<td><span class="d1">−17</span></td>
-<td><span class="dp">+9</span></td>
-<td>✗ 也扣節奏</td>
+<td>−33</td>
+<td><strong><span class="d3">−77</span></strong></td>
+<td><span class="d0">−3</span></td>
+<td><span class="d1">−5</span></td>
+<td><span class="d0">0</span></td>
+<td>✓</td>
 </tr>
 <tr class="odd">
 <td>整首音高偏移</td>
 <td>−50 cent</td>
-<td>−21</td>
-<td><strong><span class="d2">−41</span></strong></td>
-<td><span class="d1">−17</span></td>
+<td>−18</td>
+<td><strong><span class="d2">−39</span></strong></td>
+<td><span class="d0">−3</span></td>
 <td><span class="d1">−9</span></td>
-<td><span class="dp">+9</span></td>
+<td><span class="d0">0</span></td>
 <td>✓</td>
 </tr>
 <tr class="even">
 <td>整首音高偏移</td>
 <td>−25 cent</td>
-<td>−8</td>
+<td>−9</td>
 <td><strong><span class="d1">−19</span></strong></td>
 <td><span class="d0">0</span></td>
-<td><span class="d1">−5</span></td>
-<td><span class="d0">+1</span></td>
+<td><span class="d1">−6</span></td>
+<td><span class="d0">0</span></td>
 <td>✓</td>
 </tr>
 <tr class="odd">
 <td>整首音高偏移</td>
 <td>+25 cent</td>
-<td>−3</td>
+<td>−7</td>
 <td><strong><span class="d1">−9</span></strong></td>
 <td><span class="d0">−3</span></td>
 <td><span class="d0">−4</span></td>
-<td><span class="dp">+9</span></td>
+<td><span class="d1">−9</span></td>
 <td>✓</td>
 </tr>
 <tr class="even">
 <td>整首音高偏移</td>
 <td>+50 cent</td>
-<td>−9</td>
+<td>−10</td>
 <td><strong><span class="d2">−21</span></strong></td>
-<td><span class="d0">−3</span></td>
-<td><span class="d1">−9</span></td>
-<td><span class="dp">+9</span></td>
+<td><span class="d0">0</span></td>
+<td><span class="d1">−6</span></td>
+<td><span class="d0">0</span></td>
 <td>✓</td>
 </tr>
 <tr class="odd">
 <td>整首音高偏移</td>
 <td>+100 cent</td>
-<td>−34</td>
-<td><strong><span class="d3">−55</span></strong></td>
-<td><span class="d2">−44</span></td>
-<td><span class="d1">−16</span></td>
-<td><span class="dp">+9</span></td>
-<td>✗ 也扣節奏</td>
+<td>−31</td>
+<td><strong><span class="d3">−73</span></strong></td>
+<td><span class="d0">−3</span></td>
+<td><span class="d1">−5</span></td>
+<td><span class="d0">0</span></td>
+<td>✓</td>
 </tr>
 </tbody>
 </table>
@@ -3030,11 +3379,11 @@ border-radius: 4px; text-align: center;
 </figure>
 </div>
 </div>
-<div id="tabset-2-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-2-2-tab">
+<div id="tabset-2-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-2-3-tab">
 <div id="tbl-inject-s2-audio" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-inject-s2-audio-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-表 6: song2、音訊層級：和原唱相比的分數變化
+表 8: song2、音訊層級：和原唱相比的分數變化
 </figcaption>
 <div aria-describedby="tbl-inject-s2-audio-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -3064,71 +3413,71 @@ border-radius: 4px; text-align: center;
 <tr class="odd">
 <td>原唱（基準）</td>
 <td>—</td>
-<td>79</td>
+<td>87</td>
 <td>75</td>
 <td>97</td>
 <td>88</td>
-<td>45</td>
+<td>100</td>
 <td></td>
 </tr>
 <tr class="even">
 <td>整首音高偏移</td>
 <td>−100 cent</td>
-<td>−35</td>
-<td><strong><span class="d3">−60</span></strong></td>
-<td><span class="d2">−35</span></td>
-<td><span class="d1">−13</span></td>
-<td><span class="dp">+5</span></td>
-<td>✗ 也扣節奏</td>
+<td>−29</td>
+<td><strong><span class="d3">−72</span></strong></td>
+<td><span class="d0">0</span></td>
+<td><span class="d0">−2</span></td>
+<td><span class="d0">0</span></td>
+<td>✓</td>
 </tr>
 <tr class="odd">
 <td>整首音高偏移</td>
 <td>−50 cent</td>
-<td>−12</td>
-<td><strong><span class="d2">−28</span></strong></td>
+<td>−14</td>
+<td><strong><span class="d2">−34</span></strong></td>
 <td><span class="d0">0</span></td>
-<td><span class="d1">−5</span></td>
-<td><span class="dp">+5</span></td>
+<td><span class="d0">0</span></td>
+<td><span class="d0">0</span></td>
 <td>✓</td>
 </tr>
 <tr class="even">
 <td>整首音高偏移</td>
 <td>−25 cent</td>
-<td>−7</td>
-<td><strong><span class="d1">−16</span></strong></td>
+<td>−9</td>
+<td><strong><span class="d1">−19</span></strong></td>
 <td><span class="d0">0</span></td>
 <td><span class="d1">−5</span></td>
-<td><span class="d0">+4</span></td>
+<td><span class="d0">0</span></td>
 <td>✓</td>
 </tr>
 <tr class="odd">
 <td>整首音高偏移</td>
 <td>+25 cent</td>
-<td>−2</td>
+<td>−3</td>
 <td><strong><span class="d0">−4</span></strong></td>
 <td><span class="d0">0</span></td>
 <td><span class="d0">−4</span></td>
-<td><span class="dp">+5</span></td>
+<td><span class="d0">0</span></td>
 <td>△ 幾乎沒扣</td>
 </tr>
 <tr class="even">
 <td>整首音高偏移</td>
 <td>+50 cent</td>
-<td>−8</td>
-<td><strong><span class="d1">−19</span></strong></td>
+<td>−9</td>
+<td><strong><span class="d2">−23</span></strong></td>
 <td><span class="d0">0</span></td>
-<td><span class="d0">−4</span></td>
-<td><span class="d0">+4</span></td>
+<td><span class="d0">0</span></td>
+<td><span class="d0">0</span></td>
 <td>✓</td>
 </tr>
 <tr class="odd">
 <td>整首音高偏移</td>
 <td>+100 cent</td>
-<td>−27</td>
-<td><strong><span class="d3">−52</span></strong></td>
-<td><span class="d1">−14</span></td>
-<td><span class="d1">−13</span></td>
-<td><span class="dp">+5</span></td>
+<td>−30</td>
+<td><strong><span class="d3">−72</span></strong></td>
+<td><span class="d0">0</span></td>
+<td><span class="d0">−3</span></td>
+<td><span class="d0">0</span></td>
 <td>✓</td>
 </tr>
 </tbody>
@@ -3139,71 +3488,163 @@ border-radius: 4px; text-align: center;
 </div>
 </div>
 </div>
-<p>音訊層級的音準扣分和 trace 層級接近，但 <strong>±100 cent 時節奏也被扣了 14～58 分</strong>，而 trace 層級同樣的偏移只扣 0～17 分。</p>
+<p>音訊層級的音準扣分和 trace 層級接近。12/04 時，音訊層級 ±100 cent 會連節奏也扣 14～58 分；現在只扣 0～3 分，表示「把音檔變調、再重新偵測」這條路徑也不會再把音高錯誤算到節奏上。</p>
 </section>
-<section id="發現的問題" class="level2" data-number="2.4">
-<h2 data-number="2.4" class="anchored" data-anchor-id="發現的問題"><span class="header-section-number">2.4</span> 發現的問題</h2>
+<section id="sec-fixed" class="level2" data-number="2.4">
+<h2 data-number="2.4" class="anchored" data-anchor-id="sec-fixed"><span class="header-section-number">2.4</span> 和 12/04 相比：問題 2 已修正</h2>
+<p>12/04 第一次跑錯誤注入時，<strong>音高錯得很多時連節奏也會被扣</strong>（問題 2）。#5（PR #56）和 #3（PR #59）修改後端對齊之後重跑：</p>
+<div id="tbl-problem2" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-problem2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+表 9: 問題 2 修正前後（song6 前 60 秒、song2 前 105 秒，和原唱相比的扣分）
+</figcaption>
+<div aria-describedby="tbl-problem2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>條件</th>
+<th>面向</th>
+<th>12/04</th>
+<th>12/12</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>trace 整首 +200 cent</td>
+<td>節奏</td>
+<td>−83～−100</td>
+<td><strong>0</strong></td>
+</tr>
+<tr class="even">
+<td>trace 整首 +200 cent</td>
+<td>走向</td>
+<td>−31～−32</td>
+<td><strong>−1</strong></td>
+</tr>
+<tr class="odd">
+<td>音訊 整首 ±100 cent</td>
+<td>節奏</td>
+<td>−14～−58</td>
+<td><strong>0～−3</strong></td>
+</tr>
+<tr class="even">
+<td>音訊 整首 ±100 cent</td>
+<td>走向</td>
+<td>−13～−17</td>
+<td><strong>−2～−5</strong></td>
+</tr>
+<tr class="odd">
+<td>trace 整首 −100 cent（song6）</td>
+<td>表現力</td>
+<td>−35</td>
+<td><strong>0</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>原因是後端用 DTW 對齊時參考了音高本身：整首唱高兩個半音，DTW 就把歌聲對到錯的音符上，看起來像唱錯拍。修正後，對齊前先估計「整首偏了多少」並扣掉，再對齊（#56 只用在節奏，#59 推廣到所有面向）。所以現在<strong>整首唱高或唱低只扣音準</strong>，走向和節奏都不受影響。</p>
+<p>其他變化：</p>
+<ul>
+<li><strong>表現力變穩定</strong>：#59 改成「和原唱的顫音量比」，唱到跟原唱一樣多就滿分，所以原唱基準從 45～94 變成 <strong>100</strong>，整首偏移時也不再亂跳。代價是表現力在錯誤注入中幾乎都是滿分。注入的錯誤本來就不是「表現力不足」，所以這是預期的結果。</li>
+<li><strong>音準在 ±100 cent 時扣得更多</strong>：12/04 剩 11～24 分，現在剩 0～6 分。整首差一個半音，每個音都唱在隔壁的音上，給接近 0 分比較合理。</li>
+</ul>
+</section>
+<section id="sec-median" class="level2" data-number="2.5">
+<h2 data-number="2.5" class="anchored" data-anchor-id="sec-median"><span class="header-section-number">2.5</span> 新發現：節奏分數只看中位數，少於一半的音符拖拍不扣分</h2>
+<p>demo 歌整首的「後半段拖拍」，拖 100、200、350 ms 都完全沒扣分，但 song6 前 60 秒同樣的錯誤會扣 17～86 分。</p>
+<p>原因是<strong>節奏分數只看「所有音符起音誤差的中位數」</strong>（<code>scoring/scorer.py</code> 的 <code>median_abs_onset_ms</code>）。中位數只看排在中間的那個音符，所以只要拖拍的音符不到一半，中位數就還是 0。「後半段」是從演唱時間的一半開始算，但三首歌前奏的長短不同，後半段音符的比例也就不一樣：</p>
+<div id="tbl-median-split" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-median-split-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+表 10: 後半段音符的比例決定扣不扣分
+</figcaption>
+<div aria-describedby="tbl-median-split-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>歌</th>
+<th>後半段的音符</th>
+<th>後半段拖 350 ms 的節奏扣分</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>song6 前 60 秒</td>
+<td>62%</td>
+<td>−86</td>
+</tr>
+<tr class="even">
+<td>song2 前 105 秒</td>
+<td>67%</td>
+<td>−69</td>
+</tr>
+<tr class="odd">
+<td>demo 歌整首</td>
+<td><strong>45%</strong></td>
+<td><strong>0</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>在 demo 歌整首改變「從哪裡開始拖」，確認扣分是一個開關，不是逐漸增加：</p>
+<div id="tbl-median-cliff" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-median-cliff-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+表 11: demo 歌整首：被拖的音符比例 vs. 節奏分數
+</figcaption>
+<div aria-describedby="tbl-median-cliff-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>從幾秒開始拖 350 ms</th>
+<th>103 s</th>
+<th>80 s</th>
+<th>60 s</th>
+<th>40 s</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>被拖的音符</td>
+<td>45%</td>
+<td>56%</td>
+<td>71%</td>
+<td>85%</td>
+</tr>
+<tr class="even">
+<td>節奏分數</td>
+<td><strong>100</strong></td>
+<td><strong>14</strong></td>
+<td>14</td>
+<td>14</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
 <div class="callout callout-style-default callout-warning callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">警告</span>問題 2：音高錯得很多時，連節奏也會被扣
+<span class="screen-reader-only">警告</span>問題 4：節奏分數在 50% 有一個斷崖
 </div>
 </div>
 <div class="callout-body-container callout-body">
 <ul>
-<li>trace 層級：整首 +200 cent 時，節奏被扣 83～100 分。</li>
-<li>音訊層級：±100 cent 時節奏就被扣 14～58 分。</li>
+<li>拖拍的音符從 45% 變成 56%，節奏就從 100 掉到 14。</li>
+<li>實際演唱時，「一半唱得準、一半一直拖拍」的人會拿到節奏滿分。</li>
+<li>中位數的好處是不怕少數音符對錯（DTW 在短音符上偶爾對錯，見 <a href="#sec-consistency" class="quarto-xref">第 3</a>），所以當初選它。</li>
+<li>後端其實已經算好了 <code>late_rate</code>（起音晚 150 ms 以上的音符比例），只是沒有用來計分。可行的修法是改用 75 百分位，或把 <code>late_rate</code> 加進節奏分數。</li>
+<li>12/09 後評分程式凍結，<strong>這次不改</strong>。demo 時不受影響（正常演唱不會剛好在一半的地方開始拖拍），列為後續改進。</li>
 </ul>
-<p>推測原因是後端用 DTW 對齊時同時參考音高：音高差太多，DTW 就會把歌聲對到錯的音符上，看起來像是唱錯拍。音訊層級更嚴重，因為重新偵測時還會多出偵測誤差。這個問題由 #5 分析中，<strong>目前還沒修正</strong>；demo 時要避免展示「整首唱高兩個半音」，或事先說明。</p>
 </div>
-</div>
-<p>其他觀察：</p>
-<ul>
-<li><strong>song6 的表現力分數不穩</strong>：整首 −100 cent 時扣 35 分，+100 cent 卻只扣 4 分；亂唱 50% 時扣 33 分。音訊層級變調時，表現力反而加 9 分。表現力由顫音和音量變化計算，理論上不該受整首音高偏移影響，原因還沒查清楚。song2 的表現力幾乎不動。</li>
-<li><strong>song2 後半段拖拍 100 ms 沒有扣分</strong>，song6 則扣 17 分。100 ms 接近節奏判斷的容許範圍，兩首歌的音符長度不同，結果也就不同。</li>
-</ul>
-<p>在這次之前，錯誤注入已經找出並修正了兩個問題：</p>
-<div id="tbl-inject-fixed" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-tbl figure">
-<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-inject-fixed-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-表 7: 錯誤注入找出並已修正的問題
-</figcaption>
-<div aria-describedby="tbl-inject-fixed-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<table class="caption-top table">
-<colgroup>
-<col style="width: 25%">
-<col style="width: 25%">
-<col style="width: 25%">
-<col style="width: 25%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>問題</th>
-<th>修正前</th>
-<th>修正</th>
-<th>修正後</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>問題 1：整首延遲不扣分</td>
-<td>延遲 200～500 ms，節奏都是 100</td>
-<td>#5，PR #42：demo 關掉整首時間補償</td>
-<td>延遲 200 ms 扣 41～44 分，500 ms 扣 97～100 分</td>
-</tr>
-<tr class="even">
-<td>問題 3：原唱表現力太低</td>
-<td>原唱表現力只有 22 分</td>
-<td>#3，PR #34：表現力改用區間計分</td>
-<td>song6 原唱表現力 94 分</td>
-</tr>
-</tbody>
-</table>
-</div>
-</figure>
 </div>
 </section>
 </section>
@@ -3235,7 +3676,7 @@ border-radius: 4px; text-align: center;
 <div id="tbl-consistency" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-consistency-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-表 8: 前端即時判分的答對率（song6 前 60 秒，117 個音符）
+表 12: 前端即時判分的答對率（song6 前 60 秒，117 個音符）
 </figcaption>
 <div aria-describedby="tbl-consistency-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -3315,7 +3756,7 @@ border-radius: 4px; text-align: center;
 <div id="tbl-fullsong" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-fullsong-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-表 9: song6 整首重播、困難模式的命中率
+表 13: song6 整首重播、困難模式的命中率
 </figcaption>
 <div aria-describedby="tbl-fullsong-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -3360,6 +3801,58 @@ border-radius: 4px; text-align: center;
 <p>修正前，時間漂移越到後面越嚴重，演唱畫面的命中率一路掉到 18%。修正後三段都穩定在 87–93%。</p>
 <p>兩邊仍差 7～13 個百分點，主要來自後端 DTW 在短音符上對錯格子。例如 37.2 秒的音符被對到早了 1350 ms 的位置，誤差變成 474 cent。這個問題在修正前就存在，已回報給負責後端特徵的 #5。</p>
 </section>
+<section id="人工校正後的-demo-歌整首1212" class="level2" data-number="3.5">
+<h2 data-number="3.5" class="anchored" data-anchor-id="人工校正後的-demo-歌整首1212"><span class="header-section-number">3.5</span> 人工校正後的 demo 歌整首（12/12）</h2>
+<p>demo 歌《月亮代表我的心》完整版（<code>song6_full</code>）人工校正之後，用原唱人聲整首（206 秒、350 個音符）在瀏覽器重播。人工校正刪掉的主要是「前一個字的尾音」被切成的獨立短音符（音符範圍內只有 −36～−47 dB，正常演唱約 −15～−25 dB），刪掉後 pitchy 判不到的音符從 6 個變成 0 個。</p>
+<div id="tbl-demo-replay" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-demo-replay-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+表 14: demo 歌整首、原唱的瀏覽器重播（驗收標準：簡單 ≥ 98%、困難 ≥ 90%）
+</figcaption>
+<div aria-describedby="tbl-demo-replay-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>難度</th>
+<th>演唱畫面命中率</th>
+<th>結果頁命中率</th>
+<th>未判定</th>
+<th>前後端一致</th>
+<th>後端總分</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>簡單 ±100</td>
+<td><strong>99.4%</strong></td>
+<td>98.8%</td>
+<td>0</td>
+<td>97.4%</td>
+<td>97</td>
+</tr>
+<tr class="even">
+<td>困難 ±50</td>
+<td><strong>91.1%</strong></td>
+<td>80.2%</td>
+<td>0</td>
+<td>75.4%</td>
+<td>89</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>困難模式演唱畫面沒命中的 31 個音符，誤差多半是 50～80 cent，是原唱本身的唱法（滑音、句尾放鬆），不是參考音符錯了。結果頁在困難模式比演唱畫面低 11 點：結果頁的音準命中用的是 |每格誤差| 的中位數，原唱的顫音會把它撐大；演唱畫面用的是有號誤差的中位數，顫音的上下會互相抵消。</p>
+</section>
 </section>
 <section id="sec-difficulty" class="level1" data-number="4">
 <h1 data-number="4"><span class="header-section-number">4</span> 難度門檻</h1>
@@ -3392,7 +3885,7 @@ MIR-1K 1000 段。先估計伴奏的調音基準，再算每個音符的歌聲�
 <div id="tbl-difficulty" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-difficulty-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-表 10: 前端即時命中率（%，已判定的音符中命中的比例；± 兩個方向取範圍）
+表 15: 前端即時命中率（%，已判定的音符中命中的比例；± 兩個方向取範圍）
 </figcaption>
 <div aria-describedby="tbl-difficulty-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -3456,30 +3949,36 @@ MIR-1K 1000 段。先估計伴奏的調音基準，再算每個音符的歌聲�
 <section id="限制" class="level1" data-number="5">
 <h1 data-number="5"><span class="header-section-number">5</span> 限制</h1>
 <ul>
-<li><strong>只用兩首歌、各一位原唱</strong>：錯誤注入用 song6 與 song2，一致性與難度門檻只用 song6。都是同一位專業歌手的原唱人聲，沒有真人業餘演唱。</li>
+<li><strong>只用兩首歌、各一位原唱</strong>：錯誤注入用 song6（60 秒與整首）與 song2，一致性與難度門檻只用 song6。都是專業歌手的原唱人聲，沒有真人業餘演唱。</li>
 <li><strong>沒有真實設備</strong>：重播在 headless Chrome 裡進行，取樣率 44.1 kHz（一般筆電多半是 48 kHz），不包含麥克風收音、喇叭外漏與設備延遲。這些由 E2、E3 和 #2 的延遲校正分別處理。</li>
 <li><strong>注入的錯誤比真人單純</strong>：真人唱錯通常是幾種錯誤同時發生，而且大小不一。注入實驗證明的是「單一錯誤會扣在對的地方」，不代表所有真實情況都會如此。</li>
-<li><strong>參考旋律不是人工逐音符校正</strong>：song6 的 <code>song.json</code> 由 pYIN 自動產生，部分音符邊界不準（見 E1 的範圍調整），這會讓前端與後端的命中率都偏低一些。</li>
+<li><strong>參考旋律只有 demo 歌整首經過人工校正</strong>：song6 前 60 秒與 song2 的 <code>song.json</code> 由 pYIN 自動產生，部分音符邊界不準（見 E1 的範圍調整）。demo 歌整首（<code>song6_full</code>）的校正也只處理「可疑音符」（音量很小、偵測器判不到的音符）與明顯的鋸齒音符，不是逐音符重新標註。</li>
+<li><strong>前後端一致性與難度門檻沒有用最終評分程式重跑</strong>：這兩項的前端（演唱畫面）判分邏輯在 12/04 之後沒有改，但後端（結果頁）經過 #56、#59 修改，表中的後端數字是當時的版本。demo 歌整首的重播（<a href="#tbl-demo-replay" class="quarto-xref">表 14</a>）是用最終版本。</li>
 </ul>
 </section>
 <section id="重現方式" class="level1" data-number="6">
 <h1 data-number="6"><span class="header-section-number">6</span> 重現方式</h1>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 錯誤注入（trace 層級／音訊層級）</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> experiments/inject_errors.py <span class="at">--song</span> song6 <span class="at">--seconds</span> 60  <span class="at">--level</span> trace <span class="at">--out</span> experiments/results/inject_song6_trace.csv</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> experiments/inject_errors.py <span class="at">--song</span> song6 <span class="at">--seconds</span> 60  <span class="at">--level</span> audio <span class="at">--out</span> experiments/results/inject_song6_audio.csv</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> experiments/inject_errors.py <span class="at">--song</span> song2 <span class="at">--seconds</span> 105 <span class="at">--level</span> trace <span class="at">--out</span> experiments/results/inject_song2_trace.csv</span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> experiments/inject_errors.py <span class="at">--song</span> song2 <span class="at">--seconds</span> 105 <span class="at">--level</span> audio <span class="at">--out</span> experiments/results/inject_song2_audio.csv</span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># 前後端一致性與難度門檻（需先啟動後端：uvicorn backend.app:app --port 8000）</span></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> experiments/frontend_consistency.py</span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> experiments/difficulty_threshold.py</span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> tests/check_inject.py           <span class="co"># 檢查注入函式</span></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="ex">node</span> tests/check_note_judge.mjs        <span class="co"># 檢查前端逐音符判分</span></span></code></pre></div><button title="複製" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> experiments/inject_errors.py <span class="at">--song</span> song6_full <span class="at">--seconds</span> 206 <span class="at">--level</span> trace <span class="at">--out</span> experiments/results/inject_song6_full_trace.csv</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> experiments/inject_errors.py <span class="at">--song</span> song6_full <span class="at">--seconds</span> 206 <span class="at">--level</span> audio <span class="at">--out</span> experiments/results/inject_song6_full_audio.csv</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> experiments/inject_errors.py <span class="at">--song</span> song6 <span class="at">--seconds</span> 60  <span class="at">--level</span> trace <span class="at">--out</span> experiments/results/inject_song6_trace.csv</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> experiments/inject_errors.py <span class="at">--song</span> song6 <span class="at">--seconds</span> 60  <span class="at">--level</span> audio <span class="at">--out</span> experiments/results/inject_song6_audio.csv</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> experiments/inject_errors.py <span class="at">--song</span> song2 <span class="at">--seconds</span> 105 <span class="at">--level</span> trace <span class="at">--out</span> experiments/results/inject_song2_trace.csv</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> experiments/inject_errors.py <span class="at">--song</span> song2 <span class="at">--seconds</span> 105 <span class="at">--level</span> audio <span class="at">--out</span> experiments/results/inject_song2_audio.csv</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co"># 前後端一致性與難度門檻（需先啟動後端：uvicorn backend.app:app --port 8000）</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> experiments/frontend_consistency.py</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> experiments/frontend_consistency.py <span class="at">--song</span> song6_full <span class="at">--seconds</span> 206 <span class="at">--cents</span> 0   <span class="co"># demo 歌整首</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> experiments/difficulty_threshold.py</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> report/make_inject_tables.py    <span class="co"># 從 CSV 產生本報告的注入結果表</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> tests/check_inject.py           <span class="co"># 檢查注入函式</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="ex">node</span> tests/check_note_judge.mjs        <span class="co"># 檢查前端逐音符判分</span></span></code></pre></div><button title="複製" class="code-copy-button"><i class="bi"></i></button></div>
 <div id="tbl-files" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-files-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-表 11: 結果檔案
+表 16: 結果檔案
 </figcaption>
 <div aria-describedby="tbl-files-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -3495,8 +3994,8 @@ MIR-1K 1000 段。先估計伴奏的調音基準，再算每個音符的歌聲�
 </thead>
 <tbody>
 <tr class="odd">
-<td><code>experiments/results/inject_song{6,2}_{trace,audio}.csv</code></td>
-<td>錯誤注入，每列 = 一種條件 × 一種大小</td>
+<td><code>experiments/results/inject_song{6_full,6,2}_{trace,audio}.csv</code></td>
+<td>錯誤注入，每列 = 一種條件 × 一種大小（12/12 重跑）</td>
 </tr>
 <tr class="even">
 <td><code>experiments/results/consistency_song6_{before,after,clockfix}.csv</code></td>
