@@ -1,0 +1,608 @@
+{
+ "title": "中華民國國旗歌",
+ "bpm": 89,
+ "duration": 59.0,
+ "accompaniment": "accompaniment.wav",
+ "source": "https://www.ey.gov.tw/state/843868F7A2E3C975/4f38350b-6380-4941-b6fd-b9b1a4aa261e",
+ "notes": [
+  {
+   "start": 0.0,
+   "end": 0.579,
+   "midi": 64,
+   "lyric": "山"
+  },
+  {
+   "start": 0.579,
+   "end": 1.187,
+   "midi": 60,
+   "lyric": "川"
+  },
+  {
+   "start": 1.187,
+   "end": 1.327,
+   "midi": 64,
+   "lyric": "川"
+  },
+  {
+   "start": 1.327,
+   "end": 2.035,
+   "midi": 67,
+   "lyric": "壯"
+  },
+  {
+   "start": 2.035,
+   "end": 2.754,
+   "midi": 67,
+   "lyric": "麗"
+  },
+  {
+   "start": 2.754,
+   "end": 3.592,
+   "midi": 72,
+   "lyric": "物"
+  },
+  {
+   "start": 3.592,
+   "end": 4.171,
+   "midi": 71,
+   "lyric": "產"
+  },
+  {
+   "start": 4.171,
+   "end": 4.31,
+   "midi": 69,
+   "lyric": "產"
+  },
+  {
+   "start": 4.31,
+   "end": 4.859,
+   "midi": 69,
+   "lyric": "豐"
+  },
+  {
+   "start": 4.859,
+   "end": 5.478,
+   "midi": 67,
+   "lyric": "隆"
+  },
+  {
+   "start": 5.478,
+   "end": 6.226,
+   "midi": 69,
+   "lyric": "炎"
+  },
+  {
+   "start": 6.226,
+   "end": 6.864,
+   "midi": 67,
+   "lyric": "黃"
+  },
+  {
+   "start": 6.864,
+   "end": 7.513,
+   "midi": 67,
+   "lyric": "世"
+  },
+  {
+   "start": 7.513,
+   "end": 8.062,
+   "midi": 64,
+   "lyric": "胄"
+  },
+  {
+   "start": 8.062,
+   "end": 8.181,
+   "midi": 60,
+   "lyric": "胄"
+  },
+  {
+   "start": 8.181,
+   "end": 8.68,
+   "midi": 65,
+   "lyric": "東"
+  },
+  {
+   "start": 8.68,
+   "end": 8.84,
+   "midi": 65,
+   "lyric": "亞"
+  },
+  {
+   "start": 8.84,
+   "end": 9.379,
+   "midi": 64,
+   "lyric": "稱"
+  },
+  {
+   "start": 9.379,
+   "end": 10.975,
+   "midi": 62,
+   "lyric": "雄"
+  },
+  {
+   "start": 10.975,
+   "end": 11.673,
+   "midi": 64,
+   "lyric": "毋"
+  },
+  {
+   "start": 11.673,
+   "end": 12.182,
+   "midi": 60,
+   "lyric": "自"
+  },
+  {
+   "start": 12.182,
+   "end": 12.372,
+   "midi": 62,
+   "lyric": "暴"
+  },
+  {
+   "start": 12.372,
+   "end": 12.98,
+   "midi": 64,
+   "lyric": "自"
+  },
+  {
+   "start": 12.98,
+   "end": 13.489,
+   "midi": 67,
+   "lyric": "棄"
+  },
+  {
+   "start": 13.489,
+   "end": 14.487,
+   "midi": 72,
+   "lyric": "毋"
+  },
+  {
+   "start": 14.487,
+   "end": 15.016,
+   "midi": 71,
+   "lyric": "故"
+  },
+  {
+   "start": 15.016,
+   "end": 15.116,
+   "midi": 69,
+   "lyric": "步"
+  },
+  {
+   "start": 15.116,
+   "end": 15.515,
+   "midi": 69,
+   "lyric": "自"
+  },
+  {
+   "start": 15.515,
+   "end": 16.193,
+   "midi": 67,
+   "lyric": "封"
+  },
+  {
+   "start": 16.193,
+   "end": 16.912,
+   "midi": 69,
+   "lyric": "光"
+  },
+  {
+   "start": 16.912,
+   "end": 17.73,
+   "midi": 67,
+   "lyric": "我"
+  },
+  {
+   "start": 17.73,
+   "end": 18.498,
+   "midi": 67,
+   "lyric": "民"
+  },
+  {
+   "start": 18.498,
+   "end": 18.717,
+   "midi": 65,
+   "lyric": "族"
+  },
+  {
+   "start": 18.717,
+   "end": 18.967,
+   "midi": 64,
+   "lyric": "族"
+  },
+  {
+   "start": 18.967,
+   "end": 19.346,
+   "midi": 62,
+   "lyric": "促"
+  },
+  {
+   "start": 19.346,
+   "end": 19.496,
+   "midi": 64,
+   "lyric": "進"
+  },
+  {
+   "start": 19.496,
+   "end": 20.374,
+   "midi": 62,
+   "lyric": "大"
+  },
+  {
+   "start": 20.374,
+   "end": 21.631,
+   "midi": 60,
+   "lyric": "同"
+  },
+  {
+   "start": 21.631,
+   "end": 22.678,
+   "midi": 62,
+   "lyric": "創"
+  },
+  {
+   "start": 22.678,
+   "end": 22.998,
+   "midi": 64,
+   "lyric": "業"
+  },
+  {
+   "start": 22.998,
+   "end": 23.706,
+   "midi": 65,
+   "lyric": "維"
+  },
+  {
+   "start": 23.706,
+   "end": 24.345,
+   "midi": 65,
+   "lyric": "艱"
+  },
+  {
+   "start": 24.345,
+   "end": 25.073,
+   "midi": 69,
+   "lyric": "緬"
+  },
+  {
+   "start": 25.073,
+   "end": 25.592,
+   "midi": 69,
+   "lyric": "懷"
+  },
+  {
+   "start": 25.592,
+   "end": 25.781,
+   "midi": 69,
+   "lyric": "諸"
+  },
+  {
+   "start": 25.781,
+   "end": 26.37,
+   "midi": 67,
+   "lyric": "先"
+  },
+  {
+   "start": 26.37,
+   "end": 26.52,
+   "midi": 65,
+   "lyric": "先"
+  },
+  {
+   "start": 26.52,
+   "end": 27.178,
+   "midi": 64,
+   "lyric": "烈"
+  },
+  {
+   "start": 27.178,
+   "end": 28.176,
+   "midi": 64,
+   "lyric": "守"
+  },
+  {
+   "start": 28.176,
+   "end": 28.445,
+   "midi": 67,
+   "lyric": "成"
+  },
+  {
+   "start": 28.445,
+   "end": 29.134,
+   "midi": 72,
+   "lyric": "不"
+  },
+  {
+   "start": 29.134,
+   "end": 29.822,
+   "midi": 72,
+   "lyric": "易"
+  },
+  {
+   "start": 29.822,
+   "end": 30.351,
+   "midi": 74,
+   "lyric": "莫"
+  },
+  {
+   "start": 30.351,
+   "end": 30.571,
+   "midi": 72,
+   "lyric": "徒"
+  },
+  {
+   "start": 30.571,
+   "end": 31.139,
+   "midi": 71,
+   "lyric": "務"
+  },
+  {
+   "start": 31.139,
+   "end": 31.399,
+   "midi": 69,
+   "lyric": "近"
+  },
+  {
+   "start": 31.399,
+   "end": 32.396,
+   "midi": 67,
+   "lyric": "功"
+  },
+  {
+   "start": 32.396,
+   "end": 33.554,
+   "midi": 76,
+   "lyric": "同"
+  },
+  {
+   "start": 33.554,
+   "end": 33.923,
+   "midi": 76,
+   "lyric": "心"
+  },
+  {
+   "start": 33.923,
+   "end": 34.631,
+   "midi": 74,
+   "lyric": "同"
+  },
+  {
+   "start": 34.631,
+   "end": 34.751,
+   "midi": 72,
+   "lyric": "同"
+  },
+  {
+   "start": 34.751,
+   "end": 35.2,
+   "midi": 71,
+   "lyric": "德"
+  },
+  {
+   "start": 35.2,
+   "end": 36.527,
+   "midi": 74,
+   "lyric": "貫"
+  },
+  {
+   "start": 36.527,
+   "end": 36.866,
+   "midi": 72,
+   "lyric": "徹"
+  },
+  {
+   "start": 36.866,
+   "end": 37.385,
+   "midi": 71,
+   "lyric": "始"
+  },
+  {
+   "start": 37.385,
+   "end": 37.475,
+   "midi": 69,
+   "lyric": "始"
+  },
+  {
+   "start": 37.475,
+   "end": 37.894,
+   "midi": 67,
+   "lyric": "終"
+  },
+  {
+   "start": 37.894,
+   "end": 38.772,
+   "midi": 72,
+   "lyric": "青"
+  },
+  {
+   "start": 38.772,
+   "end": 39.231,
+   "midi": 72,
+   "lyric": "天"
+  },
+  {
+   "start": 39.231,
+   "end": 39.4,
+   "midi": 67,
+   "lyric": "天"
+  },
+  {
+   "start": 39.4,
+   "end": 39.74,
+   "midi": 69,
+   "lyric": "白"
+  },
+  {
+   "start": 39.74,
+   "end": 40.239,
+   "midi": 67,
+   "lyric": "白"
+  },
+  {
+   "start": 40.239,
+   "end": 40.468,
+   "midi": 65,
+   "lyric": "日"
+  },
+  {
+   "start": 40.468,
+   "end": 40.638,
+   "midi": 64,
+   "lyric": "日"
+  },
+  {
+   "start": 40.638,
+   "end": 41.406,
+   "midi": 62,
+   "lyric": "滿"
+  },
+  {
+   "start": 41.406,
+   "end": 41.915,
+   "midi": 64,
+   "lyric": "地"
+  },
+  {
+   "start": 41.915,
+   "end": 42.054,
+   "midi": 65,
+   "lyric": "地"
+  },
+  {
+   "start": 42.054,
+   "end": 43.341,
+   "midi": 64,
+   "lyric": "紅"
+  },
+  {
+   "start": 43.341,
+   "end": 44.309,
+   "midi": 76,
+   "lyric": "同"
+  },
+  {
+   "start": 44.309,
+   "end": 44.599,
+   "midi": 76,
+   "lyric": "心"
+  },
+  {
+   "start": 44.599,
+   "end": 45.237,
+   "midi": 74,
+   "lyric": "同"
+  },
+  {
+   "start": 45.237,
+   "end": 45.377,
+   "midi": 72,
+   "lyric": "同"
+  },
+  {
+   "start": 45.377,
+   "end": 45.995,
+   "midi": 71,
+   "lyric": "德"
+  },
+  {
+   "start": 45.995,
+   "end": 47.921,
+   "midi": 74,
+   "lyric": "貫"
+  },
+  {
+   "start": 47.921,
+   "end": 48.25,
+   "midi": 72,
+   "lyric": "徹"
+  },
+  {
+   "start": 48.25,
+   "end": 48.849,
+   "midi": 71,
+   "lyric": "始"
+  },
+  {
+   "start": 48.849,
+   "end": 49.019,
+   "midi": 69,
+   "lyric": "始"
+  },
+  {
+   "start": 49.019,
+   "end": 49.607,
+   "midi": 67,
+   "lyric": "終"
+  },
+  {
+   "start": 49.607,
+   "end": 50.246,
+   "midi": 72,
+   "lyric": "青"
+  },
+  {
+   "start": 50.246,
+   "end": 50.575,
+   "midi": 72,
+   "lyric": "天"
+  },
+  {
+   "start": 50.575,
+   "end": 50.944,
+   "midi": 67,
+   "lyric": "天"
+  },
+  {
+   "start": 50.944,
+   "end": 51.383,
+   "midi": 71,
+   "lyric": "白"
+  },
+  {
+   "start": 51.383,
+   "end": 51.623,
+   "midi": 69,
+   "lyric": "白"
+  },
+  {
+   "start": 51.623,
+   "end": 51.902,
+   "midi": 67,
+   "lyric": "日"
+  },
+  {
+   "start": 51.902,
+   "end": 52.191,
+   "midi": 65,
+   "lyric": "日"
+  },
+  {
+   "start": 52.191,
+   "end": 52.92,
+   "midi": 64,
+   "lyric": "滿"
+  },
+  {
+   "start": 52.92,
+   "end": 53.449,
+   "midi": 65,
+   "lyric": "地"
+  },
+  {
+   "start": 53.449,
+   "end": 53.618,
+   "midi": 62,
+   "lyric": "地"
+  },
+  {
+   "start": 53.618,
+   "end": 54.935,
+   "midi": 60,
+   "lyric": "紅"
+  }
+ ],
+ "ref_expression": {
+  "vibrato_band_energy": 0.1,
+  "vibrato_band_rms_cents": 2.0,
+  "hop_sec": 0.0213
+ }
+}
