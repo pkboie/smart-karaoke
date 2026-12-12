@@ -1,0 +1,870 @@
+{
+ "passed": true,
+ "reasons": [],
+ "notes": 359,
+ "self_check": {
+  "rounds": 3,
+  "fixed": [
+   {
+    "index": 75,
+    "reason": "pitch",
+    "before": {
+     "start": 48.41,
+     "end": 48.63,
+     "midi": 67,
+     "lyric": ""
+    },
+    "after": {
+     "start": 48.41,
+     "end": 48.63,
+     "midi": 68,
+     "lyric": ""
+    }
+   },
+   {
+    "index": 99,
+    "reason": "pitch",
+    "before": {
+     "start": 57.71,
+     "end": 57.88,
+     "midi": 59,
+     "lyric": ""
+    },
+    "after": {
+     "start": 57.71,
+     "end": 57.88,
+     "midi": 60,
+     "lyric": ""
+    }
+   },
+   {
+    "index": 144,
+    "reason": "pitch",
+    "before": {
+     "start": 71.99,
+     "end": 72.12,
+     "midi": 66,
+     "lyric": ""
+    },
+    "after": {
+     "start": 71.99,
+     "end": 72.12,
+     "midi": 65,
+     "lyric": ""
+    }
+   },
+   {
+    "index": 145,
+    "reason": "pitch",
+    "before": {
+     "start": 72.12,
+     "end": 72.75,
+     "midi": 65,
+     "lyric": ""
+    },
+    "after": {
+     "start": 72.12,
+     "end": 72.75,
+     "midi": 64,
+     "lyric": ""
+    }
+   },
+   {
+    "index": 147,
+    "reason": "removed",
+    "before": {
+     "start": 73.13,
+     "end": 73.25,
+     "midi": 65,
+     "lyric": ""
+    },
+    "after": null
+   },
+   {
+    "index": 148,
+    "reason": "removed",
+    "before": {
+     "start": 73.25,
+     "end": 73.37,
+     "midi": 64,
+     "lyric": ""
+    },
+    "after": null
+   },
+   {
+    "index": 162,
+    "reason": "pitch",
+    "before": {
+     "start": 77.72,
+     "end": 77.87,
+     "midi": 59,
+     "lyric": ""
+    },
+    "after": {
+     "start": 77.72,
+     "end": 77.87,
+     "midi": 60,
+     "lyric": ""
+    }
+   },
+   {
+    "index": 199,
+    "reason": "pitch",
+    "before": {
+     "start": 98.19,
+     "end": 98.42,
+     "midi": 63,
+     "lyric": ""
+    },
+    "after": {
+     "start": 98.19,
+     "end": 98.42,
+     "midi": 64,
+     "lyric": ""
+    }
+   },
+   {
+    "index": 208,
+    "reason": "pitch",
+    "before": {
+     "start": 102.12,
+     "end": 102.5,
+     "midi": 60,
+     "lyric": ""
+    },
+    "after": {
+     "start": 102.12,
+     "end": 102.5,
+     "midi": 61,
+     "lyric": ""
+    }
+   },
+   {
+    "index": 220,
+    "reason": "pitch",
+    "before": {
+     "start": 107.82,
+     "end": 108.07,
+     "midi": 64,
+     "lyric": ""
+    },
+    "after": {
+     "start": 107.82,
+     "end": 108.07,
+     "midi": 63,
+     "lyric": ""
+    }
+   },
+   {
+    "index": 221,
+    "reason": "removed",
+    "before": {
+     "start": 108.07,
+     "end": 108.25,
+     "midi": 62,
+     "lyric": ""
+    },
+    "after": null
+   },
+   {
+    "index": 223,
+    "reason": "pitch",
+    "before": {
+     "start": 108.79,
+     "end": 109.65,
+     "midi": 60,
+     "lyric": ""
+    },
+    "after": {
+     "start": 108.79,
+     "end": 109.65,
+     "midi": 61,
+     "lyric": ""
+    }
+   },
+   {
+    "index": 224,
+    "reason": "pitch",
+    "before": {
+     "start": 109.65,
+     "end": 110.18,
+     "midi": 62,
+     "lyric": ""
+    },
+    "after": {
+     "start": 109.65,
+     "end": 110.18,
+     "midi": 61,
+     "lyric": ""
+    }
+   },
+   {
+    "index": 241,
+    "reason": "pitch",
+    "before": {
+     "start": 138.76,
+     "end": 139.6,
+     "midi": 61,
+     "lyric": ""
+    },
+    "after": {
+     "start": 138.76,
+     "end": 139.6,
+     "midi": 60,
+     "lyric": ""
+    }
+   },
+   {
+    "index": 250,
+    "reason": "pitch",
+    "before": {
+     "start": 142.24,
+     "end": 142.54,
+     "midi": 56,
+     "lyric": ""
+    },
+    "after": {
+     "start": 142.24,
+     "end": 142.54,
+     "midi": 57,
+     "lyric": ""
+    }
+   },
+   {
+    "index": 271,
+    "reason": "pitch",
+    "before": {
+     "start": 150.98,
+     "end": 151.36,
+     "midi": 60,
+     "lyric": ""
+    },
+    "after": {
+     "start": 150.98,
+     "end": 151.36,
+     "midi": 61,
+     "lyric": ""
+    }
+   },
+   {
+    "index": 311,
+    "reason": "pitch",
+    "before": {
+     "start": 169.06,
+     "end": 169.2,
+     "midi": 72,
+     "lyric": ""
+    },
+    "after": {
+     "start": 169.06,
+     "end": 169.2,
+     "midi": 71,
+     "lyric": ""
+    }
+   },
+   {
+    "index": 322,
+    "reason": "pitch",
+    "before": {
+     "start": 173.01,
+     "end": 173.3,
+     "midi": 60,
+     "lyric": ""
+    },
+    "after": {
+     "start": 173.01,
+     "end": 173.3,
+     "midi": 61,
+     "lyric": ""
+    }
+   },
+   {
+    "index": 376,
+    "reason": "pitch",
+    "before": {
+     "start": 194.93,
+     "end": 195.19,
+     "midi": 60,
+     "lyric": ""
+    },
+    "after": {
+     "start": 194.93,
+     "end": 195.19,
+     "midi": 61,
+     "lyric": ""
+    }
+   },
+   {
+    "index": 377,
+    "reason": "pitch",
+    "before": {
+     "start": 195.19,
+     "end": 195.36,
+     "midi": 59,
+     "lyric": ""
+    },
+    "after": {
+     "start": 195.19,
+     "end": 195.36,
+     "midi": 60,
+     "lyric": ""
+    }
+   },
+   {
+    "index": 22,
+    "reason": "merged",
+    "before": {
+     "start": 21.95,
+     "end": 22.08,
+     "midi": 72,
+     "lyric": ""
+    },
+    "after": {
+     "start": 21.8,
+     "end": 22.08,
+     "midi": 70,
+     "lyric": ""
+    },
+    "into": 21,
+    "neighbour_before": {
+     "start": 21.8,
+     "end": 21.95,
+     "midi": 70,
+     "lyric": ""
+    }
+   },
+   {
+    "index": 38,
+    "reason": "merged",
+    "before": {
+     "start": 32.84,
+     "end": 32.97,
+     "midi": 57,
+     "lyric": ""
+    },
+    "after": {
+     "start": 32.84,
+     "end": 33.39,
+     "midi": 58,
+     "lyric": ""
+    },
+    "into": 39,
+    "neighbour_before": {
+     "start": 32.97,
+     "end": 33.39,
+     "midi": 58,
+     "lyric": ""
+    }
+   },
+   {
+    "index": 46,
+    "reason": "merged",
+    "before": {
+     "start": 35.14,
+     "end": 35.26,
+     "midi": 62,
+     "lyric": ""
+    },
+    "after": {
+     "start": 34.77,
+     "end": 35.26,
+     "midi": 63,
+     "lyric": ""
+    },
+    "into": 45,
+    "neighbour_before": {
+     "start": 34.77,
+     "end": 35.14,
+     "midi": 63,
+     "lyric": ""
+    }
+   },
+   {
+    "index": 60,
+    "reason": "merged",
+    "before": {
+     "start": 41.22,
+     "end": 41.34,
+     "midi": 59,
+     "lyric": ""
+    },
+    "after": {
+     "start": 40.61,
+     "end": 41.34,
+     "midi": 60,
+     "lyric": ""
+    },
+    "into": 59,
+    "neighbour_before": {
+     "start": 40.61,
+     "end": 41.22,
+     "midi": 60,
+     "lyric": ""
+    }
+   },
+   {
+    "index": 91,
+    "reason": "merged",
+    "before": {
+     "start": 54.57,
+     "end": 54.7,
+     "midi": 60,
+     "lyric": ""
+    },
+    "after": {
+     "start": 53.36,
+     "end": 54.7,
+     "midi": 61,
+     "lyric": ""
+    },
+    "into": 90,
+    "neighbour_before": {
+     "start": 53.36,
+     "end": 54.57,
+     "midi": 61,
+     "lyric": ""
+    }
+   },
+   {
+    "index": 124,
+    "reason": "merged",
+    "before": {
+     "start": 66.47,
+     "end": 66.59,
+     "midi": 58,
+     "lyric": ""
+    },
+    "after": {
+     "start": 66.47,
+     "end": 66.75,
+     "midi": 59,
+     "lyric": ""
+    },
+    "into": 125,
+    "neighbour_before": {
+     "start": 66.59,
+     "end": 66.75,
+     "midi": 59,
+     "lyric": ""
+    }
+   },
+   {
+    "index": 133,
+    "reason": "merged",
+    "before": {
+     "start": 68.69,
+     "end": 68.81,
+     "midi": 56,
+     "lyric": ""
+    },
+    "after": {
+     "start": 68.48,
+     "end": 68.81,
+     "midi": 57,
+     "lyric": ""
+    },
+    "into": 132,
+    "neighbour_before": {
+     "start": 68.48,
+     "end": 68.69,
+     "midi": 57,
+     "lyric": ""
+    }
+   },
+   {
+    "index": 135,
+    "reason": "merged",
+    "before": {
+     "start": 69.0,
+     "end": 69.12,
+     "midi": 59,
+     "lyric": ""
+    },
+    "after": {
+     "start": 69.0,
+     "end": 69.67,
+     "midi": 58,
+     "lyric": ""
+    },
+    "into": 136,
+    "neighbour_before": {
+     "start": 69.12,
+     "end": 69.67,
+     "midi": 58,
+     "lyric": ""
+    }
+   },
+   {
+    "index": 163,
+    "reason": "merged",
+    "before": {
+     "start": 77.87,
+     "end": 77.99,
+     "midi": 61,
+     "lyric": ""
+    },
+    "after": {
+     "start": 77.72,
+     "end": 77.99,
+     "midi": 60,
+     "lyric": ""
+    },
+    "into": 162,
+    "neighbour_before": {
+     "start": 77.72,
+     "end": 77.87,
+     "midi": 60,
+     "lyric": ""
+    }
+   },
+   {
+    "index": 210,
+    "reason": "merged",
+    "before": {
+     "start": 103.7,
+     "end": 103.83,
+     "midi": 60,
+     "lyric": ""
+    },
+    "after": {
+     "start": 102.5,
+     "end": 103.83,
+     "midi": 61,
+     "lyric": ""
+    },
+    "into": 209,
+    "neighbour_before": {
+     "start": 102.5,
+     "end": 103.7,
+     "midi": 61,
+     "lyric": ""
+    }
+   },
+   {
+    "index": 211,
+    "reason": "merged",
+    "before": {
+     "start": 103.83,
+     "end": 103.96,
+     "midi": 62,
+     "lyric": ""
+    },
+    "after": {
+     "start": 103.83,
+     "end": 104.38,
+     "midi": 61,
+     "lyric": ""
+    },
+    "into": 212,
+    "neighbour_before": {
+     "start": 103.96,
+     "end": 104.38,
+     "midi": 61,
+     "lyric": ""
+    }
+   },
+   {
+    "index": 257,
+    "reason": "merged",
+    "before": {
+     "start": 146.25,
+     "end": 146.37,
+     "midi": 63,
+     "lyric": ""
+    },
+    "after": {
+     "start": 145.47,
+     "end": 146.37,
+     "midi": 65,
+     "lyric": ""
+    },
+    "into": 256,
+    "neighbour_before": {
+     "start": 145.47,
+     "end": 146.25,
+     "midi": 65,
+     "lyric": ""
+    }
+   },
+   {
+    "index": 264,
+    "reason": "merged",
+    "before": {
+     "start": 149.34,
+     "end": 149.46,
+     "midi": 60,
+     "lyric": ""
+    },
+    "after": {
+     "start": 149.34,
+     "end": 149.77,
+     "midi": 61,
+     "lyric": ""
+    },
+    "into": 265,
+    "neighbour_before": {
+     "start": 149.46,
+     "end": 149.77,
+     "midi": 61,
+     "lyric": ""
+    }
+   },
+   {
+    "index": 266,
+    "reason": "merged",
+    "before": {
+     "start": 149.77,
+     "end": 149.9,
+     "midi": 60,
+     "lyric": ""
+    },
+    "after": {
+     "start": 149.34,
+     "end": 149.9,
+     "midi": 61,
+     "lyric": ""
+    },
+    "into": 265,
+    "neighbour_before": {
+     "start": 149.34,
+     "end": 149.77,
+     "midi": 61,
+     "lyric": ""
+    }
+   },
+   {
+    "index": 269,
+    "reason": "merged",
+    "before": {
+     "start": 150.59,
+     "end": 150.73,
+     "midi": 64,
+     "lyric": ""
+    },
+    "after": {
+     "start": 150.59,
+     "end": 150.95,
+     "midi": 65,
+     "lyric": ""
+    },
+    "into": 270,
+    "neighbour_before": {
+     "start": 150.73,
+     "end": 150.95,
+     "midi": 65,
+     "lyric": ""
+    }
+   },
+   {
+    "index": 272,
+    "reason": "merged",
+    "before": {
+     "start": 151.36,
+     "end": 151.49,
+     "midi": 59,
+     "lyric": ""
+    },
+    "after": {
+     "start": 151.36,
+     "end": 151.8,
+     "midi": 60,
+     "lyric": ""
+    },
+    "into": 273,
+    "neighbour_before": {
+     "start": 151.49,
+     "end": 151.8,
+     "midi": 60,
+     "lyric": ""
+    }
+   },
+   {
+    "index": 289,
+    "reason": "merged",
+    "before": {
+     "start": 160.38,
+     "end": 160.52,
+     "midi": 61,
+     "lyric": ""
+    },
+    "after": {
+     "start": 160.38,
+     "end": 160.78,
+     "midi": 60,
+     "lyric": ""
+    },
+    "into": 290,
+    "neighbour_before": {
+     "start": 160.52,
+     "end": 160.78,
+     "midi": 60,
+     "lyric": ""
+    }
+   },
+   {
+    "index": 325,
+    "reason": "merged",
+    "before": {
+     "start": 174.44,
+     "end": 174.62,
+     "midi": 62,
+     "lyric": ""
+    },
+    "after": {
+     "start": 174.26,
+     "end": 174.62,
+     "midi": 60,
+     "lyric": ""
+    },
+    "into": 324,
+    "neighbour_before": {
+     "start": 174.26,
+     "end": 174.44,
+     "midi": 60,
+     "lyric": ""
+    }
+   },
+   {
+    "index": 345,
+    "reason": "merged",
+    "before": {
+     "start": 182.63,
+     "end": 182.75,
+     "midi": 61,
+     "lyric": ""
+    },
+    "after": {
+     "start": 182.1,
+     "end": 182.75,
+     "midi": 60,
+     "lyric": ""
+    },
+    "into": 344,
+    "neighbour_before": {
+     "start": 182.1,
+     "end": 182.63,
+     "midi": 60,
+     "lyric": ""
+    }
+   },
+   {
+    "index": 346,
+    "reason": "merged",
+    "before": {
+     "start": 182.75,
+     "end": 182.89,
+     "midi": 60,
+     "lyric": ""
+    },
+    "after": {
+     "start": 182.75,
+     "end": 183.34,
+     "midi": 61,
+     "lyric": ""
+    },
+    "into": 347,
+    "neighbour_before": {
+     "start": 182.89,
+     "end": 183.34,
+     "midi": 61,
+     "lyric": ""
+    }
+   },
+   {
+    "index": 349,
+    "reason": "merged",
+    "before": {
+     "start": 183.63,
+     "end": 183.79,
+     "midi": 64,
+     "lyric": ""
+    },
+    "after": {
+     "start": 183.63,
+     "end": 184.01,
+     "midi": 63,
+     "lyric": ""
+    },
+    "into": 350,
+    "neighbour_before": {
+     "start": 183.79,
+     "end": 184.01,
+     "midi": 63,
+     "lyric": ""
+    }
+   },
+   {
+    "index": 59,
+    "reason": "pitch",
+    "before": {
+     "start": 40.61,
+     "end": 41.34,
+     "midi": 60,
+     "lyric": ""
+    },
+    "after": {
+     "start": 40.61,
+     "end": 41.34,
+     "midi": 59,
+     "lyric": ""
+    }
+   },
+   {
+    "index": 256,
+    "reason": "pitch",
+    "before": {
+     "start": 145.47,
+     "end": 146.37,
+     "midi": 65,
+     "lyric": ""
+    },
+    "after": {
+     "start": 145.47,
+     "end": 146.37,
+     "midi": 64,
+     "lyric": ""
+    }
+   },
+   {
+    "index": 324,
+    "reason": "pitch",
+    "before": {
+     "start": 174.26,
+     "end": 174.62,
+     "midi": 60,
+     "lyric": ""
+    },
+    "after": {
+     "start": 174.26,
+     "end": 174.62,
+     "midi": 61,
+     "lyric": ""
+    }
+   }
+  ],
+  "easy_hit_rate": 0.9972144846796658,
+  "hard_hit_rate": 0.947075208913649,
+  "octave_errors": 0,
+  "passed": true
+ },
+ "frontend_check": {
+  "notes": 359,
+  "unjudged": 6,
+  "easy_hit_rate": 0.9943342776203966,
+  "hard_hit_rate": 0.9036827195467422,
+  "detector_disagree": [
+   {
+    "index": 147,
+    "start": 76.76,
+    "pitchy_cents": 475,
+    "ref_cents": -34
+   }
+  ]
+ },
+ "lyrics": {
+  "offset_sec": -0.15,
+  "offset_confidence": 1.0,
+  "low_confidence_lines": [],
+  "lyric_coverage": 0.9917
+ }
+}

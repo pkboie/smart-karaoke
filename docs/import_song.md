@@ -1,6 +1,6 @@
 # 匯入新歌：mp3 + lrc → 可以唱、可以評分的歌（#6）
 
-> 最後更新：2026-12-06（已 merge 到 master：#52）
+> 最後更新：2026-12-12（新增第 5 節：人工校正、可疑音符清單）
 
 給一首歌的**原曲 mp3** 和 **lrc 歌詞**，一行指令產生 `data/songs/<id>/`。產生的歌會自動出現在選歌頁，有音符、逐字跑字、評分，不需要人工對音符或對歌詞。
 
@@ -81,12 +81,40 @@ data/songs/<id>/
 ```
 
 > ⚠ repo 是 public，**音檔和歌詞有版權，不能 commit**。`.gitignore` 已經擋掉 `*.mp3`、`*.lrc` 和匯入的資料夾。組員要唱同一首歌，請各自用自己的 mp3 和 lrc 匯入。
+> 例外：demo 歌要讓每台 demo 電腦都拿得到。`song6_full` 的 `vocals.wav`、`accompaniment.wav` 和 repo 裡已有的 `song6/` **完全相同**（md5 一樣，git 只存一份），所以拿掉資料夾的 `.gitignore` 直接 commit，不會多放新的音檔進 repo。
 
-## 5. 唱唱看
+## 5. 人工校正：可疑音符清單（demo 歌用）
+
+匯入「通過」只代表原唱照前端規則能唱中，**不代表沒有假音符**。最常見的假音符是：歌手唱完一個字後聲音慢慢變小，pYIN 還抓得到微弱的音高，被切成一個 0.1～0.3 秒的獨立音符。真人唱的時候不會把尾音拖這麼輕，演唱畫面就會出現「明明有唱卻未判定」的灰色音符。
+
+```bash
+.venv/bin/python offline/suspect_notes.py song6_full
+```
+
+每個音符算三種證據，排出要聽的順序：
+
+| 等級 | 條件 | 意思 |
+|---|---|---|
+| HIGH | 人聲音量比全曲中位數低 ≥ 20 dB，或低 ≥ 15 dB **而且** pitchy 判不到 | 兩種證據都說「沒人在唱」 |
+| MEDIUM | pitchy 判不到，或 pitchy 和 pYIN 差 > 100 cent，或低 ≥ 15 dB | 只有一種證據（也可能是唱得輕、滑音） |
+| LOW | 低 ≥ 10 dB | 偏小聲但偵測器都抓得到，多半是真的 |
+
+輸出在 `data/replay/review/<id>/`（已在 `.gitignore`，不會進 git）：
+
+- `suspects.csv`：每個音符一列，可疑的排前面。用 Excel 開，聽完在 `decision` 欄填 `keep`／`delete`／`fix`，`comment` 寫理由。重跑腳本會保留已經填好的欄位
+- `clips/<index>_<秒>_vocals.wav`：分離人聲；`_mix.wav`：人聲 + 伴奏。**音符在片段裡的位置看 `clip_note_sec` 欄**（片段前面多剪了 1 秒，音符從第 1.00 秒開始）
+
+**聽的時候要注意**：片段裡最大聲的通常是隔壁的字，耳朵會被吸走。建議用 Audacity 只選 `clip_note_sec` 那一段播放；分不出來時，量音符範圍內的音量（−40 dB 左右 ≈ 只剩尾音或空檔，正常唱是 −15～−25 dB）。
+
+另一種要人看的問題：**原唱剛好唱在兩個半音中間**（例如 56.5），四捨五入會切成 57／56／57 鋸齒狀的小音符。用同一句歌詞的其他次數對照（song6_full 的「你問我」唱了 4 次，其他 3 次都是 56.0）決定正確的音，合併成一個音符。
+
+song6_full 的校正紀錄（12/12）：HIGH + MEDIUM 10 個中 9 個是前一字的尾音 → 刪除，1 個是滑音 → 保留；開頭鋸齒合併；359 → 348 個音符。瀏覽器原唱重播 easy 99.4%、hard 91.1%、未判定 0。
+
+## 6. 唱唱看
 
 重開 backend（`uvicorn backend.app:app --port 8000`），選歌頁就會出現新歌。
 
-## 6. 流程（給想改程式的人）
+## 7. 流程（給想改程式的人）
 
 ```mermaid
 flowchart LR
@@ -109,6 +137,7 @@ flowchart LR
 | `offline/import_song.py` | 指令本身，串起整個流程、判斷通過與否 |
 | `offline/import_pitch.py` | 原唱 pitch（pYIN、音量門檻、八度清理）和切音符 `make_notes` |
 | `offline/self_check.py` | 原唱自我檢查與自動修正（刪除、裁切、八度、音高、短滑音合併），以及 pitchy 重判 `frontend_check` |
+| `offline/suspect_notes.py` | 人工校正前的可疑音符清單和聆聽片段（第 5 節） |
 | `offline/lrc.py` | lrc 解析（時間標籤、資訊行、標題行） |
 | `offline/lyric_align.py` | 歌詞偏移估計與逐字對齊 |
 
