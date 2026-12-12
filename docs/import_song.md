@@ -1,6 +1,6 @@
 # 匯入新歌：mp3 + lrc → 可以唱、可以評分的歌（#6）
 
-> 最後更新：2026-12-12（新增第 5 節：人工校正、可疑音符清單）
+> 最後更新：2026-12-12（第 5 節：人工校正、可疑音符清單、分離人聲不能用的歌）
 
 給一首歌的**原曲 mp3** 和 **lrc 歌詞**，一行指令產生 `data/songs/<id>/`。產生的歌會自動出現在選歌頁，有音符、逐字跑字、評分，不需要人工對音符或對歌詞。
 
@@ -81,7 +81,7 @@ data/songs/<id>/
 ```
 
 > ⚠ repo 是 public，**音檔和歌詞有版權，不能 commit**。`.gitignore` 已經擋掉 `*.mp3`、`*.lrc` 和匯入的資料夾。組員要唱同一首歌，請各自用自己的 mp3 和 lrc 匯入。
-> 例外：demo 歌要讓每台 demo 電腦都拿得到。`song6_full` 的 `vocals.wav`、`accompaniment.wav` 和 repo 裡已有的 `song6/` **完全相同**（md5 一樣，git 只存一份），所以拿掉資料夾的 `.gitignore` 直接 commit，不會多放新的音檔進 repo。
+> 例外：demo 歌要讓每台 demo 電腦都拿得到，所以 3 首 demo 歌（`song6_full`、`weimong`、`national_flag_anthem`）都已拿掉資料夾的 `.gitignore` 放進 repo，`git pull` 就能唱。之前手動解壓過同一首歌的人，pull 前要先刪掉本機那個資料夾。`song6_full` 的 `vocals.wav`、`accompaniment.wav` 和 repo 裡已有的 `song6/` **完全相同**（md5 一樣，git 只存一份），所以拿掉資料夾的 `.gitignore` 直接 commit，不會多放新的音檔進 repo。
 
 ## 5. 人工校正：可疑音符清單（demo 歌用）
 
@@ -107,6 +107,20 @@ data/songs/<id>/
 **聽的時候要注意**：片段裡最大聲的通常是隔壁的字，耳朵會被吸走。建議用 Audacity 只選 `clip_note_sec` 那一段播放；分不出來時，量音符範圍內的音量（−40 dB 左右 ≈ 只剩尾音或空檔，正常唱是 −15～−25 dB）。
 
 另一種要人看的問題：**原唱剛好唱在兩個半音中間**（例如 56.5），四捨五入會切成 57／56／57 鋸齒狀的小音符。用同一句歌詞的其他次數對照（song6_full 的「你問我」唱了 4 次，其他 3 次都是 56.0）決定正確的音，合併成一個音符。
+
+### 分離出來的人聲不能用時（例：國旗歌）
+
+有些素材是樂器很大聲、人聲很小（國旗歌的官方檔），Demucs 分離出來的 `vocals.wav` 大多只有 −40～−75 dB。先量一下：用前端規則判原唱，如果大部分音符都「判不到」，就代表人聲檔不能當原唱用（國旗歌 99 個音符判不到 86 個）。這時：
+
+- 原唱自我檢查、`suspect_notes.py`、瀏覽器原唱重播**都不能用**，驗收只能靠**真人實唱**
+- 音符時間可以用伴奏的 chroma 檢查：把音符的音高類別和伴奏的 chroma 比對，前後挪動找最吻合的位移，逐句看（國旗歌最後一句找出晚約 0.5 s）
+- `ref_expression` 不能用 `offline/ref_expression.py` 從 `vocals.wav` 量（會量到樂器的抖動）。不需要顫音的歌（例如進行曲）可以直接寫最低門檻：
+
+  ```json
+  "ref_expression": {"vibrato_band_energy": 0.1, "vibrato_band_rms_cents": 2.0, "hop_sec": 0.0213}
+  ```
+
+  數值是 `scoring/scorer.py` 的 `VIB_ENERGY_FLOOR`、`VIB_RMS_FLOOR`，意思是「這首歌不要求顫音」（國旗歌實唱表現力 29 → 86）
 
 song6_full 的校正紀錄（12/12）：HIGH + MEDIUM 10 個中 9 個是前一字的尾音 → 刪除，1 個是滑音 → 保留；開頭鋸齒合併；359 → 348 個音符。瀏覽器原唱重播 easy 99.4%、hard 91.1%、未判定 0。
 
