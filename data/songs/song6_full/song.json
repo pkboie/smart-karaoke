@@ -1,0 +1,2103 @@
+{
+ "title": "月亮代表我的心（完整版）",
+ "bpm": null,
+ "duration": 205.009,
+ "accompaniment": "accompaniment.wav",
+ "tuning_cents": -37,
+ "ref_expression": {
+  "vibrato_band_energy": 0.4807,
+  "vibrato_band_rms_cents": 25.37,
+  "detector": "pitchy",
+  "hop_sec": 0.02133
+ },
+ "notes": [
+  {
+   "start": 12.47,
+   "end": 12.93,
+   "midi": 56,
+   "lyric": "你"
+  },
+  {
+   "start": 12.93,
+   "end": 13.46,
+   "midi": 60,
+   "lyric": "問"
+  },
+  {
+   "start": 13.46,
+   "end": 14.09,
+   "midi": 61,
+   "lyric": "我"
+  },
+  {
+   "start": 14.11,
+   "end": 14.9,
+   "midi": 65,
+   "lyric": "愛"
+  },
+  {
+   "start": 14.9,
+   "end": 15.04,
+   "midi": 67,
+   "lyric": "你"
+  },
+  {
+   "start": 15.04,
+   "end": 15.31,
+   "midi": 68,
+   "lyric": ""
+  },
+  {
+   "start": 15.31,
+   "end": 15.51,
+   "midi": 67,
+   "lyric": ""
+  },
+  {
+   "start": 15.51,
+   "end": 16.14,
+   "midi": 61,
+   "lyric": ""
+  },
+  {
+   "start": 16.14,
+   "end": 17.16,
+   "midi": 60,
+   "lyric": ""
+  },
+  {
+   "start": 17.18,
+   "end": 17.45,
+   "midi": 65,
+   "lyric": "有"
+  },
+  {
+   "start": 17.57,
+   "end": 17.82,
+   "midi": 68,
+   "lyric": "多"
+  },
+  {
+   "start": 17.82,
+   "end": 18.26,
+   "midi": 67,
+   "lyric": "深"
+  },
+  {
+   "start": 18.26,
+   "end": 18.46,
+   "midi": 68,
+   "lyric": ""
+  },
+  {
+   "start": 18.67,
+   "end": 19.39,
+   "midi": 68,
+   "lyric": "我"
+  },
+  {
+   "start": 19.39,
+   "end": 19.63,
+   "midi": 69,
+   "lyric": "愛"
+  },
+  {
+   "start": 19.63,
+   "end": 20.13,
+   "midi": 70,
+   "lyric": "你"
+  },
+  {
+   "start": 20.13,
+   "end": 20.94,
+   "midi": 72,
+   "lyric": "有"
+  },
+  {
+   "start": 20.94,
+   "end": 21.48,
+   "midi": 73,
+   "lyric": "幾"
+  },
+  {
+   "start": 21.48,
+   "end": 21.8,
+   "midi": 72,
+   "lyric": ""
+  },
+  {
+   "start": 21.8,
+   "end": 22.08,
+   "midi": 70,
+   "lyric": "分"
+  },
+  {
+   "start": 22.08,
+   "end": 22.77,
+   "midi": 70,
+   "lyric": ""
+  },
+  {
+   "start": 22.77,
+   "end": 23.65,
+   "midi": 68,
+   "lyric": ""
+  },
+  {
+   "start": 24.39,
+   "end": 24.7,
+   "midi": 63,
+   "lyric": "我"
+  },
+  {
+   "start": 24.7,
+   "end": 25.16,
+   "midi": 64,
+   "lyric": "的"
+  },
+  {
+   "start": 25.23,
+   "end": 25.66,
+   "midi": 61,
+   "lyric": "情"
+  },
+  {
+   "start": 25.66,
+   "end": 26.34,
+   "midi": 60,
+   "lyric": "也"
+  },
+  {
+   "start": 26.34,
+   "end": 27.46,
+   "midi": 61,
+   "lyric": "真我的"
+  },
+  {
+   "start": 27.51,
+   "end": 28.31,
+   "midi": 63,
+   "lyric": "愛"
+  },
+  {
+   "start": 28.32,
+   "end": 29.82,
+   "midi": 61,
+   "lyric": "也"
+  },
+  {
+   "start": 29.86,
+   "end": 30.46,
+   "midi": 61,
+   "lyric": "真"
+  },
+  {
+   "start": 30.46,
+   "end": 31.16,
+   "midi": 63,
+   "lyric": "月"
+  },
+  {
+   "start": 31.16,
+   "end": 31.71,
+   "midi": 65,
+   "lyric": ""
+  },
+  {
+   "start": 31.71,
+   "end": 32.54,
+   "midi": 63,
+   "lyric": "亮"
+  },
+  {
+   "start": 32.54,
+   "end": 32.72,
+   "midi": 61,
+   "lyric": "代"
+  },
+  {
+   "start": 32.72,
+   "end": 32.84,
+   "midi": 60,
+   "lyric": "表"
+  },
+  {
+   "start": 32.84,
+   "end": 33.39,
+   "midi": 58,
+   "lyric": ""
+  },
+  {
+   "start": 33.39,
+   "end": 33.73,
+   "midi": 59,
+   "lyric": "我"
+  },
+  {
+   "start": 33.75,
+   "end": 33.94,
+   "midi": 63,
+   "lyric": "的"
+  },
+  {
+   "start": 33.94,
+   "end": 34.1,
+   "midi": 64,
+   "lyric": ""
+  },
+  {
+   "start": 34.1,
+   "end": 34.29,
+   "midi": 65,
+   "lyric": ""
+  },
+  {
+   "start": 34.49,
+   "end": 34.77,
+   "midi": 65,
+   "lyric": "心"
+  },
+  {
+   "start": 34.77,
+   "end": 35.26,
+   "midi": 63,
+   "lyric": ""
+  },
+  {
+   "start": 35.26,
+   "end": 35.58,
+   "midi": 63,
+   "lyric": ""
+  },
+  {
+   "start": 35.58,
+   "end": 35.81,
+   "midi": 62,
+   "lyric": ""
+  },
+  {
+   "start": 35.81,
+   "end": 35.94,
+   "midi": 61,
+   "lyric": ""
+  },
+  {
+   "start": 37.11,
+   "end": 37.67,
+   "midi": 56,
+   "lyric": "你"
+  },
+  {
+   "start": 37.67,
+   "end": 37.82,
+   "midi": 58,
+   "lyric": ""
+  },
+  {
+   "start": 37.82,
+   "end": 37.97,
+   "midi": 59,
+   "lyric": "問"
+  },
+  {
+   "start": 37.97,
+   "end": 38.49,
+   "midi": 60,
+   "lyric": "我"
+  },
+  {
+   "start": 38.49,
+   "end": 38.69,
+   "midi": 61,
+   "lyric": ""
+  },
+  {
+   "start": 38.69,
+   "end": 39.41,
+   "midi": 65,
+   "lyric": "愛"
+  },
+  {
+   "start": 39.41,
+   "end": 39.97,
+   "midi": 68,
+   "lyric": ""
+  },
+  {
+   "start": 39.97,
+   "end": 40.19,
+   "midi": 67,
+   "lyric": ""
+  },
+  {
+   "start": 40.19,
+   "end": 40.61,
+   "midi": 61,
+   "lyric": "你"
+  },
+  {
+   "start": 40.61,
+   "end": 41.34,
+   "midi": 59,
+   "lyric": ""
+  },
+  {
+   "start": 41.34,
+   "end": 41.75,
+   "midi": 60,
+   "lyric": "有"
+  },
+  {
+   "start": 41.77,
+   "end": 42.05,
+   "midi": 65,
+   "lyric": "多"
+  },
+  {
+   "start": 42.19,
+   "end": 43.14,
+   "midi": 68,
+   "lyric": "深"
+  },
+  {
+   "start": 43.19,
+   "end": 44.09,
+   "midi": 68,
+   "lyric": "我"
+  },
+  {
+   "start": 44.09,
+   "end": 44.24,
+   "midi": 69,
+   "lyric": ""
+  },
+  {
+   "start": 44.24,
+   "end": 44.89,
+   "midi": 70,
+   "lyric": "愛"
+  },
+  {
+   "start": 44.89,
+   "end": 45.6,
+   "midi": 72,
+   "lyric": ""
+  },
+  {
+   "start": 45.6,
+   "end": 46.16,
+   "midi": 73,
+   "lyric": "你"
+  },
+  {
+   "start": 46.16,
+   "end": 46.28,
+   "midi": 72,
+   "lyric": ""
+  },
+  {
+   "start": 46.28,
+   "end": 46.43,
+   "midi": 71,
+   "lyric": "有"
+  },
+  {
+   "start": 46.44,
+   "end": 46.62,
+   "midi": 70,
+   "lyric": "幾"
+  },
+  {
+   "start": 46.62,
+   "end": 46.77,
+   "midi": 71,
+   "lyric": "分"
+  },
+  {
+   "start": 46.77,
+   "end": 47.38,
+   "midi": 70,
+   "lyric": ""
+  },
+  {
+   "start": 47.38,
+   "end": 48.41,
+   "midi": 68,
+   "lyric": ""
+  },
+  {
+   "start": 48.41,
+   "end": 48.63,
+   "midi": 68,
+   "lyric": ""
+  },
+  {
+   "start": 48.97,
+   "end": 49.31,
+   "midi": 63,
+   "lyric": "我"
+  },
+  {
+   "start": 49.31,
+   "end": 49.58,
+   "midi": 64,
+   "lyric": ""
+  },
+  {
+   "start": 49.58,
+   "end": 49.76,
+   "midi": 63,
+   "lyric": "的"
+  },
+  {
+   "start": 49.89,
+   "end": 50.25,
+   "midi": 61,
+   "lyric": "情"
+  },
+  {
+   "start": 50.25,
+   "end": 50.55,
+   "midi": 60,
+   "lyric": ""
+  },
+  {
+   "start": 50.55,
+   "end": 51.48,
+   "midi": 61,
+   "lyric": "不"
+  },
+  {
+   "start": 51.48,
+   "end": 51.61,
+   "midi": 60,
+   "lyric": "移"
+  },
+  {
+   "start": 51.61,
+   "end": 51.8,
+   "midi": 61,
+   "lyric": ""
+  },
+  {
+   "start": 51.8,
+   "end": 52.11,
+   "midi": 62,
+   "lyric": "我"
+  },
+  {
+   "start": 52.11,
+   "end": 52.32,
+   "midi": 63,
+   "lyric": "的"
+  },
+  {
+   "start": 52.32,
+   "end": 52.65,
+   "midi": 64,
+   "lyric": ""
+  },
+  {
+   "start": 52.65,
+   "end": 52.89,
+   "midi": 63,
+   "lyric": "愛"
+  },
+  {
+   "start": 52.91,
+   "end": 53.06,
+   "midi": 61,
+   "lyric": "不"
+  },
+  {
+   "start": 53.06,
+   "end": 53.36,
+   "midi": 60,
+   "lyric": "變"
+  },
+  {
+   "start": 53.36,
+   "end": 54.7,
+   "midi": 61,
+   "lyric": ""
+  },
+  {
+   "start": 54.7,
+   "end": 55.21,
+   "midi": 61,
+   "lyric": ""
+  },
+  {
+   "start": 55.22,
+   "end": 55.84,
+   "midi": 63,
+   "lyric": "月"
+  },
+  {
+   "start": 55.84,
+   "end": 56.05,
+   "midi": 65,
+   "lyric": ""
+  },
+  {
+   "start": 56.06,
+   "end": 56.3,
+   "midi": 65,
+   "lyric": "亮"
+  },
+  {
+   "start": 56.3,
+   "end": 56.96,
+   "midi": 63,
+   "lyric": ""
+  },
+  {
+   "start": 56.96,
+   "end": 57.12,
+   "midi": 60,
+   "lyric": ""
+  },
+  {
+   "start": 57.12,
+   "end": 57.7,
+   "midi": 58,
+   "lyric": "代"
+  },
+  {
+   "start": 57.71,
+   "end": 57.88,
+   "midi": 60,
+   "lyric": "表"
+  },
+  {
+   "start": 57.88,
+   "end": 58.23,
+   "midi": 60,
+   "lyric": ""
+  },
+  {
+   "start": 58.23,
+   "end": 58.6,
+   "midi": 61,
+   "lyric": "我"
+  },
+  {
+   "start": 58.6,
+   "end": 58.76,
+   "midi": 62,
+   "lyric": "的"
+  },
+  {
+   "start": 58.76,
+   "end": 58.97,
+   "midi": 63,
+   "lyric": ""
+  },
+  {
+   "start": 59.11,
+   "end": 59.37,
+   "midi": 63,
+   "lyric": "心"
+  },
+  {
+   "start": 59.37,
+   "end": 59.55,
+   "midi": 61,
+   "lyric": ""
+  },
+  {
+   "start": 59.55,
+   "end": 59.9,
+   "midi": 60,
+   "lyric": ""
+  },
+  {
+   "start": 59.9,
+   "end": 60.32,
+   "midi": 61,
+   "lyric": ""
+  },
+  {
+   "start": 60.32,
+   "end": 60.67,
+   "midi": 62,
+   "lyric": ""
+  },
+  {
+   "start": 61.38,
+   "end": 61.67,
+   "midi": 65,
+   "lyric": "輕"
+  },
+  {
+   "start": 61.67,
+   "end": 62.12,
+   "midi": 67,
+   "lyric": ""
+  },
+  {
+   "start": 62.12,
+   "end": 62.65,
+   "midi": 65,
+   "lyric": ""
+  },
+  {
+   "start": 62.65,
+   "end": 62.92,
+   "midi": 64,
+   "lyric": "輕"
+  },
+  {
+   "start": 62.92,
+   "end": 63.25,
+   "midi": 65,
+   "lyric": ""
+  },
+  {
+   "start": 63.25,
+   "end": 63.41,
+   "midi": 64,
+   "lyric": ""
+  },
+  {
+   "start": 63.41,
+   "end": 63.6,
+   "midi": 63,
+   "lyric": "的"
+  },
+  {
+   "start": 63.6,
+   "end": 63.91,
+   "midi": 60,
+   "lyric": ""
+  },
+  {
+   "start": 63.91,
+   "end": 64.37,
+   "midi": 61,
+   "lyric": ""
+  },
+  {
+   "start": 64.4,
+   "end": 64.57,
+   "midi": 68,
+   "lyric": "一"
+  },
+  {
+   "start": 64.57,
+   "end": 64.77,
+   "midi": 67,
+   "lyric": ""
+  },
+  {
+   "start": 64.77,
+   "end": 64.89,
+   "midi": 66,
+   "lyric": ""
+  },
+  {
+   "start": 64.89,
+   "end": 65.09,
+   "midi": 64,
+   "lyric": ""
+  },
+  {
+   "start": 65.09,
+   "end": 65.44,
+   "midi": 59,
+   "lyric": "個"
+  },
+  {
+   "start": 65.44,
+   "end": 66.47,
+   "midi": 60,
+   "lyric": ""
+  },
+  {
+   "start": 66.47,
+   "end": 66.75,
+   "midi": 59,
+   "lyric": ""
+  },
+  {
+   "start": 66.75,
+   "end": 66.88,
+   "midi": 60,
+   "lyric": "吻"
+  },
+  {
+   "start": 67.48,
+   "end": 68.09,
+   "midi": 58,
+   "lyric": "已經"
+  },
+  {
+   "start": 68.09,
+   "end": 68.33,
+   "midi": 60,
+   "lyric": ""
+  },
+  {
+   "start": 68.33,
+   "end": 68.48,
+   "midi": 58,
+   "lyric": ""
+  },
+  {
+   "start": 68.48,
+   "end": 68.81,
+   "midi": 57,
+   "lyric": ""
+  },
+  {
+   "start": 68.81,
+   "end": 69.0,
+   "midi": 57,
+   "lyric": "打"
+  },
+  {
+   "start": 69.0,
+   "end": 69.67,
+   "midi": 58,
+   "lyric": ""
+  },
+  {
+   "start": 69.67,
+   "end": 69.85,
+   "midi": 60,
+   "lyric": "動"
+  },
+  {
+   "start": 69.85,
+   "end": 70.02,
+   "midi": 59,
+   "lyric": "我"
+  },
+  {
+   "start": 70.02,
+   "end": 70.59,
+   "midi": 58,
+   "lyric": ""
+  },
+  {
+   "start": 70.59,
+   "end": 70.8,
+   "midi": 57,
+   "lyric": "的"
+  },
+  {
+   "start": 70.8,
+   "end": 71.26,
+   "midi": 56,
+   "lyric": ""
+  },
+  {
+   "start": 71.43,
+   "end": 71.65,
+   "midi": 63,
+   "lyric": "心"
+  },
+  {
+   "start": 71.65,
+   "end": 71.99,
+   "midi": 64,
+   "lyric": ""
+  },
+  {
+   "start": 71.99,
+   "end": 72.12,
+   "midi": 65,
+   "lyric": ""
+  },
+  {
+   "start": 72.12,
+   "end": 72.75,
+   "midi": 64,
+   "lyric": ""
+  },
+  {
+   "start": 72.75,
+   "end": 73.13,
+   "midi": 64,
+   "lyric": ""
+  },
+  {
+   "start": 73.75,
+   "end": 74.07,
+   "midi": 68,
+   "lyric": "深"
+  },
+  {
+   "start": 74.07,
+   "end": 74.25,
+   "midi": 67,
+   "lyric": ""
+  },
+  {
+   "start": 74.43,
+   "end": 74.8,
+   "midi": 65,
+   "lyric": "深"
+  },
+  {
+   "start": 74.8,
+   "end": 75.26,
+   "midi": 64,
+   "lyric": ""
+  },
+  {
+   "start": 75.26,
+   "end": 75.57,
+   "midi": 65,
+   "lyric": ""
+  },
+  {
+   "start": 75.57,
+   "end": 75.75,
+   "midi": 64,
+   "lyric": "的"
+  },
+  {
+   "start": 75.75,
+   "end": 75.93,
+   "midi": 63,
+   "lyric": ""
+  },
+  {
+   "start": 75.93,
+   "end": 76.73,
+   "midi": 61,
+   "lyric": ""
+  },
+  {
+   "start": 76.76,
+   "end": 77.05,
+   "midi": 68,
+   "lyric": "一"
+  },
+  {
+   "start": 77.05,
+   "end": 77.18,
+   "midi": 67,
+   "lyric": ""
+  },
+  {
+   "start": 77.18,
+   "end": 77.31,
+   "midi": 65,
+   "lyric": ""
+  },
+  {
+   "start": 77.31,
+   "end": 77.43,
+   "midi": 64,
+   "lyric": "段"
+  },
+  {
+   "start": 77.57,
+   "end": 77.72,
+   "midi": 60,
+   "lyric": ""
+  },
+  {
+   "start": 77.72,
+   "end": 77.99,
+   "midi": 60,
+   "lyric": ""
+  },
+  {
+   "start": 77.99,
+   "end": 78.31,
+   "midi": 59,
+   "lyric": ""
+  },
+  {
+   "start": 78.31,
+   "end": 78.76,
+   "midi": 60,
+   "lyric": "情"
+  },
+  {
+   "start": 78.76,
+   "end": 79.05,
+   "midi": 61,
+   "lyric": ""
+  },
+  {
+   "start": 79.83,
+   "end": 80.22,
+   "midi": 58,
+   "lyric": "教"
+  },
+  {
+   "start": 80.22,
+   "end": 81.0,
+   "midi": 60,
+   "lyric": "我"
+  },
+  {
+   "start": 81.0,
+   "end": 81.32,
+   "midi": 61,
+   "lyric": "思"
+  },
+  {
+   "start": 81.32,
+   "end": 81.78,
+   "midi": 60,
+   "lyric": "念"
+  },
+  {
+   "start": 81.78,
+   "end": 82.9,
+   "midi": 61,
+   "lyric": ""
+  },
+  {
+   "start": 82.9,
+   "end": 83.28,
+   "midi": 63,
+   "lyric": "到"
+  },
+  {
+   "start": 83.28,
+   "end": 83.52,
+   "midi": 65,
+   "lyric": "如"
+  },
+  {
+   "start": 83.52,
+   "end": 83.88,
+   "midi": 63,
+   "lyric": ""
+  },
+  {
+   "start": 83.88,
+   "end": 84.58,
+   "midi": 64,
+   "lyric": "今"
+  },
+  {
+   "start": 84.58,
+   "end": 85.12,
+   "midi": 63,
+   "lyric": ""
+  },
+  {
+   "start": 86.27,
+   "end": 86.73,
+   "midi": 56,
+   "lyric": "你"
+  },
+  {
+   "start": 86.73,
+   "end": 86.86,
+   "midi": 57,
+   "lyric": "問"
+  },
+  {
+   "start": 86.86,
+   "end": 87.01,
+   "midi": 59,
+   "lyric": "我"
+  },
+  {
+   "start": 87.01,
+   "end": 87.86,
+   "midi": 61,
+   "lyric": "愛"
+  },
+  {
+   "start": 87.86,
+   "end": 88.57,
+   "midi": 65,
+   "lyric": "你"
+  },
+  {
+   "start": 88.57,
+   "end": 89.12,
+   "midi": 68,
+   "lyric": ""
+  },
+  {
+   "start": 89.12,
+   "end": 89.33,
+   "midi": 67,
+   "lyric": "有"
+  },
+  {
+   "start": 89.33,
+   "end": 89.71,
+   "midi": 61,
+   "lyric": ""
+  },
+  {
+   "start": 89.71,
+   "end": 90.92,
+   "midi": 60,
+   "lyric": ""
+  },
+  {
+   "start": 90.95,
+   "end": 91.22,
+   "midi": 65,
+   "lyric": "多"
+  },
+  {
+   "start": 91.36,
+   "end": 91.93,
+   "midi": 68,
+   "lyric": "深"
+  },
+  {
+   "start": 91.93,
+   "end": 92.22,
+   "midi": 69,
+   "lyric": ""
+  },
+  {
+   "start": 92.46,
+   "end": 93.25,
+   "midi": 68,
+   "lyric": "我"
+  },
+  {
+   "start": 93.25,
+   "end": 93.58,
+   "midi": 69,
+   "lyric": "愛"
+  },
+  {
+   "start": 93.58,
+   "end": 94.02,
+   "midi": 70,
+   "lyric": "你"
+  },
+  {
+   "start": 94.02,
+   "end": 94.74,
+   "midi": 72,
+   "lyric": "有"
+  },
+  {
+   "start": 94.74,
+   "end": 95.25,
+   "midi": 73,
+   "lyric": "幾"
+  },
+  {
+   "start": 95.25,
+   "end": 95.57,
+   "midi": 72,
+   "lyric": ""
+  },
+  {
+   "start": 95.59,
+   "end": 96.48,
+   "midi": 70,
+   "lyric": "分"
+  },
+  {
+   "start": 96.48,
+   "end": 97.58,
+   "midi": 68,
+   "lyric": ""
+  },
+  {
+   "start": 97.58,
+   "end": 97.86,
+   "midi": 67,
+   "lyric": ""
+  },
+  {
+   "start": 98.19,
+   "end": 98.42,
+   "midi": 64,
+   "lyric": "你"
+  },
+  {
+   "start": 98.42,
+   "end": 98.94,
+   "midi": 64,
+   "lyric": "去"
+  },
+  {
+   "start": 99.04,
+   "end": 99.47,
+   "midi": 61,
+   "lyric": "想"
+  },
+  {
+   "start": 99.47,
+   "end": 99.94,
+   "midi": 62,
+   "lyric": "一"
+  },
+  {
+   "start": 99.94,
+   "end": 101.08,
+   "midi": 61,
+   "lyric": "想"
+  },
+  {
+   "start": 101.29,
+   "end": 101.45,
+   "midi": 63,
+   "lyric": "你"
+  },
+  {
+   "start": 101.45,
+   "end": 101.84,
+   "midi": 64,
+   "lyric": "去"
+  },
+  {
+   "start": 101.84,
+   "end": 102.12,
+   "midi": 63,
+   "lyric": "看"
+  },
+  {
+   "start": 102.12,
+   "end": 102.5,
+   "midi": 61,
+   "lyric": "一"
+  },
+  {
+   "start": 102.5,
+   "end": 103.83,
+   "midi": 61,
+   "lyric": ""
+  },
+  {
+   "start": 103.83,
+   "end": 104.38,
+   "midi": 61,
+   "lyric": "看"
+  },
+  {
+   "start": 104.38,
+   "end": 104.94,
+   "midi": 63,
+   "lyric": "月"
+  },
+  {
+   "start": 104.94,
+   "end": 105.47,
+   "midi": 65,
+   "lyric": ""
+  },
+  {
+   "start": 105.47,
+   "end": 106.18,
+   "midi": 63,
+   "lyric": "亮"
+  },
+  {
+   "start": 106.18,
+   "end": 106.34,
+   "midi": 60,
+   "lyric": "代"
+  },
+  {
+   "start": 106.34,
+   "end": 106.89,
+   "midi": 58,
+   "lyric": "表"
+  },
+  {
+   "start": 106.89,
+   "end": 107.45,
+   "midi": 60,
+   "lyric": "我"
+  },
+  {
+   "start": 107.45,
+   "end": 107.82,
+   "midi": 61,
+   "lyric": "的"
+  },
+  {
+   "start": 107.82,
+   "end": 108.07,
+   "midi": 63,
+   "lyric": ""
+  },
+  {
+   "start": 108.25,
+   "end": 108.79,
+   "midi": 61,
+   "lyric": "心"
+  },
+  {
+   "start": 108.79,
+   "end": 109.65,
+   "midi": 61,
+   "lyric": ""
+  },
+  {
+   "start": 109.65,
+   "end": 110.18,
+   "midi": 61,
+   "lyric": ""
+  },
+  {
+   "start": 110.18,
+   "end": 110.34,
+   "midi": 61,
+   "lyric": ""
+  },
+  {
+   "start": 110.34,
+   "end": 110.49,
+   "midi": 60,
+   "lyric": ""
+  },
+  {
+   "start": 134.17,
+   "end": 134.4,
+   "midi": 68,
+   "lyric": ""
+  },
+  {
+   "start": 135.05,
+   "end": 135.41,
+   "midi": 65,
+   "lyric": "輕"
+  },
+  {
+   "start": 135.41,
+   "end": 135.79,
+   "midi": 68,
+   "lyric": ""
+  },
+  {
+   "start": 135.84,
+   "end": 136.22,
+   "midi": 65,
+   "lyric": "輕"
+  },
+  {
+   "start": 136.22,
+   "end": 136.46,
+   "midi": 64,
+   "lyric": ""
+  },
+  {
+   "start": 136.46,
+   "end": 136.98,
+   "midi": 65,
+   "lyric": ""
+  },
+  {
+   "start": 136.98,
+   "end": 137.17,
+   "midi": 64,
+   "lyric": "的"
+  },
+  {
+   "start": 137.17,
+   "end": 137.32,
+   "midi": 63,
+   "lyric": ""
+  },
+  {
+   "start": 137.32,
+   "end": 137.53,
+   "midi": 61,
+   "lyric": "一"
+  },
+  {
+   "start": 137.53,
+   "end": 137.79,
+   "midi": 60,
+   "lyric": ""
+  },
+  {
+   "start": 137.79,
+   "end": 138.1,
+   "midi": 61,
+   "lyric": ""
+  },
+  {
+   "start": 138.13,
+   "end": 138.34,
+   "midi": 68,
+   "lyric": "個"
+  },
+  {
+   "start": 138.34,
+   "end": 138.53,
+   "midi": 67,
+   "lyric": ""
+  },
+  {
+   "start": 138.53,
+   "end": 138.76,
+   "midi": 64,
+   "lyric": ""
+  },
+  {
+   "start": 138.76,
+   "end": 139.6,
+   "midi": 60,
+   "lyric": ""
+  },
+  {
+   "start": 139.6,
+   "end": 140.47,
+   "midi": 60,
+   "lyric": "吻"
+  },
+  {
+   "start": 140.47,
+   "end": 140.68,
+   "midi": 61,
+   "lyric": ""
+  },
+  {
+   "start": 141.01,
+   "end": 141.41,
+   "midi": 58,
+   "lyric": "已"
+  },
+  {
+   "start": 141.41,
+   "end": 141.63,
+   "midi": 59,
+   "lyric": "經"
+  },
+  {
+   "start": 141.63,
+   "end": 141.82,
+   "midi": 60,
+   "lyric": "打"
+  },
+  {
+   "start": 141.82,
+   "end": 142.02,
+   "midi": 58,
+   "lyric": "動"
+  },
+  {
+   "start": 142.02,
+   "end": 142.24,
+   "midi": 57,
+   "lyric": ""
+  },
+  {
+   "start": 142.24,
+   "end": 142.54,
+   "midi": 57,
+   "lyric": ""
+  },
+  {
+   "start": 142.54,
+   "end": 143.17,
+   "midi": 58,
+   "lyric": "我"
+  },
+  {
+   "start": 143.17,
+   "end": 143.53,
+   "midi": 60,
+   "lyric": ""
+  },
+  {
+   "start": 143.53,
+   "end": 143.93,
+   "midi": 58,
+   "lyric": ""
+  },
+  {
+   "start": 143.93,
+   "end": 144.74,
+   "midi": 57,
+   "lyric": ""
+  },
+  {
+   "start": 144.9,
+   "end": 145.47,
+   "midi": 64,
+   "lyric": "的"
+  },
+  {
+   "start": 145.47,
+   "end": 146.37,
+   "midi": 64,
+   "lyric": "心"
+  },
+  {
+   "start": 147.21,
+   "end": 147.62,
+   "midi": 68,
+   "lyric": "深"
+  },
+  {
+   "start": 147.62,
+   "end": 147.76,
+   "midi": 66,
+   "lyric": ""
+  },
+  {
+   "start": 147.91,
+   "end": 149.0,
+   "midi": 65,
+   "lyric": "深"
+  },
+  {
+   "start": 149.0,
+   "end": 149.22,
+   "midi": 64,
+   "lyric": "的"
+  },
+  {
+   "start": 149.22,
+   "end": 149.34,
+   "midi": 63,
+   "lyric": ""
+  },
+  {
+   "start": 149.34,
+   "end": 149.9,
+   "midi": 61,
+   "lyric": ""
+  },
+  {
+   "start": 149.9,
+   "end": 150.17,
+   "midi": 61,
+   "lyric": ""
+  },
+  {
+   "start": 150.21,
+   "end": 150.59,
+   "midi": 67,
+   "lyric": "一"
+  },
+  {
+   "start": 150.59,
+   "end": 150.95,
+   "midi": 65,
+   "lyric": ""
+  },
+  {
+   "start": 150.98,
+   "end": 151.36,
+   "midi": 61,
+   "lyric": "段"
+  },
+  {
+   "start": 151.36,
+   "end": 151.8,
+   "midi": 60,
+   "lyric": ""
+  },
+  {
+   "start": 151.8,
+   "end": 152.14,
+   "midi": 59,
+   "lyric": ""
+  },
+  {
+   "start": 152.14,
+   "end": 152.56,
+   "midi": 60,
+   "lyric": ""
+  },
+  {
+   "start": 153.05,
+   "end": 153.66,
+   "midi": 58,
+   "lyric": "情"
+  },
+  {
+   "start": 153.66,
+   "end": 153.99,
+   "midi": 60,
+   "lyric": "教"
+  },
+  {
+   "start": 154.04,
+   "end": 154.41,
+   "midi": 60,
+   "lyric": "我"
+  },
+  {
+   "start": 154.41,
+   "end": 154.7,
+   "midi": 61,
+   "lyric": ""
+  },
+  {
+   "start": 154.7,
+   "end": 154.96,
+   "midi": 60,
+   "lyric": "思"
+  },
+  {
+   "start": 154.96,
+   "end": 155.97,
+   "midi": 61,
+   "lyric": "念"
+  },
+  {
+   "start": 155.97,
+   "end": 156.31,
+   "midi": 62,
+   "lyric": "到"
+  },
+  {
+   "start": 156.31,
+   "end": 156.73,
+   "midi": 63,
+   "lyric": "如"
+  },
+  {
+   "start": 156.73,
+   "end": 157.14,
+   "midi": 65,
+   "lyric": ""
+  },
+  {
+   "start": 157.14,
+   "end": 159.11,
+   "midi": 63,
+   "lyric": "今"
+  },
+  {
+   "start": 159.66,
+   "end": 160.11,
+   "midi": 56,
+   "lyric": "你"
+  },
+  {
+   "start": 160.11,
+   "end": 160.25,
+   "midi": 58,
+   "lyric": "問"
+  },
+  {
+   "start": 160.25,
+   "end": 160.38,
+   "midi": 59,
+   "lyric": "我"
+  },
+  {
+   "start": 160.38,
+   "end": 160.78,
+   "midi": 60,
+   "lyric": ""
+  },
+  {
+   "start": 160.78,
+   "end": 160.97,
+   "midi": 61,
+   "lyric": ""
+  },
+  {
+   "start": 160.97,
+   "end": 161.3,
+   "midi": 62,
+   "lyric": ""
+  },
+  {
+   "start": 161.31,
+   "end": 161.95,
+   "midi": 65,
+   "lyric": "愛"
+  },
+  {
+   "start": 161.95,
+   "end": 162.11,
+   "midi": 67,
+   "lyric": "你"
+  },
+  {
+   "start": 162.11,
+   "end": 162.54,
+   "midi": 68,
+   "lyric": ""
+  },
+  {
+   "start": 162.54,
+   "end": 162.72,
+   "midi": 66,
+   "lyric": "有"
+  },
+  {
+   "start": 162.72,
+   "end": 163.15,
+   "midi": 61,
+   "lyric": ""
+  },
+  {
+   "start": 163.15,
+   "end": 164.19,
+   "midi": 60,
+   "lyric": "多"
+  },
+  {
+   "start": 164.19,
+   "end": 164.34,
+   "midi": 61,
+   "lyric": ""
+  },
+  {
+   "start": 164.36,
+   "end": 164.6,
+   "midi": 65,
+   "lyric": "深"
+  },
+  {
+   "start": 164.6,
+   "end": 164.78,
+   "midi": 67,
+   "lyric": ""
+  },
+  {
+   "start": 164.78,
+   "end": 164.92,
+   "midi": 68,
+   "lyric": ""
+  },
+  {
+   "start": 164.92,
+   "end": 165.04,
+   "midi": 67,
+   "lyric": ""
+  },
+  {
+   "start": 165.04,
+   "end": 166.54,
+   "midi": 68,
+   "lyric": ""
+  },
+  {
+   "start": 166.54,
+   "end": 166.9,
+   "midi": 69,
+   "lyric": "我"
+  },
+  {
+   "start": 166.9,
+   "end": 167.35,
+   "midi": 70,
+   "lyric": ""
+  },
+  {
+   "start": 167.35,
+   "end": 168.09,
+   "midi": 72,
+   "lyric": "愛"
+  },
+  {
+   "start": 168.09,
+   "end": 168.58,
+   "midi": 73,
+   "lyric": ""
+  },
+  {
+   "start": 168.58,
+   "end": 168.93,
+   "midi": 72,
+   "lyric": ""
+  },
+  {
+   "start": 168.94,
+   "end": 169.06,
+   "midi": 70,
+   "lyric": "你"
+  },
+  {
+   "start": 169.06,
+   "end": 169.2,
+   "midi": 71,
+   "lyric": ""
+  },
+  {
+   "start": 169.2,
+   "end": 169.84,
+   "midi": 70,
+   "lyric": "有"
+  },
+  {
+   "start": 169.84,
+   "end": 170.92,
+   "midi": 68,
+   "lyric": "幾"
+  },
+  {
+   "start": 170.92,
+   "end": 171.15,
+   "midi": 67,
+   "lyric": "分"
+  },
+  {
+   "start": 171.58,
+   "end": 171.78,
+   "midi": 63,
+   "lyric": "你"
+  },
+  {
+   "start": 171.78,
+   "end": 172.18,
+   "midi": 64,
+   "lyric": ""
+  },
+  {
+   "start": 172.18,
+   "end": 172.44,
+   "midi": 63,
+   "lyric": "去"
+  },
+  {
+   "start": 172.44,
+   "end": 172.61,
+   "midi": 61,
+   "lyric": ""
+  },
+  {
+   "start": 172.61,
+   "end": 172.89,
+   "midi": 60,
+   "lyric": "想"
+  },
+  {
+   "start": 172.89,
+   "end": 173.01,
+   "midi": 61,
+   "lyric": "一"
+  },
+  {
+   "start": 173.01,
+   "end": 173.3,
+   "midi": 61,
+   "lyric": ""
+  },
+  {
+   "start": 173.3,
+   "end": 174.26,
+   "midi": 61,
+   "lyric": "想"
+  },
+  {
+   "start": 174.68,
+   "end": 175.13,
+   "midi": 63,
+   "lyric": "你"
+  },
+  {
+   "start": 175.13,
+   "end": 175.37,
+   "midi": 64,
+   "lyric": "去"
+  },
+  {
+   "start": 175.37,
+   "end": 175.49,
+   "midi": 63,
+   "lyric": "看"
+  },
+  {
+   "start": 175.49,
+   "end": 175.79,
+   "midi": 61,
+   "lyric": "一"
+  },
+  {
+   "start": 175.79,
+   "end": 176.12,
+   "midi": 60,
+   "lyric": ""
+  },
+  {
+   "start": 176.12,
+   "end": 177.7,
+   "midi": 61,
+   "lyric": "看"
+  },
+  {
+   "start": 177.76,
+   "end": 178.32,
+   "midi": 63,
+   "lyric": "月"
+  },
+  {
+   "start": 178.32,
+   "end": 178.59,
+   "midi": 65,
+   "lyric": ""
+  },
+  {
+   "start": 178.6,
+   "end": 178.84,
+   "midi": 65,
+   "lyric": "亮"
+  },
+  {
+   "start": 178.84,
+   "end": 179.37,
+   "midi": 63,
+   "lyric": "代"
+  },
+  {
+   "start": 179.37,
+   "end": 179.53,
+   "midi": 62,
+   "lyric": "表"
+  },
+  {
+   "start": 179.53,
+   "end": 179.68,
+   "midi": 60,
+   "lyric": ""
+  },
+  {
+   "start": 179.68,
+   "end": 180.27,
+   "midi": 58,
+   "lyric": "我"
+  },
+  {
+   "start": 180.27,
+   "end": 180.8,
+   "midi": 60,
+   "lyric": ""
+  },
+  {
+   "start": 180.8,
+   "end": 181.18,
+   "midi": 61,
+   "lyric": "的"
+  },
+  {
+   "start": 181.18,
+   "end": 181.49,
+   "midi": 63,
+   "lyric": ""
+  },
+  {
+   "start": 181.49,
+   "end": 181.89,
+   "midi": 62,
+   "lyric": ""
+  },
+  {
+   "start": 181.89,
+   "end": 182.1,
+   "midi": 61,
+   "lyric": ""
+  },
+  {
+   "start": 182.1,
+   "end": 182.75,
+   "midi": 60,
+   "lyric": ""
+  },
+  {
+   "start": 182.75,
+   "end": 183.34,
+   "midi": 61,
+   "lyric": "心"
+  },
+  {
+   "start": 183.63,
+   "end": 184.01,
+   "midi": 63,
+   "lyric": "你"
+  },
+  {
+   "start": 184.01,
+   "end": 184.65,
+   "midi": 64,
+   "lyric": "去"
+  },
+  {
+   "start": 184.65,
+   "end": 185.89,
+   "midi": 61,
+   "lyric": "想"
+  },
+  {
+   "start": 185.89,
+   "end": 186.05,
+   "midi": 62,
+   "lyric": "一"
+  },
+  {
+   "start": 186.05,
+   "end": 186.87,
+   "midi": 61,
+   "lyric": "想"
+  },
+  {
+   "start": 186.87,
+   "end": 187.11,
+   "midi": 63,
+   "lyric": "你"
+  },
+  {
+   "start": 187.11,
+   "end": 187.44,
+   "midi": 64,
+   "lyric": "去"
+  },
+  {
+   "start": 187.44,
+   "end": 187.68,
+   "midi": 63,
+   "lyric": "看"
+  },
+  {
+   "start": 187.68,
+   "end": 187.81,
+   "midi": 62,
+   "lyric": "一"
+  },
+  {
+   "start": 187.81,
+   "end": 188.11,
+   "midi": 60,
+   "lyric": ""
+  },
+  {
+   "start": 188.11,
+   "end": 189.91,
+   "midi": 61,
+   "lyric": "看"
+  },
+  {
+   "start": 189.92,
+   "end": 190.51,
+   "midi": 63,
+   "lyric": "月"
+  },
+  {
+   "start": 190.51,
+   "end": 191.07,
+   "midi": 65,
+   "lyric": ""
+  },
+  {
+   "start": 191.07,
+   "end": 191.4,
+   "midi": 63,
+   "lyric": ""
+  },
+  {
+   "start": 191.4,
+   "end": 191.71,
+   "midi": 62,
+   "lyric": "亮"
+  },
+  {
+   "start": 191.71,
+   "end": 191.89,
+   "midi": 59,
+   "lyric": ""
+  },
+  {
+   "start": 191.89,
+   "end": 192.1,
+   "midi": 57,
+   "lyric": ""
+  },
+  {
+   "start": 192.1,
+   "end": 192.44,
+   "midi": 58,
+   "lyric": "代"
+  },
+  {
+   "start": 192.44,
+   "end": 192.98,
+   "midi": 60,
+   "lyric": ""
+  },
+  {
+   "start": 192.98,
+   "end": 193.37,
+   "midi": 61,
+   "lyric": "表"
+  },
+  {
+   "start": 193.37,
+   "end": 193.58,
+   "midi": 63,
+   "lyric": ""
+  },
+  {
+   "start": 193.58,
+   "end": 193.8,
+   "midi": 64,
+   "lyric": "我"
+  },
+  {
+   "start": 193.8,
+   "end": 194.01,
+   "midi": 63,
+   "lyric": ""
+  },
+  {
+   "start": 194.01,
+   "end": 194.42,
+   "midi": 61,
+   "lyric": ""
+  },
+  {
+   "start": 194.42,
+   "end": 194.78,
+   "midi": 60,
+   "lyric": ""
+  },
+  {
+   "start": 194.78,
+   "end": 194.93,
+   "midi": 61,
+   "lyric": "的"
+  },
+  {
+   "start": 194.93,
+   "end": 195.19,
+   "midi": 61,
+   "lyric": ""
+  },
+  {
+   "start": 195.19,
+   "end": 195.36,
+   "midi": 60,
+   "lyric": ""
+  },
+  {
+   "start": 195.36,
+   "end": 195.59,
+   "midi": 60,
+   "lyric": "心"
+  },
+  {
+   "start": 195.59,
+   "end": 195.72,
+   "midi": 61,
+   "lyric": ""
+  },
+  {
+   "start": 195.72,
+   "end": 196.32,
+   "midi": 60,
+   "lyric": ""
+  },
+  {
+   "start": 196.32,
+   "end": 196.77,
+   "midi": 61,
+   "lyric": ""
+  },
+  {
+   "start": 197.18,
+   "end": 197.44,
+   "midi": 58,
+   "lyric": ""
+  }
+ ]
+}
