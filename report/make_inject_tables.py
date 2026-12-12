@@ -41,5 +41,5 @@ def table(song, level):
         out.append(f"| {lab} | {size} {unit} | {sign(int(r.d_overall))} | " + " | ".join(cells) + f" | {verdict} |")
     return "\n".join(out)
 
-for song, level in [(a, b) for b in ("trace", "audio") for a in ("song6", "song2")]:
+for song, level in [(a, b) for b in ("trace", "audio") for a in ("song6_full", "song6", "song2")]:
     print(f"<!-- {song} {level} -->"); print(table(song, level)); print()
