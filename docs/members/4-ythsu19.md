@@ -23,10 +23,13 @@
 - 修改 F：驗證中文標籤、留空與舊版請求（`38e6aaf`）。
 - 結果頁提供五項分數、演唱建議與逐音符命中、偏離、未判定。簡單模式容許 ±100 cent，困難模式容許 ±50 cent。[PR #11](https://github.com/pkboie/smart-karaoke/pull/11)
 - 11/28 前端分頁已合入 `master`（`b4ee91a`）。按「結束並評分」或伴奏播完後會跳到結果頁。「再唱一次」回選歌頁，保留難度與延遲補償。歌詞顯示整句並預告下一句，正式曲優先使用 `lyrics_timing.json`。[PR #27](https://github.com/pkboie/smart-karaoke/pull/27)
+- 11/28 統一選歌、演唱與結果頁的視覺，並調整全螢幕演唱版面。[PR #30](https://github.com/pkboie/smart-karaoke/pull/30)
+- 11/28 結果頁新增總分與四項分數雷達圖。[PR #33](https://github.com/pkboie/smart-karaoke/pull/33)
 - 已用小星星的實唱紀錄驗證瀏覽器評分及標籤存檔，且回放時確認會用規則式評分。另用模擬麥克風驗證手動結束、伴奏自然播完、結果頁重整、重唱換歌及整句切換。
 - 兩首正式 Demo 曲的伴奏皆可讀，已用模擬音高驗證簡單及困難模式都能回傳分數、逐音符結果及存下標籤。規則式模擬演唱回歸結果為正常 95、拖拍 71、偏高半音 55、亂唱 21。
 - 12/12 在 `offline/make_song.py` 新增 `--lrc`，依歌詞時間戳與偏移量產生 `lyrics_timing.json`，並支援將非 WAV 的伴奏轉成 WAV。README 補上國旗歌匯入指令，已合入 `master`。[PR #60](https://github.com/pkboie/smart-karaoke/pull/60)
 - 本機選歌 API 可列出國旗歌。已確認歌曲資料有 99 個音符和 10 行逐句歌詞。LRC 匯入測試通過，模擬演唱回歸分數為正常 97、拖拍 76、偏高半音 57、亂唱 20。
+- 已驗證國旗歌評分紀錄可在本機存檔。確認 8 筆 trace，其中 6 筆於 12/12 產生，8 筆皆無演唱標籤。
 
 ## 卡住／需要別人
 
