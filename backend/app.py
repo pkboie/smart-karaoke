@@ -103,4 +103,14 @@ def score_trace(trace: Trace):
 
 SONGS.mkdir(parents=True, exist_ok=True)
 app.mount("/songs", StaticFiles(directory=SONGS), name="songs")
-app.mount("/", StaticFiles(directory=ROOT / "frontend", html=True), name="frontend")
+class NoCacheStaticFiles(StaticFiles):
+    """網頁檔加上 Cache-Control: no-cache：瀏覽器每次都會用 ETag 回來確認，
+    檔案沒改只回 304（不重傳），有改就拿新版，不會沿用舊的 HTML／JS。"""
+
+    def file_response(self, *args, **kwargs):
+        response = super().file_response(*args, **kwargs)
+        response.headers["Cache-Control"] = "no-cache"
+        return response
+
+
+app.mount("/", NoCacheStaticFiles(directory=ROOT / "frontend", html=True), name="frontend")
