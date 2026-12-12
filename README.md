@@ -69,6 +69,13 @@ python offline/make_song.py 原曲.mp3 --id song1 --title "歌名" --bpm 76
 自動產生的音符**一定會有錯**（例如同音高連唱兩個字會被合併），請打開 `data/songs/song1/song.json`
 手動修正，並補上 `lyric`。網頁重新整理後就會出現在選單。
 
+已有同版本的 LRC 歌詞時，可加上 `--lrc` 產生 `lyrics_timing.json`。若人聲和伴奏已分開，
+可使用下面的指令匯入國旗歌。
+
+```powershell
+.\.venv\Scripts\python.exe offline/make_song.py vocals.wav --no-demucs --accompaniment accompaniment.wav --id national_flag_anthem --title "中華民國國旗歌" --lrc "國旗歌.lrc"
+```
+
 ## 各負責人的第一步
 
 | # | 負責 | 從哪裡開始 | 本週目標（11/22 前）|
