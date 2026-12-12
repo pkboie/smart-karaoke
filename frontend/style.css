@@ -99,6 +99,8 @@ canvas { width: 100%; background: var(--panel); border-radius: 12px; display: bl
 .scores meter::-webkit-meter-optimum-value { border-radius: 4px; background: #78a5f4; }
 .scores meter::-moz-meter-bar { border-radius: 4px; background: #78a5f4; }
 #tips { margin-block: 0; padding-inline-start: 1.4em; line-height: 1.8; }
+#tips .tip-aspect { list-style: none; margin-inline-start: -1.4em; margin-bottom: 6px; }
+#tips .tip-aspect ul { margin: 0; padding-inline-start: 1.4em; }
 .note-results { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
 .note-results li { display: grid; gap: 3px; min-width: 0; padding: 8px 10px; border: 1px solid #33405f; border-radius: 8px; background: var(--bg); overflow-wrap: anywhere; }
 .note-results .note-hit { border-color: #317b68; }

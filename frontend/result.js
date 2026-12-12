@@ -59,6 +59,18 @@ function drawRadar(values) {
   }
 }
 
+// cent → 半音（100 cent = 1 個半音），規則和 scoring/scorer.py 的 semitone_text 相同
+function semitoneText(cents) {
+  const c = Math.abs(cents);
+  if (c < 45) return "一點點";
+  if (c < 75) return "約半個半音";
+  return `約 ${Math.round(c / 50) / 2} 個半音`;
+}
+
+function toleranceText(cents) {
+  return cents === 50 ? "半個半音" : `${cents / 100} 個半音`;
+}
+
 function renderNotes(notes, tolerance) {
   let hits = 0;
   let misses = 0;
@@ -79,7 +91,8 @@ function renderNotes(notes, tolerance) {
       hits += 1;
     } else {
       const direction = note.cent_error > 0 ? "偏高" : "偏低";
-      status.textContent = `${direction} ${Math.round(Math.abs(note.cent_error))} cent`;
+      status.textContent = `${direction}${semitoneText(note.cent_error)}`;
+      status.title = `${Math.round(Math.abs(note.cent_error))} cent`;
       item.className = "note-miss";
       misses += 1;
     }
@@ -87,8 +100,44 @@ function renderNotes(notes, tolerance) {
     return item;
   });
   $("note-results").replaceChildren(...items);
-  $("note-counts").textContent = `±${tolerance} cent · 命中 ${hits} · 偏離 ${misses} · 未判定 ${notes.length - hits - misses}`;
+  $("note-counts").textContent = `容許誤差 ${toleranceText(tolerance)}（鋼琴相鄰兩鍵＝1 個半音）· 命中 ${hits} · 偏離 ${misses} · 未判定 ${notes.length - hits - misses}`;
   $("note-summary").hidden = !notes.length;
+}
+
+const ASPECT_LABELS = { pitch: "音準", rhythm: "節奏", contour: "旋律走向", expression: "表現力" };
+
+// 有 advice（依面向分組）就分組顯示；舊版結果只有 tips 時照舊逐條列出。
+function renderAdvice(result) {
+  const advice = result.advice;
+  if (!advice) {
+    return (result.tips ?? []).map((tip) => {
+      const item = document.createElement("li");
+      item.textContent = tip;
+      return item;
+    });
+  }
+  const items = (advice.general ?? []).map((tip) => {
+    const item = document.createElement("li");
+    item.textContent = tip;
+    return item;
+  });
+  for (const [key, label] of Object.entries(ASPECT_LABELS)) {
+    const tips = advice[key] ?? [];
+    if (!tips.length) continue;
+    const item = document.createElement("li");
+    item.className = "tip-aspect";
+    const head = document.createElement("b");
+    head.textContent = label;
+    const list = document.createElement("ul");
+    list.replaceChildren(...tips.map((tip) => {
+      const li = document.createElement("li");
+      li.textContent = tip;
+      return li;
+    }));
+    item.append(head, list);
+    items.push(item);
+  }
+  return items;
 }
 
 function loadResult() {
@@ -113,12 +162,7 @@ if (saved?.songId && saved.result) {
     return Number.isFinite(score) ? Math.min(100, Math.max(0, score)) / 100 : 0;
   });
   drawRadar(radarValues);
-  const tips = result.tips.map((tip) => {
-    const item = document.createElement("li");
-    item.textContent = tip;
-    return item;
-  });
-  $("tips").replaceChildren(...tips);
+  $("tips").replaceChildren(...renderAdvice(result));
   renderNotes(result.per_note ?? [], tolerance);
   $("result").hidden = false;
 } else {
