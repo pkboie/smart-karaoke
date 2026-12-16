@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>評分結果 · Smart Karaoke</title>
 <link rel="stylesheet" href="style.css?v=10">
-<link rel="stylesheet" href="poster.css?v=3">
+<link rel="stylesheet" href="theme.css?v=1">
 </head>
 <body>
 <header>
-  <span class="brand">Smart Karaoke</span>
+  <a class="brand" href="./"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="brand-text">Smart Karaoke</span></a>
 </header>
 
 <main class="page-width">
@@ -22,6 +22,7 @@
     </div>
     <div class="scores">
       <div class="score-overall">
+        <span id="rank" class="rank" aria-label="等級">-</span>
         <span>總分</span>
         <b id="s-overall">-</b>
         <meter id="m-overall" min="0" max="100" value="0" aria-label="總分"></meter>
@@ -34,6 +35,12 @@
         <canvas id="score-radar" width="480" height="480" aria-hidden="true"></canvas>
       </div>
     </div>
+    <ul id="live-stats" class="live-stats" hidden aria-label="演唱時的連擊統計">
+      <li class="ls-combo" style="--i:0"><b id="ls-combo">0</b><span>最大連擊</span></li>
+      <li class="ls-perfect" style="--i:1"><b id="ls-perfect">0</b><span>PERFECT</span></li>
+      <li class="ls-great" style="--i:2"><b id="ls-great">0</b><span>GREAT</span></li>
+      <li class="ls-miss" style="--i:3"><b id="ls-miss">0</b><span>MISS</span></li>
+    </ul>
     <h3>演唱建議</h3>
     <ul id="tips"></ul>
     <div id="note-summary" hidden>
@@ -44,6 +51,6 @@
   </section>
 </main>
 
-<script type="module" src="result.js?v=11"></script>
+<script type="module" src="result.js?v=12"></script>
 </body>
 </html>

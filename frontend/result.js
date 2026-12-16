@@ -1,4 +1,5 @@
 import { RESULT_KEY } from "./song-flow.js";
+import { rankOf } from "./combo.js?v=1";
 
 const $ = (id) => document.getElementById(id);
 
@@ -14,6 +15,7 @@ function drawRadar(values) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
 
+  ctx.clearRect(0, 0, canvas.width, canvas.height);   // 動畫會一直重畫，先清掉上一幀
   const center = canvas.width / 2;
   const radius = center - 12;
   const palette = getComputedStyle(canvas);
@@ -74,8 +76,9 @@ function toleranceText(cents) {
 function renderNotes(notes, tolerance) {
   let hits = 0;
   let misses = 0;
-  const items = notes.map((note) => {
+  const items = notes.map((note, i) => {
     const item = document.createElement("li");
+    item.style.setProperty("--i", Math.min(i, 60));   // 逐張浮現；超過 60 張就不再延遲，避免等太久
     const lyric = document.createElement("strong");
     const status = document.createElement("span");
     const time = document.createElement("span");
@@ -140,6 +143,46 @@ function renderAdvice(result) {
   return items;
 }
 
+// 總分從 0 跑到最終分數、雷達圖同時長出來，跑完再「蓋」上等級印章
+function revealScores(overall, radarValues) {
+  const target = Number(overall);
+  const rank = $("rank");
+  const finish = () => {
+    $("s-overall").textContent = overall;
+    $("m-overall").value = target;
+    drawRadar(radarValues);
+    rank.textContent = rankOf(target);
+    rank.dataset.rank = rank.textContent;
+    rank.classList.add("stamp");
+  };
+  if (!Number.isFinite(target) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    finish();
+    return;
+  }
+  const DURATION_MS = 1200;
+  const t0 = performance.now();
+  const step = (nowMs) => {
+    const k = Math.min(1, (nowMs - t0) / DURATION_MS);
+    const eased = 1 - (1 - k) ** 3;            // ease-out：一開始跑很快，接近終點變慢
+    if (k >= 1) { finish(); return; }
+    $("s-overall").textContent = Math.round(target * eased);
+    $("m-overall").value = target * eased;
+    drawRadar(radarValues.map((v) => v * eased));
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+// 演唱時的連擊統計（main.js 存進 sessionStorage 的 live）；舊版結果沒有這欄就不顯示
+function renderLiveStats(live) {
+  if (!live) return;
+  for (const key of ["maxCombo", "perfect", "great", "miss"]) {
+    const id = key === "maxCombo" ? "ls-combo" : `ls-${key}`;
+    $(id).textContent = live[key] ?? 0;
+  }
+  $("live-stats").hidden = false;
+}
+
 function loadResult() {
   try {
     return JSON.parse(sessionStorage.getItem(RESULT_KEY));
@@ -154,14 +197,13 @@ if (saved?.songId && saved.result) {
   $("result-song").textContent = title || songId;
   $("retry").href = `./?${new URLSearchParams({ difficulty: tolerance, latency })}`;
 
-  $("s-overall").textContent = result.overall;
-  $("m-overall").value = result.overall;
   const radarValues = RADAR_AXES.map(({ key }) => {
     const score = result[key];
     $(`s-${key}`).textContent = score ?? "-";
     return Number.isFinite(score) ? Math.min(100, Math.max(0, score)) / 100 : 0;
   });
-  drawRadar(radarValues);
+  revealScores(result.overall, radarValues);
+  renderLiveStats(saved.live);
   $("tips").replaceChildren(...renderAdvice(result));
   renderNotes(result.per_note ?? [], tolerance);
   $("result").hidden = false;
