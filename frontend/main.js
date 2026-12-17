@@ -498,23 +498,8 @@ const fxLayer = $("fx");
 const comboBox = $("combo");
 const comboNum = $("combo-num");
 const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-// canvas 的顏色從 theme.css 的 :root 變數讀，換配色只要改 CSS（變數要用 #rrggbb，mixColor 才讀得懂）
-const rootStyle = getComputedStyle(document.documentElement);
-const cssColor = (name, fallback) => rootStyle.getPropertyValue(name).trim() || fallback;
-const COLORS = {
-  pending: cssColor("--pending", "#5f7594"),
-  perfect: cssColor("--perfect", "#ffd166"),
-  great: cssColor("--great", "#4fc1c6"),
-  miss: cssColor("--miss", "#e0705a"),
-  skipped: cssColor("--skipped", "#2c3d57"),
-  now: cssColor("--accent", "#f2a83b"),
-  ink: cssColor("--ink", "#f3ead8"),
-};
-// #rrggbb + 透明度 → rgba()，畫背景格線用
-function withAlpha(hex, a) {
-  const [r, g, b] = [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16));
-  return `rgba(${r},${g},${b},${a})`;
-}
+// 和 theme.css 同一組顏色：還沒唱 = 暖灰、PERFECT = 琥珀金、GREAT = 薄荷綠、MISS = 磚紅、未判定 = 深灰、現在線 = 朱紅
+const COLORS = { pending: "#8a8279", perfect: "#f2c14e", great: "#5fc9a8", miss: "#c0675a", skipped: "#3d3832", now: "#ff5a36", ink: "#f1ece4" };
 const MAX_PARTICLES = 400;
 let particles = [];      // {x, y, vx, vy, life, maxLife, size, color}，單位是 canvas 像素、秒
 let lastFrameMs = 0;     // 上一次 draw() 的時間，用來算粒子移動的 dt
@@ -669,7 +654,7 @@ function draw() {
   // 背景：每個半音一條淡線，C（每個八度）稍亮；「現在」線左邊（已唱過）稍微變暗
   ctx.lineWidth = DPR;
   for (let m = Math.ceil(lo); m <= hi; m++) {
-    ctx.strokeStyle = withAlpha(COLORS.ink, m % 12 === 0 ? 0.12 : 0.04);
+    ctx.strokeStyle = m % 12 === 0 ? "rgba(241,236,228,0.12)" : "rgba(241,236,228,0.04)";
     const yy = Math.round(y(m)) + 0.5;
     ctx.beginPath();
     ctx.moveTo(0, yy);
