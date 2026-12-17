@@ -1,56 +1,28 @@
-/* Smart Karaoke「霓虹舞台」主題：三個頁面共用（取代 poster.css）
-   疊在 style.css 後面，只改顏色、字型、特效；版面骨架仍是 style.css。 */
+/* Smart Karaoke「錄音室」主題：三個頁面共用（取代 poster.css）
+   疊在 style.css 後面，只改顏色、字型、特效；版面骨架仍是 style.css。
+   原則：暖黑底、一個主色（朱紅）、實色不用漸層字、少用光暈；動畫保留。 */
 :root {
-  --bg: #0a0614;
-  --panel: rgb(255 255 255 / 4.5%);
-  --panel-strong: rgb(255 255 255 / 8%);
-  --line: rgb(190 170 255 / 18%);
-  --ink: #f3f0ff;
-  --muted: #a9a3c7;
-  --pink: #ff3d9a;
-  --cyan: #2de2e6;
-  --violet: #8b5cf6;
-  --gold: #ffd36b;
-  --target: var(--violet);
-  --hit: var(--cyan);
-  --miss: #ff6b81;
-  --radius: 14px;
-  --glow-pink: 0 0 18px rgb(255 61 154 / 55%);
-  --glow-cyan: 0 0 18px rgb(45 226 230 / 55%);
-  --display: "Arial Black", "Segoe UI Black", system-ui, "Noto Sans TC", sans-serif;
+  --bg: #141210;
+  --panel: #1d1a17;
+  --panel-strong: #26221e;
+  --line: #36312b;
+  --ink: #f1ece4;
+  --muted: #9b948a;
+  --accent: #ff5a36;        /* 朱紅：按鈕、現在線、連擊、印章 */
+  --accent-ink: #1a1310;    /* 朱紅底上的深色字 */
+  --perfect: #f2c14e;       /* 琥珀金 */
+  --great: #5fc9a8;         /* 薄荷綠 */
+  --miss: #c0675a;          /* 磚紅：比主色暗，MISS 不搶戲 */
+  --target: var(--accent);
+  --hit: var(--great);
+  --radius: 10px;
+  --hard-shadow: 0 3px 0 rgb(0 0 0 / 45%);
 }
 
-/* ---------- 背景：夜空光暈 + 底部透視網格（舞台地板） ---------- */
 body {
   min-height: 100vh;
   color: var(--ink);
-  background:
-    radial-gradient(ellipse 60% 45% at 80% 0%, rgb(255 61 154 / 22%), transparent 70%),
-    radial-gradient(ellipse 55% 40% at 10% 10%, rgb(139 92 246 / 25%), transparent 70%),
-    radial-gradient(ellipse 70% 40% at 50% 110%, rgb(45 226 230 / 14%), transparent 70%),
-    var(--bg);
-  background-attachment: fixed;
-}
-
-body::before {
-  content: "";
-  position: fixed;
-  inset: auto -50% 0;
-  z-index: -1;
-  height: 45vh;
-  pointer-events: none;
-  background-image:
-    linear-gradient(rgb(255 61 154 / 28%) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(139 92 246 / 26%) 1px, transparent 1px);
-  background-size: 60px 60px;
-  transform: perspective(320px) rotateX(62deg);
-  transform-origin: bottom;
-  mask-image: linear-gradient(to top, #000 10%, transparent 90%);
-  animation: grid-scroll 3s linear infinite;
-}
-
-@keyframes grid-scroll {
-  to { background-position: 0 60px, 0 0; }
+  background: var(--bg);
 }
 
 /* ---------- 頁首：品牌字 + 跳動的等化器 ---------- */
@@ -60,8 +32,7 @@ header {
   z-index: 10;
   padding: 14px max(20px, calc((100% - 1176px) / 2));
   border-bottom: 1px solid var(--line);
-  background: rgb(10 6 20 / 70%);
-  backdrop-filter: blur(10px);
+  background: var(--bg);
 }
 
 .brand {
@@ -69,33 +40,24 @@ header {
   align-items: center;
   gap: 10px;
   color: var(--ink);
-  font-family: var(--display);
-  font-size: 20px;
-  letter-spacing: 0.06em;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
   text-decoration: none;
-  text-transform: uppercase;
-}
-
-.brand-text {
-  background: linear-gradient(90deg, var(--pink), var(--violet) 50%, var(--cyan));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 0 8px rgb(255 61 154 / 45%));
 }
 
 .eq {
   display: inline-flex;
   align-items: flex-end;
   gap: 3px;
-  height: 20px;
+  height: 18px;
 }
 
 .eq i {
   width: 4px;
   height: 100%;
-  border-radius: 2px;
-  background: linear-gradient(to top, var(--pink), var(--cyan));
+  border-radius: 1px;
+  background: var(--accent);
   transform-origin: bottom;
   animation: eq-bounce 0.9s ease-in-out infinite alternate;
 }
@@ -109,11 +71,11 @@ header {
   to { transform: scaleY(1); }
 }
 
-.text-link { color: var(--cyan); }
-.text-link:hover { color: #9ff6f7; }
+.text-link { color: var(--ink); text-decoration-color: var(--accent); }
+.text-link:hover { color: var(--accent); }
 
 :is(a, button, input, summary):focus-visible {
-  outline: 2px solid var(--cyan);
+  outline: 2px solid var(--perfect);
   outline-offset: 3px;
 }
 
@@ -124,26 +86,34 @@ header {
 
 .page-heading {
   margin-bottom: 8px;
-  font-family: var(--display);
+  color: var(--ink);
   font-size: clamp(2.4rem, 6vw, 4rem);
+  font-weight: 900;
   line-height: 1.1;
-  letter-spacing: 0.04em;
-  color: #fff;
-  text-shadow: 0 0 6px rgb(255 255 255 / 60%), 0 0 22px var(--pink), 0 0 44px rgb(255 61 154 / 50%);
+  letter-spacing: 0.02em;
+}
+
+/* 標題底下一小段朱紅色粗線 */
+.page-width .page-heading::after {
+  content: "";
+  display: block;
+  width: 48px;
+  height: 5px;
+  margin-top: 14px;
+  background: var(--accent);
 }
 
 .tagline {
   margin: 0 0 clamp(24px, 4vw, 40px);
   color: var(--muted);
-  font-size: clamp(15px, 2vw, 18px);
-  letter-spacing: 0.08em;
+  font-size: clamp(15px, 2vw, 17px);
 }
 
-#msg { color: var(--gold); }
+#msg { color: var(--perfect); }
 
 /* ---------- 選歌卡片 ---------- */
 .song-list {
-  gap: clamp(12px, 2vw, 18px);
+  gap: clamp(10px, 1.6vw, 14px);
   counter-reset: song;
 }
 
@@ -155,17 +125,15 @@ header {
 
 .song-list a {
   position: relative;
-  min-height: 92px;
-  padding: 18px 20px 18px 74px;
+  min-height: 88px;
+  padding: 18px 20px 18px 70px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: linear-gradient(135deg, rgb(139 92 246 / 14%), rgb(255 61 154 / 6%));
+  background: var(--panel);
   color: var(--ink);
   font-size: 17px;
   font-weight: 700;
-  letter-spacing: 0.03em;
-  overflow: hidden;
-  transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+  transition: transform 0.18s, border-color 0.18s, background 0.18s;
 }
 
 .song-list a::before {
@@ -174,45 +142,41 @@ header {
   left: 20px;
   top: 50%;
   transform: translateY(-50%);
-  color: transparent;
-  font-family: var(--display);
-  font-size: 30px;
-  -webkit-text-stroke: 1px var(--pink);
-  opacity: 0.85;
-}
-
-/* 滑過時一道光掃過卡片 */
-.song-list a::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / 14%) 50%, transparent 65%);
-  transform: translateX(-100%);
-  transition: transform 0.6s;
-  pointer-events: none;
+  color: var(--muted);
+  font-size: 24px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  transition: color 0.18s;
 }
 
 .song-list a:hover,
 .song-list a:focus-visible {
-  border-color: var(--pink);
-  background: linear-gradient(135deg, rgb(139 92 246 / 24%), rgb(255 61 154 / 14%));
-  box-shadow: var(--glow-pink);
+  border-color: var(--accent);
+  background: var(--panel-strong);
   transform: translateY(-3px);
 }
 
-.song-list a:hover::after { transform: translateX(100%); }
+.song-list a:hover::before,
+.song-list a:focus-visible::before { color: var(--accent); }
 
 .song-list span[aria-hidden] {
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line);
   border-radius: 50%;
-  background: var(--pink);
-  color: #fff;
-  font-size: 15px;
-  box-shadow: var(--glow-pink);
+  color: var(--muted);
+  font-size: 12px;
+  transition: background 0.18s, color 0.18s, border-color 0.18s;
+}
+
+.song-list a:hover span[aria-hidden],
+.song-list a:focus-visible span[aria-hidden] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 
 @keyframes rise-in {
@@ -228,29 +192,27 @@ header {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--panel);
-  backdrop-filter: blur(6px);
 }
 
 select, input, button {
   border: 1px solid var(--line);
-  background: rgb(10 6 20 / 60%);
+  background: var(--bg);
   color: var(--ink);
 }
 
 button { background: var(--panel-strong); }
-button:not(:disabled):hover { border-color: var(--cyan); }
+button:not(:disabled):hover { border-color: var(--muted); }
 
 .difficulty label span {
   border: 1px solid var(--line);
-  background: rgb(10 6 20 / 60%);
-  transition: border-color 0.15s, box-shadow 0.15s;
+  background: var(--bg);
+  transition: border-color 0.15s, background 0.15s;
 }
 
 .difficulty input:checked + span {
-  border-color: var(--cyan);
-  background: rgb(45 226 230 / 12%);
-  color: #fff;
-  box-shadow: var(--glow-cyan);
+  border-color: var(--ink);
+  background: var(--panel-strong);
+  color: var(--ink);
 }
 
 .sing-controls :is(#start, #stop),
@@ -258,25 +220,23 @@ button:not(:disabled):hover { border-color: var(--cyan); }
   border: 0;
   border-radius: 999px;
   padding-inline: 20px;
-  background: linear-gradient(90deg, var(--pink), var(--violet));
-  color: #fff;
+  background: var(--accent);
+  color: var(--accent-ink);
   font-weight: 800;
-  letter-spacing: 0.06em;
-  box-shadow: var(--glow-pink);
-  transition: transform 0.15s, filter 0.15s;
+  box-shadow: var(--hard-shadow);
+  transition: transform 0.12s, background 0.12s;
 }
 
 .sing-controls :is(#start, #stop):not(:disabled):hover,
 .action-link:hover {
-  background: linear-gradient(90deg, var(--pink), var(--violet));
-  filter: brightness(1.15);
+  background: #ff7354;
   transform: translateY(-1px);
 }
 
-#start:not(:disabled) { animation: pulse 1.6s ease-in-out infinite; }
-
-@keyframes pulse {
-  50% { box-shadow: 0 0 28px rgb(255 61 154 / 85%); }
+.sing-controls :is(#start, #stop):not(:disabled):active,
+.action-link:active {
+  transform: translateY(2px);
+  box-shadow: none;
 }
 
 /* ---------- 演唱頁 ---------- */
@@ -286,7 +246,7 @@ button:not(:disabled):hover { border-color: var(--cyan); }
 
 .sing-page .page-heading {
   margin: 0;
-  font-size: clamp(1.5rem, 3.2vw, 2.4rem);
+  font-size: clamp(1.5rem, 3.2vw, 2.3rem);
 }
 
 .sing-controls {
@@ -308,25 +268,22 @@ button:not(:disabled):hover { border-color: var(--cyan); }
 .sing-page .lyrics {
   padding: clamp(10px, 2vh, 18px) 16px;
   margin-bottom: 10px;
-  background: linear-gradient(180deg, rgb(139 92 246 / 12%), rgb(10 6 20 / 40%));
 }
 
 #lyric {
-  color: #fff;
+  color: var(--ink);
   font-size: clamp(30px, 4.2vw, 52px);
-  text-shadow: 0 2px 8px #000;
+  font-weight: 900;
+  text-shadow: none;
 }
 
-/* 卡拉 OK 跑字：唱到的字變成粉→金漸層並放光 */
+/* 卡拉 OK 跑字：還沒唱的字是暗灰，唱到的字變琥珀金 */
 #lyric span {
-  color: rgb(243 240 255 / 38%);
-  transition: color 0.08s linear, text-shadow 0.08s linear;
+  color: #5d574f;
+  transition: color 0.08s linear;
 }
 
-#lyric span.sung {
-  color: var(--gold);
-  text-shadow: 0 0 10px rgb(255 211 107 / 70%), 0 0 26px rgb(255 61 154 / 55%), 0 2px 6px #000;
-}
+#lyric span.sung { color: var(--perfect); text-shadow: none; }
 
 #next-lyric {
   margin-top: 6px;
@@ -338,6 +295,7 @@ button:not(:disabled):hover { border-color: var(--cyan); }
 .stage {
   position: relative;
   overflow: hidden;
+  background: #171513;
 }
 
 /* canvas 絕對定位填滿舞台：main.js 會依顯示大小改 canvas 解析度，不能讓解析度反過來撐大版面 */
@@ -356,11 +314,11 @@ button:not(:disabled):hover { border-color: var(--cyan); }
 .stage.shake { animation: stage-shake 0.45s ease-out; }
 
 @keyframes stage-flash-hit {
-  from { box-shadow: inset 0 0 80px rgb(45 226 230 / 55%), 0 0 30px rgb(45 226 230 / 45%); }
+  from { border-color: var(--great); }
 }
 
 @keyframes stage-flash-miss {
-  from { box-shadow: inset 0 0 60px rgb(255 107 129 / 45%); }
+  from { border-color: var(--miss); }
 }
 
 @keyframes stage-shake {
@@ -383,46 +341,42 @@ button:not(:disabled):hover { border-color: var(--cyan); }
 }
 
 #live {
-  padding: 4px 12px;
+  padding: 3px 10px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: rgb(10 6 20 / 60%);
-  color: var(--ink);
-  font-size: 14px;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 13px;
 }
 
 .combo {
   display: flex;
   align-items: baseline;
   gap: 6px;
-  font-family: var(--display);
   font-style: italic;
+  font-weight: 900;
   line-height: 1;
 }
 
 .combo[hidden] { display: none; }
 
 .combo b {
+  color: var(--ink);
   font-size: clamp(40px, 6vw, 72px);
-  background: linear-gradient(180deg, #fff, var(--gold) 55%, var(--pink));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 0 10px rgb(255 61 154 / 75%));
   font-variant-numeric: tabular-nums;
+  text-shadow: 3px 3px 0 var(--accent);   /* 錯位的朱紅色硬陰影，像海報印刷 */
 }
 
 .combo span {
-  color: var(--cyan);
-  font-size: clamp(14px, 1.8vw, 20px);
-  letter-spacing: 0.12em;
-  text-shadow: var(--glow-cyan);
+  color: var(--accent);
+  font-size: clamp(13px, 1.6vw, 18px);
+  letter-spacing: 0.14em;
 }
 
 .combo.bump b { animation: combo-bump 0.25s ease-out; }
 
 @keyframes combo-bump {
-  from { transform: scale(1.45); }
+  from { transform: scale(1.4); }
 }
 
 /* 特效文字層：PERFECT / GREAT / MISS 從音符位置飄起；里程碑、GO! 在中央 */
@@ -435,21 +389,22 @@ button:not(:disabled):hover { border-color: var(--cyan); }
 .judge-pop {
   position: absolute;
   transform: translate(-50%, -50%);
-  font-family: var(--display);
+  font-size: clamp(15px, 2vw, 24px);
   font-style: italic;
-  font-size: clamp(16px, 2.2vw, 26px);
-  letter-spacing: 0.06em;
+  font-weight: 900;
+  letter-spacing: 0.04em;
   white-space: nowrap;
+  text-shadow: 0 2px 0 rgb(0 0 0 / 70%);
   animation: judge-pop 0.8s ease-out forwards;
 }
 
-.judge-pop.perfect { color: var(--gold); text-shadow: 0 0 12px rgb(255 211 107 / 90%), 0 0 24px var(--pink); }
-.judge-pop.great { color: var(--cyan); text-shadow: var(--glow-cyan); }
-.judge-pop.miss { color: var(--miss); font-size: clamp(13px, 1.6vw, 18px); opacity: 0.85; }
+.judge-pop.perfect { color: var(--perfect); }
+.judge-pop.great { color: var(--great); }
+.judge-pop.miss { color: var(--miss); font-size: clamp(12px, 1.5vw, 16px); }
 
 @keyframes judge-pop {
   0% { opacity: 0; transform: translate(-50%, -30%) scale(0.6); }
-  20% { opacity: 1; transform: translate(-50%, -60%) scale(1.15); }
+  20% { opacity: 1; transform: translate(-50%, -60%) scale(1.12); }
   100% { opacity: 0; transform: translate(-50%, -170%) scale(1); }
 }
 
@@ -458,32 +413,28 @@ button:not(:disabled):hover { border-color: var(--cyan); }
   left: 50%;
   top: 45%;
   transform: translate(-50%, -50%);
-  font-family: var(--display);
-  font-style: italic;
+  color: var(--ink);
   font-size: clamp(40px, 8vw, 96px);
-  letter-spacing: 0.04em;
+  font-style: italic;
+  font-weight: 900;
   white-space: nowrap;
-  color: #fff;
-  text-shadow: 0 0 10px #fff, 0 0 30px var(--pink), 0 0 60px var(--violet);
+  text-shadow: 5px 5px 0 var(--accent);
   animation: banner 1.2s cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards;
 }
 
 @keyframes banner {
-  0% { opacity: 0; transform: translate(-50%, -50%) scale(2.2); }
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(2); }
   18% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-  75% { opacity: 1; transform: translate(-50%, -50%) scale(1.04); }
-  100% { opacity: 0; transform: translate(-50%, -50%) scale(0.9); filter: blur(4px); }
+  75% { opacity: 1; transform: translate(-50%, -50%) scale(1.03); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(0.92); }
 }
 
 .progress {
-  height: 6px;
-  background: rgb(255 255 255 / 8%);
+  height: 5px;
+  background: var(--line);
 }
 
-#bar {
-  background: linear-gradient(90deg, var(--violet), var(--pink), var(--gold));
-  box-shadow: 0 0 10px var(--pink);
-}
+#bar { background: var(--accent); }
 
 .sing-page .progress { margin-top: 8px; }
 .sing-page #msg:not(:empty),
@@ -528,60 +479,50 @@ button:not(:disabled):hover { border-color: var(--cyan); }
 }
 
 .result-header h2,
-#result h3 {
-  color: #fff;
-  letter-spacing: 0.04em;
-}
+#result h3 { color: var(--ink); }
 
 #result h3 {
   padding-inline-start: 10px;
-  border-inline-start: 3px solid var(--pink);
+  border-inline-start: 4px solid var(--accent);
 }
 
 .scores > div,
 .note-results li {
   border-color: var(--line);
-  background: rgb(10 6 20 / 45%);
+  background: var(--bg);
 }
 
 .scores .score-overall {
   position: relative;
-  border-color: rgb(255 61 154 / 60%);
-  background: linear-gradient(160deg, rgb(255 61 154 / 18%), rgb(139 92 246 / 14%));
-  box-shadow: var(--glow-pink);
+  border-color: var(--line);
+  background: var(--bg);
   overflow: hidden;
 }
 
 .scores .score-overall b {
-  color: #fff;
-  font-family: var(--display);
-  text-shadow: 0 0 20px rgb(255 61 154 / 80%);
+  color: var(--ink);
+  font-weight: 900;
 }
 
-/* 等級印章：S 金色、A 青色、其他紫色 */
+/* 等級印章：朱紅色圓章（S 是金色），蓋下去的動畫 */
 .scores .rank {
   position: absolute;
-  top: 10px;
+  top: 12px;
   right: 12px;
   display: grid;
   place-items: center;
-  width: 64px;
-  height: 64px;
+  width: 62px;
+  height: 62px;
   border: 3px solid currentColor;
   border-radius: 50%;
-  color: var(--violet);
-  font-family: var(--display);
-  font-size: 34px;
-  font-style: italic;
+  color: var(--accent);
+  font-size: 32px;
+  font-weight: 900;
   line-height: 1;
-  text-shadow: 0 0 14px currentColor;
-  box-shadow: 0 0 14px currentColor, inset 0 0 10px currentColor;
   transform: rotate(-12deg);
 }
 
-.scores .rank[data-rank="S"] { color: var(--gold); }
-.scores .rank[data-rank="A"] { color: var(--cyan); }
-.scores .rank[data-rank="B"] { color: var(--pink); }
+.scores .rank[data-rank="S"] { color: var(--perfect); }
 .scores .rank.stamp { animation: stamp 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
 
 @keyframes stamp {
@@ -589,18 +530,18 @@ button:not(:disabled):hover { border-color: var(--cyan); }
 }
 
 .score-radar {
-  --radar-grid: rgb(190 170 255 / 28%);
-  --radar-fill: rgb(45 226 230 / 30%);
-  --radar-outline: #2de2e6;
-  --radar-marker: #ff3d9a;
+  --radar-grid: #3a352f;
+  --radar-fill: rgb(242 193 78 / 22%);
+  --radar-outline: #f2c14e;
+  --radar-marker: #ff5a36;
 }
 
-.score-radar b { color: #fff; }
+.score-radar b { color: var(--ink); }
 
-.scores meter { background: rgb(255 255 255 / 10%); }
-.scores meter::-webkit-meter-bar { background: rgb(255 255 255 / 10%); }
-.scores meter::-webkit-meter-optimum-value { background: linear-gradient(90deg, var(--violet), var(--pink)); }
-.scores meter::-moz-meter-bar { background: linear-gradient(90deg, var(--violet), var(--pink)); }
+.scores meter { background: var(--line); }
+.scores meter::-webkit-meter-bar { background: var(--line); }
+.scores meter::-webkit-meter-optimum-value { background: var(--accent); }
+.scores meter::-moz-meter-bar { background: var(--accent); }
 
 /* 演唱時的連擊統計 */
 .live-stats {
@@ -617,8 +558,8 @@ button:not(:disabled):hover { border-color: var(--cyan); }
 .live-stats li {
   padding: 10px 12px;
   border: 1px solid var(--line);
-  border-radius: 10px;
-  background: rgb(10 6 20 / 45%);
+  border-radius: 8px;
+  background: var(--bg);
   text-align: center;
   animation: rise-in 0.4s both;
   animation-delay: calc(0.4s + var(--i, 0) * 90ms);
@@ -626,15 +567,15 @@ button:not(:disabled):hover { border-color: var(--cyan); }
 
 .live-stats b {
   display: block;
-  font-family: var(--display);
   font-size: clamp(22px, 3.5vw, 32px);
+  font-weight: 900;
   font-variant-numeric: tabular-nums;
 }
 
-.live-stats span { color: var(--muted); font-size: 12px; letter-spacing: 0.1em; }
-.live-stats .ls-combo b { color: #fff; text-shadow: var(--glow-pink); }
-.live-stats .ls-perfect b { color: var(--gold); }
-.live-stats .ls-great b { color: var(--cyan); }
+.live-stats span { color: var(--muted); font-size: 12px; letter-spacing: 0.08em; }
+.live-stats .ls-combo b { color: var(--ink); text-shadow: 2px 2px 0 var(--accent); }
+.live-stats .ls-perfect b { color: var(--perfect); }
+.live-stats .ls-great b { color: var(--great); }
 .live-stats .ls-miss b { color: var(--miss); }
 
 @media (max-width: 520px) {
@@ -646,9 +587,9 @@ button:not(:disabled):hover { border-color: var(--cyan); }
   animation-delay: calc(var(--i, 0) * 12ms);
 }
 
-.note-results .note-hit { border-color: rgb(45 226 230 / 55%); }
-.note-results .note-miss { border-color: rgb(255 107 129 / 55%); }
-.note-hit .note-status { color: var(--cyan); }
+.note-results .note-hit { border-color: rgb(95 201 168 / 45%); }
+.note-results .note-miss { border-color: rgb(192 103 90 / 45%); }
+.note-hit .note-status { color: var(--great); }
 .note-miss .note-status { color: var(--miss); }
 
 /* 使用者設定「減少動態效果」時，關掉所有裝飾動畫 */

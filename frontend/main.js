@@ -205,6 +205,8 @@ function resetStats() {
   noteStats = song.notes.map(() => ({ midis: [], result: undefined }));
   comboState = newComboState();
   particles = [];
+  glow = 0;
+  glowNote = null;
   showCombo(0);
 }
 
@@ -496,12 +498,27 @@ const fxLayer = $("fx");
 const comboBox = $("combo");
 const comboNum = $("combo-num");
 const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const COLORS = { pending: "#8b5cf6", perfect: "#ffd36b", great: "#2de2e6", miss: "#ff6b81", skipped: "#4a4466", now: "#ff3d9a" };
+// 和 theme.css 同一組顏色：還沒唱 = 暖灰、PERFECT = 琥珀金、GREAT = 薄荷綠、MISS = 磚紅、未判定 = 深灰、現在線 = 朱紅
+const COLORS = { pending: "#8a8279", perfect: "#f2c14e", great: "#5fc9a8", miss: "#c0675a", skipped: "#3d3832", now: "#ff5a36", ink: "#f1ece4" };
 const MAX_PARTICLES = 400;
 let particles = [];      // {x, y, vx, vy, life, maxLife, size, color}，單位是 canvas 像素、秒
 let lastFrameMs = 0;     // 上一次 draw() 的時間，用來算粒子移動的 dt
 let viewport = null;     // draw() 算好的 x(t)、y(midi)，onNoteJudged() 用來找音符在畫面上的位置
-let DPR = 1;             // 螢幕像素密度：canvas 解析度 = CSS 尺寸 × DPR，線條才不會糊
+let DPR = 1;
+// 「唱對了」的發光不直接開/關，而是用 glow（0～1）慢慢變亮、慢慢變暗。
+// 人聲每幾十毫秒就有一格偵測不到（換氣、子音），直接開關會一直閃。
+const GLOW_RISE_SEC = 0.12;   // 從暗到全亮要多久
+const GLOW_FALL_SEC = 0.4;    // 從全亮到全暗要多久（比較慢，短暫斷掉看不出來）
+const LINE_BRIDGE_SEC = 0.12; // 音高線：沒聲音的空檔短於這個就直接連過去，不斷線
+let glow = 0;
+let glowNote = null;          // 正在發光的音符 index（glow 降到 0 才清掉）
+
+// 兩個 #rrggbb 顏色之間內插，t = 0 → a、t = 1 → b
+function mixColor(a, b, t) {
+  const pa = [1, 3, 5].map((k) => parseInt(a.slice(k, k + 2), 16));
+  const pb = [1, 3, 5].map((k) => parseInt(b.slice(k, k + 2), 16));
+  return `rgb(${pa.map((v, k) => Math.round(v + (pb[k] - v) * t)).join(",")})`;
+}             // 螢幕像素密度：canvas 解析度 = CSS 尺寸 × DPR，線條才不會糊
 
 // canvas 的實際解析度跟著畫面大小走（原本固定 1200×360 再被 CSS 拉伸，音符會變形）
 function fitCanvas() {
@@ -637,17 +654,22 @@ function draw() {
   // 背景：每個半音一條淡線，C（每個八度）稍亮；「現在」線左邊（已唱過）稍微變暗
   ctx.lineWidth = DPR;
   for (let m = Math.ceil(lo); m <= hi; m++) {
-    ctx.strokeStyle = m % 12 === 0 ? "rgba(190,170,255,0.16)" : "rgba(190,170,255,0.06)";
+    ctx.strokeStyle = m % 12 === 0 ? "rgba(241,236,228,0.12)" : "rgba(241,236,228,0.04)";
     const yy = Math.round(y(m)) + 0.5;
     ctx.beginPath();
     ctx.moveTo(0, yy);
     ctx.lineTo(W, yy);
     ctx.stroke();
   }
-  ctx.fillStyle = "rgba(10,6,20,0.35)";
+  ctx.fillStyle = "rgba(0,0,0,0.22)";
   ctx.fillRect(0, 0, W * NOW_X, H);
 
   const lock = liveLock(now);
+  if (lock !== null) glowNote = lock;
+  glow = lock !== null
+    ? Math.min(1, glow + dt / GLOW_RISE_SEC)
+    : Math.max(0, glow - dt / GLOW_FALL_SEC);
+  if (glow === 0) glowNote = null;
 
   // 目標音符：還沒判定 = 紫、PERFECT = 金、GREAT = 青、MISS = 紅、未判定 = 灰；正在唱對的音符發青光
   song.notes.forEach((n, i) => {
@@ -655,13 +677,14 @@ function draw() {
     if (x1 < 0 || x0 > W) return;
     const r = noteResult(i);
     const grade = r ? gradeNote(r, pitchTolerance) : null;
-    const locked = i === lock;
+    const g = i === glowNote ? glow : 0;   // 這個音符的發光程度 0～1
+    const base = r === undefined ? COLORS.pending : (COLORS[grade] ?? COLORS.skipped);
     ctx.save();
-    ctx.globalAlpha = r === undefined && !locked ? 0.8 : 0.95;
-    ctx.fillStyle = locked ? COLORS.great : r === undefined ? COLORS.pending : (COLORS[grade] ?? COLORS.skipped);
-    if (locked || grade === "perfect") {
-      ctx.shadowColor = locked ? COLORS.great : COLORS.perfect;
-      ctx.shadowBlur = (locked ? 24 : 12) * DPR;
+    ctx.globalAlpha = r === undefined ? 0.8 + 0.15 * g : 0.95;
+    ctx.fillStyle = g > 0 ? mixColor(base, COLORS.great, g) : base;
+    if (g > 0) {
+      ctx.shadowColor = COLORS.great;
+      ctx.shadowBlur = 14 * g * DPR;
     }
     roundRect(x0, y(n.midi) - noteH / 2, Math.max(2 * DPR, x1 - x0), noteH, 8 * DPR);
     ctx.fill();
@@ -671,18 +694,19 @@ function draw() {
   // 使用者的音高軌跡（整個八度搬到目標音附近，方便男女生對照）
   // displayMidi 會跟著上一格選八度 → 唱的音很穩時，線不會在 ±6 半音的邊界上整個八度來回跳
   ctx.save();
-  ctx.strokeStyle = "#ffffff";
+  ctx.strokeStyle = COLORS.ink;
   ctx.lineWidth = 3 * DPR;
   ctx.lineJoin = "round";
   ctx.lineCap = "round";
-  ctx.shadowColor = COLORS.great;
-  ctx.shadowBlur = 10 * DPR;
   ctx.beginPath();
   let prevShown = null;   // 上一格畫的高度；null = 線斷了，下一格重新對齊目標
-  let head = null;        // 最後一格的位置：畫發光的「筆尖」
+  let head = null;        // 最後一個有聲格的位置：畫發光的「筆尖」
   for (const f of frames) {
     const fx = x(f.t);
-    if (fx < 0 || !f.voiced) { prevShown = null; head = null; continue; }
+    if (!f.voiced) continue;              // 沒聲音的格子先跳過，下面看空檔多長再決定要不要斷線
+    if (fx < 0) { prevShown = null; continue; }
+    // 和上一個有聲格隔太久（真的停下來了）才斷線；短空檔直接連過去，線就不會一閃一閃
+    if (head && f.t - head.t > LINE_BRIDGE_SEC) prevShown = null;
     const target = targetAt(song.notes, f.t) ?? (lo + hi) / 2;
     const shown = displayMidi(f.midi - tuningSemitones(song), target, prevShown);
     if (prevShown !== null) ctx.lineTo(fx, y(shown)); else ctx.moveTo(fx, y(shown));
@@ -690,22 +714,21 @@ function draw() {
     head = { x: fx, y: y(shown), t: f.t };
   }
   ctx.stroke();
-  if (running && head && now - latencySec() - head.t < 0.15) {
-    ctx.fillStyle = lock !== null ? COLORS.great : "#ffffff";
-    ctx.shadowColor = lock !== null ? COLORS.great : COLORS.now;
-    ctx.shadowBlur = 18 * DPR;
+  // 筆尖：停止出聲後 0.3 秒內慢慢淡掉，不會一下有一下沒有
+  const headAge = head ? now - latencySec() - head.t : Infinity;
+  if (running && headAge < 0.3) {
+    ctx.globalAlpha = headAge < 0.1 ? 1 : 1 - (headAge - 0.1) / 0.2;
+    ctx.fillStyle = mixColor(COLORS.ink, COLORS.great, glow);
     ctx.beginPath();
     ctx.arc(head.x, head.y, 6 * DPR, 0, 2 * Math.PI);
     ctx.fill();
-    if (lock !== null && Math.random() < 0.5) burst(head.x, head.y, COLORS.great, 1, 0.4);
+    if (glow > 0.6 && Math.random() < 0.4) burst(head.x, head.y, COLORS.great, 1, 0.4);
   }
   ctx.restore();
 
   // 「現在」線：唱對時變青色
   ctx.save();
-  ctx.fillStyle = lock !== null ? COLORS.great : COLORS.now;
-  ctx.shadowColor = ctx.fillStyle;
-  ctx.shadowBlur = 14 * DPR;
+  ctx.fillStyle = mixColor(COLORS.now, COLORS.great, glow);   // 唱對時慢慢轉成青色
   ctx.fillRect(W * NOW_X - 1.5 * DPR, 0, 3 * DPR, H);
   ctx.restore();
 
