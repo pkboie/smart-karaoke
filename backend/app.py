@@ -65,6 +65,9 @@ def list_songs():
         accompaniment = meta.get("accompaniment")
         if not accompaniment or not (d.parent / accompaniment).is_file():
             continue
+        # song.json 寫 "hidden": true 的歌不列在選歌頁（資料夾留著給實驗用，例如 song2、song6 已由完整版取代）
+        if meta.get("hidden"):
+            continue
         out.append({"id": d.parent.name, "title": meta.get("title", d.parent.name)})
     return out
 
