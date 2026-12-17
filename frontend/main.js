@@ -2,7 +2,8 @@
 // 即時音高偵測在瀏覽器裡做（pitchy），唱完把 trace 送到後端評分。
 // pitchy 4.1.0 已打包在 vendor/，現場 demo 沒有網路也能用
 import { PitchDetector } from "./vendor/pitchy.js";
-import { displayMidi, inJudgeWindow, judgeNote, targetAt, tuningSemitones, WINDOW_PAD_SEC } from "./note-judge.js?v=4";
+import { displayMidi, foldCents, inJudgeWindow, judgeNote, targetAt, tuningSemitones, WINDOW_PAD_SEC } from "./note-judge.js?v=4";
+import { applyGrade, crossedMilestone, gradeNote, newComboState } from "./combo.js?v=1";
 import { measureLoopbackLatency } from "./latency-calibration.js?v=v1safe";
 import { loadLyricLines, lyricsAt } from "./lyrics.js?v=2";
 import { RESULT_KEY } from "./song-flow.js";
@@ -28,6 +29,7 @@ let song = null;
 let lyricLines = [];
 let frames = [];             // 送給後端的 trace
 let noteStats = [];          // 每個音符：判斷窗內有聲格的 MIDI、唱完後的判定結果
+let comboState = newComboState();   // 連擊、PERFECT / GREAT / MISS 次數（combo.js）
 let micCtx = null;
 let analyser = null;
 let detector = null;
@@ -201,6 +203,11 @@ function resetStats() {
   frames = [];
   // result：undefined = 還沒唱完；null = 唱完但沒有格子（未判定）；{centError, hit} = 已判定
   noteStats = song.notes.map(() => ({ midis: [], result: undefined }));
+  comboState = newComboState();
+  particles = [];
+  glow = 0;
+  glowNote = null;
+  showCombo(0);
 }
 
 // ---------- 音高 ----------
@@ -480,52 +487,293 @@ function noteResult(i) {
   const judgeAt = n.end + WINDOW_PAD_SEC + 2 * hopSec;
   if (st.result === undefined && currentSongTime() - latencySec() >= judgeAt) {
     st.result = judgeNote(st.midis, n.midi, pitchTolerance, (n.end - n.start) / hopSec);
+    if (running) onNoteJudged(i, st.result);
   }
   return st.result;
+}
+
+// ---------- 特效：連擊、粒子、評價文字 ----------
+const stage = $("stage");
+const fxLayer = $("fx");
+const comboBox = $("combo");
+const comboNum = $("combo-num");
+const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+// canvas 的顏色從 theme.css 的 :root 變數讀，換配色只要改 CSS（變數要用 #rrggbb，mixColor 才讀得懂）
+const rootStyle = getComputedStyle(document.documentElement);
+const cssColor = (name, fallback) => rootStyle.getPropertyValue(name).trim() || fallback;
+const COLORS = {
+  pending: cssColor("--pending", "#8a8279"),
+  perfect: cssColor("--perfect", "#f2c14e"),
+  great: cssColor("--great", "#5fc9a8"),
+  miss: cssColor("--miss", "#c0675a"),
+  skipped: cssColor("--skipped", "#3d3832"),
+  now: cssColor("--accent", "#ff5a36"),
+  ink: cssColor("--ink", "#f1ece4"),
+  muted: cssColor("--muted", "#9b948a"),
+};
+// #rrggbb + 透明度 → rgba()，畫背景格線用
+function withAlpha(hex, a) {
+  const [r, g, b] = [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16));
+  return `rgba(${r},${g},${b},${a})`;
+}
+const MAX_PARTICLES = 400;
+let particles = [];      // {x, y, vx, vy, life, maxLife, size, color}，單位是 canvas 像素、秒
+let lastFrameMs = 0;     // 上一次 draw() 的時間，用來算粒子移動的 dt
+let viewport = null;     // draw() 算好的 x(t)、y(midi)，onNoteJudged() 用來找音符在畫面上的位置
+let DPR = 1;
+// 「唱對了」的發光不直接開/關，而是用 glow（0～1）慢慢變亮、慢慢變暗。
+// 人聲每幾十毫秒就有一格偵測不到（換氣、子音），直接開關會一直閃。
+const GLOW_RISE_SEC = 0.12;   // 從暗到全亮要多久
+const GLOW_FALL_SEC = 0.4;    // 從全亮到全暗要多久（比較慢，短暫斷掉看不出來）
+const LINE_BRIDGE_SEC = 0.12; // 音高線：沒聲音的空檔短於這個就直接連過去，不斷線
+let glow = 0;
+let glowNote = null;          // 正在發光的音符 index（glow 降到 0 才清掉）
+
+// 兩個 #rrggbb 顏色之間內插，t = 0 → a、t = 1 → b
+function mixColor(a, b, t) {
+  const pa = [1, 3, 5].map((k) => parseInt(a.slice(k, k + 2), 16));
+  const pb = [1, 3, 5].map((k) => parseInt(b.slice(k, k + 2), 16));
+  return `rgb(${pa.map((v, k) => Math.round(v + (pb[k] - v) * t)).join(",")})`;
+}             // 螢幕像素密度：canvas 解析度 = CSS 尺寸 × DPR，線條才不會糊
+
+// canvas 的實際解析度跟著畫面大小走（原本固定 1200×360 再被 CSS 拉伸，音符會變形）
+function fitCanvas() {
+  DPR = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  const w = Math.round(rect.width * DPR), h = Math.round(rect.height * DPR);
+  if (!w || !h || (canvas.width === w && canvas.height === h)) return;
+  canvas.width = w;
+  canvas.height = h;
+  if (!running) draw();
+}
+new ResizeObserver(fitCanvas).observe(canvas);
+
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+// 讓同一個 CSS 動畫可以連續重播：先拿掉 class、強制排版一次，再加回去
+function replayClass(el, cls) {
+  el.classList.remove(cls);
+  void el.offsetWidth;
+  el.classList.add(cls);
+}
+
+function stageFx(cls) {
+  stage.classList.remove("flash-hit", "flash-miss", "shake");
+  replayClass(stage, cls);
+}
+
+// 在特效層放一段文字（PERFECT、10 COMBO!…），動畫跑完就移除。xPct/yPct 省略 = 用 CSS 的預設位置（中央）
+function spawnText(className, text, xPct, yPct) {
+  const el = document.createElement("div");
+  el.className = className;
+  el.textContent = text;
+  if (xPct !== undefined) {
+    el.style.left = `${xPct}%`;
+    el.style.top = `${yPct}%`;
+  }
+  fxLayer.append(el);
+  setTimeout(() => el.remove(), 1500);
+}
+
+// 從 (x, y) 炸出 count 顆粒子；speed 調整爆開的力道
+function burst(x, y, color, count, speed = 1) {
+  if (REDUCED_MOTION) return;
+  for (let k = 0; k < count && particles.length < MAX_PARTICLES; k++) {
+    const angle = Math.random() * 2 * Math.PI;
+    const v = (80 + Math.random() * 260) * speed * DPR;
+    particles.push({
+      x, y,
+      vx: Math.cos(angle) * v,
+      vy: Math.sin(angle) * v - 60 * DPR,
+      life: 0,
+      maxLife: 0.45 + Math.random() * 0.4,
+      size: (2 + Math.random() * 3) * DPR,
+      color,
+    });
+  }
+}
+
+function showCombo(n, bump = false) {
+  comboBox.hidden = n < 2;          // 連續 2 個以上才顯示，1 個就跳 COMBO 有點吵
+  comboNum.textContent = n;
+  if (bump && n >= 2) replayClass(comboBox, "bump");
+}
+
+// 一個音符剛判定完（noteResult() 第一次算出結果時呼叫）：更新連擊、跳評價字、放粒子
+function onNoteJudged(i, result) {
+  const grade = gradeNote(result, pitchTolerance);
+  if (!grade) return;                       // 未判定：不加也不斷 combo（規則見 combo.js）
+  const prev = comboState.combo;
+  comboState = applyGrade(comboState, grade);
+
+  const n = song.notes[i];
+  const px = viewport ? clamp(viewport.x(n.end), 0, canvas.width) : canvas.width * NOW_X;
+  const py = viewport ? viewport.y(n.midi) : canvas.height / 2;
+  // 左右隨機錯開一點：同一瞬間判定好幾個短音符時，字才不會疊在同一個位置
+  const jitter = (Math.random() - 0.5) * 8;
+  spawnText(`judge-pop ${grade}`, grade.toUpperCase(),
+    clamp((100 * px) / canvas.width + jitter, 4, 96), clamp((100 * py) / canvas.height, 12, 88));
+
+  if (grade === "miss") {
+    if (prev >= 5) stageFx("flash-miss");   // 斷掉一段像樣的連擊才閃紅，零星 miss 不打擾
+    showCombo(0);
+    return;
+  }
+  burst(px, py, COLORS[grade], grade === "perfect" ? 26 : 14);
+  showCombo(comboState.combo, true);
+
+  const milestone = crossedMilestone(prev, comboState.combo);
+  if (milestone) {
+    spawnText("banner", `${milestone} COMBO!`);
+    stageFx("shake");
+    burst(canvas.width / 2, canvas.height / 2, COLORS.perfect, 50, 1.6);
+    burst(canvas.width / 2, canvas.height / 2, COLORS.great, 40, 1.3);
+  } else if (comboState.combo % 5 === 0) {
+    stageFx("flash-hit");
+  }
+}
+
+// 即時「鎖定」：最新一格有聲、而且和當下的目標音符差在容許範圍內 → 回傳那個音符的 index，否則 null。
+// 這只是畫面回饋（音符發光），真正的判分仍是音符唱完後的 judgeNote()。
+function liveLock(now) {
+  if (!running) return null;
+  const f = frames[frames.length - 1];
+  if (!f?.voiced || now - latencySec() - f.t > 0.15) return null;
+  const i = song.notes.findIndex((n) => f.t >= n.start && f.t < n.end);
+  if (i < 0) return null;
+  const cents = foldCents(f.midi - tuningSemitones(song) - song.notes[i].midi);
+  return Math.abs(cents) < pitchTolerance ? i : null;
+}
+
+function roundRect(x0, y0, w, h, r) {
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(x0, y0, w, h, Math.min(r, w / 2, h / 2));
+  else ctx.rect(x0, y0, w, h);
 }
 
 // ---------- 畫面 ----------
 function draw() {
   const W = canvas.width, H = canvas.height;
+  const nowMs = performance.now();
+  const dt = lastFrameMs ? Math.min(0.05, (nowMs - lastFrameMs) / 1000) : 0;
+  lastFrameMs = nowMs;
   ctx.clearRect(0, 0, W, H);
-  if (!song) return;
+  if (!song || !W || !H) return;
   const now = currentSongTime();
   const [lo, hi] = midiRange();
   const pxPerSec = W / VIEW_SEC;
   const x = (t) => W * NOW_X + (t - now) * pxPerSec;
   const y = (m) => H - ((m - lo) / (hi - lo)) * H;
   const noteH = H / (hi - lo) * 0.8;
+  viewport = { x, y };
 
-  // 目標音符
+  // 背景：每個半音一條淡線，C（每個八度）稍亮；「現在」線左邊（已唱過）稍微變暗
+  ctx.lineWidth = DPR;
+  for (let m = Math.ceil(lo); m <= hi; m++) {
+    ctx.strokeStyle = withAlpha(COLORS.ink, m % 12 === 0 ? 0.12 : 0.04);
+    const yy = Math.round(y(m)) + 0.5;
+    ctx.beginPath();
+    ctx.moveTo(0, yy);
+    ctx.lineTo(W, yy);
+    ctx.stroke();
+  }
+  ctx.fillStyle = "rgba(0,0,0,0.22)";
+  ctx.fillRect(0, 0, W * NOW_X, H);
+  // 每個八度的 C 標上音名（C3、C4…），像儀器的刻度；放右邊，才不會被已唱過的音高線蓋住
+  ctx.font = `${11 * DPR}px ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace`;
+  ctx.fillStyle = withAlpha(COLORS.muted, 0.8);
+  ctx.textAlign = "right";
+  for (let m = Math.ceil(lo); m <= hi; m++) {
+    if (m % 12 === 0) ctx.fillText(`C${m / 12 - 1}`, W - 10 * DPR, y(m) - 4 * DPR);
+  }
+  ctx.textAlign = "left";
+
+  const lock = liveLock(now);
+  if (lock !== null) glowNote = lock;
+  glow = lock !== null
+    ? Math.min(1, glow + dt / GLOW_RISE_SEC)
+    : Math.max(0, glow - dt / GLOW_FALL_SEC);
+  if (glow === 0) glowNote = null;
+
+  // 目標音符：還沒判定 = 紫、PERFECT = 金、GREAT = 青、MISS = 紅、未判定 = 灰；正在唱對的音符發青光
   song.notes.forEach((n, i) => {
     const x0 = x(n.start), x1 = x(n.end);
     if (x1 < 0 || x0 > W) return;
     const r = noteResult(i);
-    ctx.fillStyle = r ? (r.hit ? "#3ecf9a" : "#f0a35e") : "#4f7dd9";
-    ctx.globalAlpha = 0.85;
-    ctx.fillRect(x0, y(n.midi) - noteH / 2, x1 - x0, noteH);
+    const grade = r ? gradeNote(r, pitchTolerance) : null;
+    const g = i === glowNote ? glow : 0;   // 這個音符的發光程度 0～1
+    const base = r === undefined ? COLORS.pending : (COLORS[grade] ?? COLORS.skipped);
+    ctx.save();
+    ctx.globalAlpha = r === undefined ? 0.8 + 0.15 * g : 0.95;
+    ctx.fillStyle = g > 0 ? mixColor(base, COLORS.great, g) : base;
+    if (g > 0) {
+      ctx.shadowColor = COLORS.great;
+      ctx.shadowBlur = 14 * g * DPR;
+    }
+    roundRect(x0, y(n.midi) - noteH / 2, Math.max(2 * DPR, x1 - x0), noteH, 8 * DPR);
+    ctx.fill();
+    ctx.restore();
   });
-  ctx.globalAlpha = 1;
 
   // 使用者的音高軌跡（整個八度搬到目標音附近，方便男女生對照）
   // displayMidi 會跟著上一格選八度 → 唱的音很穩時，線不會在 ±6 半音的邊界上整個八度來回跳
-  ctx.strokeStyle = "#ffffff";
-  ctx.lineWidth = 3;
+  ctx.save();
+  ctx.strokeStyle = COLORS.ink;
+  ctx.lineWidth = 3 * DPR;
+  ctx.lineJoin = "round";
+  ctx.lineCap = "round";
   ctx.beginPath();
   let prevShown = null;   // 上一格畫的高度；null = 線斷了，下一格重新對齊目標
+  let head = null;        // 最後一個有聲格的位置：畫發光的「筆尖」
   for (const f of frames) {
     const fx = x(f.t);
-    if (fx < 0 || !f.voiced) { prevShown = null; continue; }
+    if (!f.voiced) continue;              // 沒聲音的格子先跳過，下面看空檔多長再決定要不要斷線
+    if (fx < 0) { prevShown = null; continue; }
+    // 和上一個有聲格隔太久（真的停下來了）才斷線；短空檔直接連過去，線就不會一閃一閃
+    if (head && f.t - head.t > LINE_BRIDGE_SEC) prevShown = null;
     const target = targetAt(song.notes, f.t) ?? (lo + hi) / 2;
     const shown = displayMidi(f.midi - tuningSemitones(song), target, prevShown);
     if (prevShown !== null) ctx.lineTo(fx, y(shown)); else ctx.moveTo(fx, y(shown));
     prevShown = shown;
+    head = { x: fx, y: y(shown), t: f.t };
   }
   ctx.stroke();
+  // 筆尖：停止出聲後 0.3 秒內慢慢淡掉，不會一下有一下沒有
+  const headAge = head ? now - latencySec() - head.t : Infinity;
+  if (running && headAge < 0.3) {
+    ctx.globalAlpha = headAge < 0.1 ? 1 : 1 - (headAge - 0.1) / 0.2;
+    ctx.fillStyle = mixColor(COLORS.ink, COLORS.great, glow);
+    ctx.beginPath();
+    ctx.arc(head.x, head.y, 6 * DPR, 0, 2 * Math.PI);
+    ctx.fill();
+    if (glow > 0.6 && Math.random() < 0.4) burst(head.x, head.y, COLORS.great, 1, 0.4);
+  }
+  ctx.restore();
 
-  // 「現在」線
-  ctx.fillStyle = "#f0a35e";
-  ctx.fillRect(W * NOW_X - 1, 0, 2, H);
+  // 「現在」線：唱對時變青色
+  ctx.save();
+  ctx.fillStyle = mixColor(COLORS.now, COLORS.great, glow);   // 唱對時慢慢轉成青色
+  ctx.fillRect(W * NOW_X - 1.5 * DPR, 0, 3 * DPR, H);
+  ctx.restore();
+
+  // 粒子：每顆依速度移動、受重力往下掉、越來越淡，壽命到了就移除
+  if (particles.length) {
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";   // 疊在一起會更亮，像光點
+    particles = particles.filter((pt) => (pt.life += dt) < pt.maxLife);
+    for (const pt of particles) {
+      pt.vy += 420 * DPR * dt;
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      const fade = 1 - pt.life / pt.maxLife;
+      ctx.globalAlpha = fade;
+      ctx.fillStyle = pt.color;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, pt.size * (0.5 + 0.5 * fade), 0, 2 * Math.PI);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
 
   // 歌詞、進度、即時命中率
   const { current, next, currentLine } = lyricsAt(lyricLines, now);
@@ -635,8 +883,10 @@ $("start").onclick = async () => {
 
     // Step 6: Start pitch detection and drawing
     running = true;
+    lastFrameMs = 0;
     $("stop").disabled = false;
     msg.textContent = "";
+    spawnText("banner", "GO!");
 
     loop();
 
@@ -704,6 +954,7 @@ async function finish() {
     try {
       sessionStorage.setItem(RESULT_KEY, JSON.stringify({
         songId, title: song.title || songId, tolerance, latency, result,
+        live: { maxCombo: comboState.maxCombo, perfect: comboState.perfect, great: comboState.great, miss: comboState.miss },
       }));
     } catch {
       throw new Error("評分已完成，但無法保存結果頁資料。請確認瀏覽器允許此網站使用分頁儲存空間。");

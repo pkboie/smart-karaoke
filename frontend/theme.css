@@ -1,0 +1,681 @@
+/* Smart Karaoke「錄音室」主題：三個頁面共用（取代 poster.css）
+   疊在 style.css 後面，只改顏色、字型、特效；版面骨架仍是 style.css。
+   原則：暖黑底、一個主色（朱紅）、實色不用漸層字、少用光暈；動畫保留。 */
+:root {
+  /* 調色盤：三頁和演唱頁的 canvas（main.js 讀這些變數）都用這一組。換配色只要改這裡。
+     main.js 會拿來做顏色內插，所以顏色要寫成 #rrggbb。 */
+  --bg: #141210;
+  --panel: #1d1a17;
+  --panel-strong: #26221e;
+  --stage-bg: #171513;      /* 演唱 canvas 底色 */
+  --line: #36312b;
+  --ink: #f1ece4;           /* 主要文字、音高線 */
+  --muted: #9b948a;
+  --lyric-unsung: #5d574f;  /* 還沒唱到的歌詞 */
+  --accent: #ff5a36;        /* 朱紅：按鈕、現在線、連擊、印章 */
+  --accent-hover: #ff7354;
+  --accent-ink: #1a1310;    /* 朱紅底上的深色字 */
+  --perfect: #f2c14e;       /* 琥珀金 */
+  --great: #5fc9a8;         /* 薄荷綠 */
+  --miss: #c0675a;          /* 磚紅：比主色暗，MISS 不搶戲 */
+  --pending: #8a8279;       /* 還沒唱的音符：暖灰 */
+  --skipped: #3d3832;       /* 未判定的音符 */
+  --target: var(--accent);
+  --hit: var(--great);
+  --radius: 10px;
+  --hard-shadow: 0 3px 0 rgb(0 0 0 / 45%);
+  /* 小標籤、數字用的等寬字（參考 Teenage Engineering 那種儀器面板的感覺） */
+  --mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, Menlo, monospace;
+}
+
+body {
+  min-height: 100vh;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+/* ---------- 頁首：品牌字 + 跳動的等化器 ---------- */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  padding: 14px max(20px, calc((100% - 1176px) / 2));
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+}
+
+.eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 18px;
+}
+
+.eq i {
+  width: 4px;
+  height: 100%;
+  border-radius: 1px;
+  background: var(--accent);
+  transform-origin: bottom;
+  animation: eq-bounce 0.9s ease-in-out infinite alternate;
+}
+
+.eq i:nth-child(2) { animation-delay: -0.3s; animation-duration: 0.7s; }
+.eq i:nth-child(3) { animation-delay: -0.6s; animation-duration: 1.1s; }
+.eq i:nth-child(4) { animation-delay: -0.15s; animation-duration: 0.8s; }
+
+@keyframes eq-bounce {
+  from { transform: scaleY(0.25); }
+  to { transform: scaleY(1); }
+}
+
+.text-link { color: var(--ink); text-decoration-color: var(--accent); }
+.text-link:hover { color: var(--accent); }
+
+:is(a, button, input, summary):focus-visible {
+  outline: 2px solid var(--perfect);
+  outline-offset: 3px;
+}
+
+/* ---------- 標題 ---------- */
+.page-width {
+  padding-block: clamp(36px, 6vw, 72px) clamp(56px, 9vw, 112px);
+}
+
+.page-heading {
+  margin-bottom: 8px;
+  color: var(--ink);
+  font-size: clamp(3rem, 9vw, 6rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+/* 標題上方的等寬小標籤：TRACKLIST、NOW SINGING、SCORECARD */
+.eyebrow {
+  display: block;
+  margin: 0 0 10px;
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.page-width .page-heading { margin-bottom: clamp(16px, 2.5vw, 28px); }
+
+.tagline {
+  margin: 0 0 clamp(24px, 4vw, 40px);
+  color: var(--muted);
+  font-size: clamp(15px, 2vw, 17px);
+}
+
+#msg { color: var(--perfect); }
+
+/* ---------- 選歌：唱片背面那種 tracklist（一行一首、細線分隔） ---------- */
+.song-list {
+  display: block;
+  border-top: 1px solid var(--line);
+  counter-reset: song;
+}
+
+.song-list li {
+  counter-increment: song;
+  animation: rise-in 0.5s both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+
+.song-list a {
+  position: relative;
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  min-height: 0;
+  padding: 20px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: clamp(18px, 2.4vw, 24px);
+  font-weight: 700;
+  transition: background 0.18s, padding 0.18s;
+}
+
+/* 左邊的編號 01、02…（等寬字） */
+.song-list a::before {
+  content: counter(song, decimal-leading-zero);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 500;
+  transition: color 0.18s;
+}
+
+/* 滑過時左邊長出一條朱紅色的線 */
+.song-list a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -1px;
+  bottom: -1px;
+  width: 3px;
+  background: var(--accent);
+  transform: scaleY(0);
+  transition: transform 0.18s;
+}
+
+.song-list a:hover,
+.song-list a:focus-visible {
+  padding-inline-start: 22px;
+  background: var(--panel);
+  outline: none;
+}
+
+.song-list a:hover::after,
+.song-list a:focus-visible::after { transform: scaleY(1); }
+
+.song-list a:hover::before,
+.song-list a:focus-visible::before { color: var(--accent); }
+
+.song-list span[aria-hidden] {
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  transition: background 0.18s, color 0.18s, border-color 0.18s;
+}
+
+.song-list a:hover span[aria-hidden],
+.song-list a:focus-visible span[aria-hidden] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- 共用面板、按鈕 ---------- */
+.sing-controls,
+#result,
+.lyrics,
+.stage {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+select, input, button {
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+}
+
+button { background: var(--panel-strong); }
+button:not(:disabled):hover { border-color: var(--muted); }
+
+.difficulty label span {
+  border: 1px solid var(--line);
+  background: var(--bg);
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.difficulty input:checked + span {
+  border-color: var(--ink);
+  background: var(--panel-strong);
+  color: var(--ink);
+}
+
+.sing-controls :is(#start, #stop),
+.action-link {
+  border: 0;
+  border-radius: 999px;
+  padding-inline: 20px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 800;
+  box-shadow: var(--hard-shadow);
+  transition: transform 0.12s, background 0.12s;
+}
+
+.sing-controls :is(#start, #stop):not(:disabled):hover,
+.action-link:hover {
+  background: var(--accent-hover);
+  transform: translateY(-1px);
+}
+
+.sing-controls :is(#start, #stop):not(:disabled):active,
+.action-link:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+/* ---------- 演唱頁 ---------- */
+.sing-page main {
+  padding: clamp(14px, 2.5vh, 24px) clamp(16px, 3vw, 32px) 18px;
+}
+
+.sing-page .page-heading {
+  margin: 0;
+  font-size: clamp(1.5rem, 3.2vw, 2.3rem);
+  letter-spacing: 0;
+}
+
+.title-block { margin-inline-end: auto; }
+.title-block .eyebrow { margin-bottom: 4px; font-size: 11px; }
+
+.difficulty legend {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+
+.sing-controls {
+  gap: 8px 12px;
+  padding: 10px clamp(12px, 2vw, 16px);
+  margin-bottom: 12px;
+}
+
+
+/* 進階設定收起來：demo 時畫面乾淨，需要時再展開 */
+.advanced { font-size: 13px; color: var(--muted); }
+.advanced summary { cursor: pointer; padding: 6px 4px; list-style: none; }
+.advanced summary::-webkit-details-marker { display: none; }
+.advanced summary::before { content: "⚙ "; }
+.advanced[open] { flex-basis: 100%; }
+.advanced-body { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 6px 0 2px; }
+
+.sing-page .lyrics {
+  padding: clamp(10px, 2vh, 18px) 16px;
+  margin-bottom: 10px;
+}
+
+#lyric {
+  color: var(--ink);
+  font-size: clamp(30px, 4.2vw, 52px);
+  font-weight: 900;
+  text-shadow: none;
+}
+
+/* 卡拉 OK 跑字：還沒唱的字是暗灰，唱到的字變琥珀金 */
+#lyric span {
+  color: var(--lyric-unsung);
+  transition: color 0.08s linear;
+}
+
+#lyric span.sung { color: var(--perfect); text-shadow: none; }
+
+#next-lyric {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: clamp(16px, 2.1vw, 22px);
+}
+
+/* 舞台：canvas + 上面疊 HUD（連擊、命中率）與特效文字 */
+.stage {
+  position: relative;
+  overflow: hidden;
+  background: var(--stage-bg);
+}
+
+/* canvas 絕對定位填滿舞台：main.js 會依顯示大小改 canvas 解析度，不能讓解析度反過來撐大版面 */
+.stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.stage.flash-hit { animation: stage-flash-hit 0.5s ease-out; }
+.stage.flash-miss { animation: stage-flash-miss 0.4s ease-out; }
+.stage.shake { animation: stage-shake 0.45s ease-out; }
+
+@keyframes stage-flash-hit {
+  from { border-color: var(--great); }
+}
+
+@keyframes stage-flash-miss {
+  from { border-color: var(--miss); }
+}
+
+@keyframes stage-shake {
+  15% { transform: translate(-6px, 2px) rotate(-0.4deg); }
+  30% { transform: translate(5px, -3px) rotate(0.3deg); }
+  45% { transform: translate(-4px, 1px); }
+  60% { transform: translate(3px, -1px); }
+  80% { transform: translate(-1px, 0); }
+}
+
+.hud {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  pointer-events: none;
+}
+
+#live {
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+
+.combo {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-style: italic;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.combo[hidden] { display: none; }
+
+.combo b {
+  color: var(--ink);
+  font-size: clamp(40px, 6vw, 72px);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 3px 3px 0 var(--accent);   /* 錯位的朱紅色硬陰影，像海報印刷 */
+}
+
+.combo span {
+  color: var(--accent);
+  font-family: var(--mono);
+  font-style: normal;
+  font-size: clamp(13px, 1.6vw, 18px);
+  letter-spacing: 0.14em;
+}
+
+.combo.bump b { animation: combo-bump 0.25s ease-out; }
+
+@keyframes combo-bump {
+  from { transform: scale(1.4); }
+}
+
+/* 特效文字層：PERFECT / GREAT / MISS 從音符位置飄起；里程碑、GO! 在中央 */
+.fx-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.judge-pop {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-size: clamp(15px, 2vw, 24px);
+  font-style: italic;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  text-shadow: 0 2px 0 rgb(0 0 0 / 70%);
+  animation: judge-pop 0.8s ease-out forwards;
+}
+
+.judge-pop.perfect { color: var(--perfect); }
+.judge-pop.great { color: var(--great); }
+.judge-pop.miss { color: var(--miss); font-size: clamp(12px, 1.5vw, 16px); }
+
+@keyframes judge-pop {
+  0% { opacity: 0; transform: translate(-50%, -30%) scale(0.6); }
+  20% { opacity: 1; transform: translate(-50%, -60%) scale(1.12); }
+  100% { opacity: 0; transform: translate(-50%, -170%) scale(1); }
+}
+
+.banner {
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  transform: translate(-50%, -50%);
+  color: var(--ink);
+  font-size: clamp(40px, 8vw, 96px);
+  font-style: italic;
+  font-weight: 900;
+  white-space: nowrap;
+  text-shadow: 5px 5px 0 var(--accent);
+  animation: banner 1.2s cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards;
+}
+
+@keyframes banner {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(2); }
+  18% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  75% { opacity: 1; transform: translate(-50%, -50%) scale(1.03); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(0.92); }
+}
+
+.progress {
+  height: 5px;
+  background: var(--line);
+}
+
+#bar { background: var(--accent); }
+
+.sing-page .progress { margin-top: 8px; }
+.sing-page #msg:not(:empty),
+.sing-page .hint { margin-block: 6px 0; }
+
+/* 寬螢幕：整頁剛好一個畫面，舞台吃掉剩下的高度 */
+@media (min-width: 900px) and (min-height: 600px) {
+  .sing-page {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  .sing-page header { flex: none; }
+
+  .sing-page main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    width: 100%;
+    min-height: 0;
+  }
+
+  .sing-page main > :not(.stage) { flex-shrink: 0; }
+
+  .sing-page .stage {
+    flex: 1 1 0;
+    min-height: 200px;
+    max-height: 480px;
+  }
+}
+
+@media (max-width: 899px), (max-height: 599px) {
+  .sing-page .stage { height: 320px; }
+}
+
+/* ---------- 結果頁 ---------- */
+#result {
+  padding: clamp(16px, 3vw, 28px);
+  animation: rise-in 0.5s both;
+}
+
+.result-header h2,
+#result h3 { color: var(--ink); }
+
+#result { counter-reset: section; }
+
+/* 小標題前面加章節編號：01 — 演唱建議 */
+#result h3 {
+  counter-increment: section;
+  margin-top: 36px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+#result h3::before {
+  content: counter(section, decimal-leading-zero) " — ";
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.scores > div,
+.note-results li {
+  border-color: var(--line);
+  background: var(--bg);
+}
+
+.scores .score-overall {
+  position: relative;
+  border-color: var(--line);
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.scores .score-overall b {
+  color: var(--ink);
+  font-size: clamp(4rem, 10vw, 7rem);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+}
+
+.score-number { display: flex; align-items: baseline; gap: 8px; }
+
+.scores .score-max {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 14px;
+}
+
+.score-overall > span:not(.rank),
+.radar-axis span {
+  font-family: var(--mono);
+  letter-spacing: 0.08em;
+}
+
+/* 等級印章：朱紅色圓章（S 是金色），蓋下去的動畫 */
+.scores .rank {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  border: 3px solid currentColor;
+  border-radius: 50%;
+  color: var(--accent);
+  font-size: 32px;
+  font-weight: 900;
+  line-height: 1;
+  transform: rotate(-12deg);
+}
+
+.scores .rank[data-rank="S"] { color: var(--perfect); }
+.scores .rank.stamp { animation: stamp 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+
+@keyframes stamp {
+  from { opacity: 0; transform: rotate(-12deg) scale(3); }
+}
+
+.score-radar {
+  --radar-grid: var(--line);
+  --radar-fill: rgb(242 193 78 / 22%);   /* canvas 用，不能寫 color-mix；= --perfect 22% 透明 */
+  --radar-outline: var(--perfect);
+  --radar-marker: var(--accent);
+}
+
+.score-radar b { color: var(--ink); }
+
+.scores meter { background: var(--line); }
+.scores meter::-webkit-meter-bar { background: var(--line); }
+.scores meter::-webkit-meter-optimum-value { background: var(--accent); }
+.scores meter::-moz-meter-bar { background: var(--accent); }
+
+/* 演唱時的連擊統計：不用方框，改成上下細線、中間直線分隔的一列數據 */
+.live-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 20px 0 0;
+  padding: 0;
+  border-block: 1px solid var(--line);
+  list-style: none;
+}
+
+.live-stats[hidden] { display: none; }
+
+.live-stats li {
+  padding: 14px 16px;
+  text-align: left;
+  animation: rise-in 0.4s both;
+  animation-delay: calc(0.4s + var(--i, 0) * 90ms);
+}
+
+.live-stats li + li { border-inline-start: 1px solid var(--line); }
+
+.live-stats b {
+  display: block;
+  font-size: clamp(26px, 4vw, 40px);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.live-stats span {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+}
+.live-stats .ls-combo b { color: var(--ink); text-shadow: 2px 2px 0 var(--accent); }
+.live-stats .ls-perfect b { color: var(--perfect); }
+.live-stats .ls-great b { color: var(--great); }
+.live-stats .ls-miss b { color: var(--miss); }
+
+@media (max-width: 520px) {
+  .live-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .live-stats li:nth-child(3) { border-inline-start: 0; }
+}
+
+.note-results li {
+  animation: rise-in 0.35s both;
+  animation-delay: calc(var(--i, 0) * 12ms);
+}
+
+.note-results .note-hit { border-color: color-mix(in srgb, var(--great) 45%, transparent); }
+.note-results .note-miss { border-color: color-mix(in srgb, var(--miss) 45%, transparent); }
+.note-hit .note-status { color: var(--great); }
+.note-miss .note-status { color: var(--miss); }
+
+/* 使用者設定「減少動態效果」時，關掉所有裝飾動畫 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

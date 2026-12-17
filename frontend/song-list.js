@@ -18,21 +18,23 @@ async function loadSongs() {
       return;
     }
 
-    const items = songs.map(({ id, title }) => {
+    const items = songs.map(({ id, title }, i) => {
       const item = document.createElement("li");
+      item.style.setProperty("--i", i);   // theme.css 用來讓卡片一張接一張浮上來
       const link = document.createElement("a");
       const name = document.createElement("span");
       const arrow = document.createElement("span");
 
       link.href = singingLink(id, settings);
       name.textContent = title || id;
-      arrow.textContent = "→";
+      arrow.textContent = "SING ▶";
       arrow.setAttribute("aria-hidden", "true");
       link.append(name, arrow);
       item.append(link);
       return item;
     });
     list.replaceChildren(...items);
+    document.getElementById("track-count").textContent = `${songs.length} TRACKS`;
     message.textContent = "";
   } catch (error) {
     message.textContent = error.message;

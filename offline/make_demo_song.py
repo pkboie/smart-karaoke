@@ -80,7 +80,7 @@ def main():
     sf.write(out / "accompaniment.wav", acc, SR)
     sf.write(out / "full_mix.wav", vocals + acc, SR)
 
-    song = {"title": "Demo：小星星", "bpm": BPM, "duration": round(dur, 3),
+    song = {"title": "小星星", "bpm": BPM, "duration": round(dur, 3),
             "accompaniment": "accompaniment.wav", "notes": notes}
     (out / "song.json").write_text(json.dumps(song, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"完成：{out}（{len(notes)} 個音符，{dur:.1f} 秒）")
