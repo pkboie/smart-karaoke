@@ -950,3 +950,136 @@ song2：
 4. [ ] 視報告需要，確認四份 W3 最新 Trace／Audio CSV 是否須提交至 `experiments/results/`，並補齊對應曲線圖。
 5. [ ] 視需求補做 Audio +200 cents 與實際固定伴奏／跨裝置驗證。
 6. [ ] 整理 #5 的期末報告素材：Offline Pipeline、獨立原唱 Features、W3 時間／Pitch-Rhythm 修正與驗證限制。
+
+---
+
+## 2026-12-17：ML Feature Analysis 與 E6 Ablation
+
+### 1. E6 Feature Ablation
+
+使用 #3 已完成的 E4 v4 + Vibrato 消融實驗 CSV，
+整合 Ridge 與 Random Forest 的結果，並繪製 95% CI 誤差線。
+
+評估指標：Mean per-song Spearman rho。
+
+| Feature Group | Ridge | Random Forest |
+|---|---:|---:|
+| Full Model | 0.5315 | 0.6781 |
+| No Pitch | 0.515 | 0.682 |
+| No Rhythm | 0.563 | 0.682 |
+| No Contour | 0.508 | 0.692 |
+| No Expression | 0.1696 | 0.2803 |
+| Pitch-only Baseline | 0.1034 | 0.1034 |
+
+Mean Baseline 的逐首 Spearman rho 無定義，因此標示 N/A。
+
+移除 Expression 後，Random Forest 的 rho 下降 0.3978，
+顯示 Expression 是目前模型貢獻最大的特徵組。
+
+其他特徵組移除後的差異較小，
+尚不能證明移除這些特徵能改善泛化能力。
+
+### 2. Single-feature Correlation Analysis
+
+重新合併正式 E4 v4 的 10 個基礎特徵、
+4 個參考無關的 Vibrato 特徵與人工評分資料。
+
+- 6 首歌曲，每首 22 位歌手，共 132 筆。
+- 以 (song, singer_id) 作為唯一主鍵。
+- 共 14 個 ML 特徵。
+- 以每首平均 Spearman rho 為主要指標。
+- Pooled rho 作為輔助指標。
+
+| Feature | Overall Spearman rho |
+|---|---:|
+| Pitch median error | +0.130 |
+| Pitch hit rate (50c) | -0.072 |
+| Pitch hit rate (100c) | -0.103 |
+| Onset median error | +0.121 |
+| Early onset rate | +0.110 |
+| Late onset rate | -0.055 |
+| Interval accuracy | -0.196 |
+| Note coverage | -0.148 |
+| Legacy vibrato cents | +0.203 |
+| Dynamics std | +0.034 |
+| 4-8 Hz band energy | +0.643 |
+| 4-8 Hz band RMS | +0.454 |
+| Vibrato periodicity | +0.374 |
+| Vibrato detected ratio | +0.484 |
+
+八個具有明確預期方向的基礎特徵中，
+七個呈現與假設相反的平均相關方向。
+此結果提示參考旋律與時間對齊可能存在偏差。
+
+四個新增 Vibrato 特徵皆與人工 Overall 評分呈正相關，
+其中 4-8 Hz band energy 的相關性最高。
+
+相關性不代表因果關係，也不代表各評分面向皆能獨立預測。
+
+### 3. Domain-informed Vibrato Feature Engineering
+
+使用實際 song6 原唱音訊，
+從 53.60 秒附近選出估計頻譜峰值為 4.10 Hz 的音高振盪片段，
+展示 4-8 Hz 振盪特徵設計。
+
+該片段為自動選出的候選片段，
+並非人工標註的 Vibrato Ground Truth。
+
+加入四個顫音特徵後，
+Overall Random Forest 每首平均 Spearman rho
+由約 0.321 提升至 0.678。
+
+### 4. Pretrained Deep Learning Pipeline
+
+整理 Offline Pipeline，標示 Demucs htdemucs
+為預訓練深度學習人聲分離模型。
+
+Weimong 歌曲匯入驗收：
+
+- 319 個參考音符。
+- Easy hit rate：100%。
+- Hard hit rate：99.4%。
+- Lyric coverage：100%。
+
+以上為歌曲匯入流程的自我檢查數據，
+不是 Demucs 人聲分離模型本身的準確率。
+
+### 5. Feature Version 與 Data Leakage
+
+- v1：使用 Singer 0 作為代理參考，存在自我參考偏差。
+- v2：改善時間與移調對齊，但參考品質仍有限。
+- v3：依人工評分選擇高分參考歌手，存在 Label Leakage。
+- v4：改用獨立原唱參考，排除直接標籤選擇洩漏。
+- v4 + Vibrato：加入四個參考無關的顫音特徵。
+
+v4 仍使用部分測試音訊輔助對齊，
+因此屬於 Transductive Alignment，
+不得宣稱是嚴格 Inductive LOSO。
+
+目前 E4 為離線 ML 實驗，
+最終 Demo 維持規則式評分。
+
+### 6. 新增交付檔案
+
+分析程式：
+
+- experiments/plot_e6_feature_analysis.py
+- experiments/plot_ml_report_assets.py
+
+分析結果：
+
+- experiments/results/e6_feature_ablation_final.png
+- experiments/results/e6_feature_ablation_final.svg
+- experiments/results/e6_feature_correlations.png
+- experiments/results/e6_feature_correlations.svg
+- experiments/results/e6_feature_correlations.csv
+- experiments/results/e6_vibrato_design.png
+- experiments/results/e6_vibrato_design.svg
+- experiments/results/e6_offline_ml_pipeline.png
+- experiments/results/e6_offline_ml_pipeline.svg
+
+本次完成 E6 消融結果分析、EDA、特徵相關性分析、
+顫音特徵設計視覺化與深度學習 Pipeline 說明。
+
+未重新訓練原有 E4 模型，
+未修改評分演算法或正式 Demo 功能。
