@@ -27,13 +27,14 @@ async function loadSongs() {
 
       link.href = singingLink(id, settings);
       name.textContent = title || id;
-      arrow.textContent = "▶";
+      arrow.textContent = "SING ▶";
       arrow.setAttribute("aria-hidden", "true");
       link.append(name, arrow);
       item.append(link);
       return item;
     });
     list.replaceChildren(...items);
+    document.getElementById("track-count").textContent = `${songs.length} TRACKS`;
     message.textContent = "";
   } catch (error) {
     message.textContent = error.message;

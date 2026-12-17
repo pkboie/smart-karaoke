@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>演唱 · Smart Karaoke</title>
 <link rel="stylesheet" href="style.css?v=8">
-<link rel="stylesheet" href="theme.css?v=4">
+<link rel="stylesheet" href="theme.css?v=5">
 </head>
 <body class="sing-page">
 <header>
@@ -15,7 +15,10 @@
 
 <main>
   <div class="controls sing-controls">
-    <h1 id="song-title" class="page-heading">演唱</h1>
+    <div class="title-block">
+      <span class="eyebrow">NOW SINGING</span>
+      <h1 id="song-title" class="page-heading">演唱</h1>
+    </div>
     <fieldset id="difficulty" class="difficulty">
       <legend>難度</legend>
       <label><input type="radio" name="difficulty" value="100" checked><span>簡單 <small>誤差 1 個半音內</small></span></label>
@@ -52,6 +55,6 @@
 </main>
 
 <audio id="audio" preload="auto"></audio>
-<script type="module" src="main.js?v=18"></script>
+<script type="module" src="main.js?v=19"></script>
 </body>
 </html>

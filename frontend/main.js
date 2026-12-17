@@ -679,6 +679,14 @@ function draw() {
   }
   ctx.fillStyle = "rgba(0,0,0,0.22)";
   ctx.fillRect(0, 0, W * NOW_X, H);
+  // 每個八度的 C 標上音名（C3、C4…），像儀器的刻度；放右邊，才不會被已唱過的音高線蓋住
+  ctx.font = `${11 * DPR}px ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace`;
+  ctx.fillStyle = withAlpha(COLORS.muted, 0.8);
+  ctx.textAlign = "right";
+  for (let m = Math.ceil(lo); m <= hi; m++) {
+    if (m % 12 === 0) ctx.fillText(`C${m / 12 - 1}`, W - 10 * DPR, y(m) - 4 * DPR);
+  }
+  ctx.textAlign = "left";
 
   const lock = liveLock(now);
   if (lock !== null) glowNote = lock;

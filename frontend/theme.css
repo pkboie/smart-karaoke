@@ -24,6 +24,8 @@
   --hit: var(--great);
   --radius: 10px;
   --hard-shadow: 0 3px 0 rgb(0 0 0 / 45%);
+  /* 小標籤、數字用的等寬字（參考 Teenage Engineering 那種儀器面板的感覺） */
+  --mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, Menlo, monospace;
 }
 
 body {
@@ -94,21 +96,25 @@ header {
 .page-heading {
   margin-bottom: 8px;
   color: var(--ink);
-  font-size: clamp(2.4rem, 6vw, 4rem);
+  font-size: clamp(3rem, 9vw, 6rem);
   font-weight: 900;
-  line-height: 1.1;
-  letter-spacing: 0.02em;
+  line-height: 1;
+  letter-spacing: -0.01em;
 }
 
-/* 標題底下一小段朱紅色粗線 */
-.page-width .page-heading::after {
-  content: "";
+/* 標題上方的等寬小標籤：TRACKLIST、NOW SINGING、SCORECARD */
+.eyebrow {
   display: block;
-  width: 48px;
-  height: 5px;
-  margin-top: 14px;
-  background: var(--accent);
+  margin: 0 0 10px;
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
 }
+
+.page-width .page-heading { margin-bottom: clamp(16px, 2.5vw, 28px); }
 
 .tagline {
   margin: 0 0 clamp(24px, 4vw, 40px);
@@ -118,64 +124,81 @@ header {
 
 #msg { color: var(--perfect); }
 
-/* ---------- 選歌卡片 ---------- */
+/* ---------- 選歌：唱片背面那種 tracklist（一行一首、細線分隔） ---------- */
 .song-list {
-  gap: clamp(10px, 1.6vw, 14px);
+  display: block;
+  border-top: 1px solid var(--line);
   counter-reset: song;
 }
 
 .song-list li {
   counter-increment: song;
   animation: rise-in 0.5s both;
-  animation-delay: calc(var(--i, 0) * 70ms);
+  animation-delay: calc(var(--i, 0) * 60ms);
 }
 
 .song-list a {
   position: relative;
-  min-height: 88px;
-  padding: 18px 20px 18px 70px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--panel);
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  min-height: 0;
+  padding: 20px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
   color: var(--ink);
-  font-size: 17px;
+  font-size: clamp(18px, 2.4vw, 24px);
   font-weight: 700;
-  transition: transform 0.18s, border-color 0.18s, background 0.18s;
+  transition: background 0.18s, padding 0.18s;
 }
 
+/* 左邊的編號 01、02…（等寬字） */
 .song-list a::before {
   content: counter(song, decimal-leading-zero);
-  position: absolute;
-  left: 20px;
-  top: 50%;
-  transform: translateY(-50%);
   color: var(--muted);
-  font-size: 24px;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 500;
   transition: color 0.18s;
+}
+
+/* 滑過時左邊長出一條朱紅色的線 */
+.song-list a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -1px;
+  bottom: -1px;
+  width: 3px;
+  background: var(--accent);
+  transform: scaleY(0);
+  transition: transform 0.18s;
 }
 
 .song-list a:hover,
 .song-list a:focus-visible {
-  border-color: var(--accent);
-  background: var(--panel-strong);
-  transform: translateY(-3px);
+  padding-inline-start: 22px;
+  background: var(--panel);
+  outline: none;
 }
+
+.song-list a:hover::after,
+.song-list a:focus-visible::after { transform: scaleY(1); }
 
 .song-list a:hover::before,
 .song-list a:focus-visible::before { color: var(--accent); }
 
 .song-list span[aria-hidden] {
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
+  padding: 6px 12px;
   border: 1px solid var(--line);
-  border-radius: 50%;
+  border-radius: 999px;
   color: var(--muted);
+  font-family: var(--mono);
   font-size: 12px;
+  letter-spacing: 0.12em;
   transition: background 0.18s, color 0.18s, border-color 0.18s;
 }
 
@@ -254,6 +277,17 @@ button:not(:disabled):hover { border-color: var(--muted); }
 .sing-page .page-heading {
   margin: 0;
   font-size: clamp(1.5rem, 3.2vw, 2.3rem);
+  letter-spacing: 0;
+}
+
+.title-block { margin-inline-end: auto; }
+.title-block .eyebrow { margin-bottom: 4px; font-size: 11px; }
+
+.difficulty legend {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: var(--muted);
 }
 
 .sing-controls {
@@ -262,7 +296,6 @@ button:not(:disabled):hover { border-color: var(--muted); }
   margin-bottom: 12px;
 }
 
-.sing-controls .page-heading { margin-inline-end: auto; }
 
 /* 進階設定收起來：demo 時畫面乾淨，需要時再展開 */
 .advanced { font-size: 13px; color: var(--muted); }
@@ -353,7 +386,9 @@ button:not(:disabled):hover { border-color: var(--muted); }
   border-radius: 999px;
   background: var(--bg);
   color: var(--muted);
-  font-size: 13px;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
 }
 
 .combo {
@@ -376,6 +411,8 @@ button:not(:disabled):hover { border-color: var(--muted); }
 
 .combo span {
   color: var(--accent);
+  font-family: var(--mono);
+  font-style: normal;
   font-size: clamp(13px, 1.6vw, 18px);
   letter-spacing: 0.14em;
 }
@@ -488,9 +525,22 @@ button:not(:disabled):hover { border-color: var(--muted); }
 .result-header h2,
 #result h3 { color: var(--ink); }
 
+#result { counter-reset: section; }
+
+/* 小標題前面加章節編號：01 — 演唱建議 */
 #result h3 {
-  padding-inline-start: 10px;
-  border-inline-start: 4px solid var(--accent);
+  counter-increment: section;
+  margin-top: 36px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+#result h3::before {
+  content: counter(section, decimal-leading-zero) " — ";
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 500;
 }
 
 .scores > div,
@@ -508,7 +558,23 @@ button:not(:disabled):hover { border-color: var(--muted); }
 
 .scores .score-overall b {
   color: var(--ink);
+  font-size: clamp(4rem, 10vw, 7rem);
   font-weight: 900;
+  letter-spacing: -0.03em;
+}
+
+.score-number { display: flex; align-items: baseline; gap: 8px; }
+
+.scores .score-max {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 14px;
+}
+
+.score-overall > span:not(.rank),
+.radar-axis span {
+  font-family: var(--mono);
+  letter-spacing: 0.08em;
 }
 
 /* 等級印章：朱紅色圓章（S 是金色），蓋下去的動畫 */
@@ -550,36 +616,41 @@ button:not(:disabled):hover { border-color: var(--muted); }
 .scores meter::-webkit-meter-optimum-value { background: var(--accent); }
 .scores meter::-moz-meter-bar { background: var(--accent); }
 
-/* 演唱時的連擊統計 */
+/* 演唱時的連擊統計：不用方框，改成上下細線、中間直線分隔的一列數據 */
 .live-stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-  margin: 16px 0 0;
+  margin: 20px 0 0;
   padding: 0;
+  border-block: 1px solid var(--line);
   list-style: none;
 }
 
 .live-stats[hidden] { display: none; }
 
 .live-stats li {
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--bg);
-  text-align: center;
+  padding: 14px 16px;
+  text-align: left;
   animation: rise-in 0.4s both;
   animation-delay: calc(0.4s + var(--i, 0) * 90ms);
 }
 
+.live-stats li + li { border-inline-start: 1px solid var(--line); }
+
 .live-stats b {
   display: block;
-  font-size: clamp(22px, 3.5vw, 32px);
+  font-size: clamp(26px, 4vw, 40px);
   font-weight: 900;
   font-variant-numeric: tabular-nums;
+  line-height: 1.1;
 }
 
-.live-stats span { color: var(--muted); font-size: 12px; letter-spacing: 0.08em; }
+.live-stats span {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+}
 .live-stats .ls-combo b { color: var(--ink); text-shadow: 2px 2px 0 var(--accent); }
 .live-stats .ls-perfect b { color: var(--perfect); }
 .live-stats .ls-great b { color: var(--great); }
@@ -587,6 +658,7 @@ button:not(:disabled):hover { border-color: var(--muted); }
 
 @media (max-width: 520px) {
   .live-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .live-stats li:nth-child(3) { border-inline-start: 0; }
 }
 
 .note-results li {

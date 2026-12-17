@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>評分結果 · Smart Karaoke</title>
 <link rel="stylesheet" href="style.css?v=10">
-<link rel="stylesheet" href="theme.css?v=4">
+<link rel="stylesheet" href="theme.css?v=5">
 </head>
 <body>
 <header>
@@ -13,6 +13,7 @@
 </header>
 
 <main class="page-width">
+  <p class="eyebrow">SCORECARD</p>
   <h1 class="page-heading">評分結果</h1>
   <p id="result-status" role="status" hidden>目前沒有演唱結果。<a class="text-link" href="./">返回選歌</a></p>
   <section id="result" hidden aria-labelledby="result-song">
@@ -24,7 +25,7 @@
       <div class="score-overall">
         <span id="rank" class="rank" aria-label="等級">-</span>
         <span>總分</span>
-        <b id="s-overall">-</b>
+        <div class="score-number"><b id="s-overall">-</b><span class="score-max">/ 100</span></div>
         <meter id="m-overall" min="0" max="100" value="0" aria-label="總分"></meter>
       </div>
       <div class="score-radar" role="group" aria-label="各面向分數">
