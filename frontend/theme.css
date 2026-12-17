@@ -2,17 +2,24 @@
    疊在 style.css 後面，只改顏色、字型、特效；版面骨架仍是 style.css。
    原則：暖黑底、一個主色（朱紅）、實色不用漸層字、少用光暈；動畫保留。 */
 :root {
+  /* 調色盤：三頁和演唱頁的 canvas（main.js 讀這些變數）都用這一組。換配色只要改這裡。
+     main.js 會拿來做顏色內插，所以顏色要寫成 #rrggbb。 */
   --bg: #141210;
   --panel: #1d1a17;
   --panel-strong: #26221e;
+  --stage-bg: #171513;      /* 演唱 canvas 底色 */
   --line: #36312b;
-  --ink: #f1ece4;
+  --ink: #f1ece4;           /* 主要文字、音高線 */
   --muted: #9b948a;
+  --lyric-unsung: #5d574f;  /* 還沒唱到的歌詞 */
   --accent: #ff5a36;        /* 朱紅：按鈕、現在線、連擊、印章 */
+  --accent-hover: #ff7354;
   --accent-ink: #1a1310;    /* 朱紅底上的深色字 */
   --perfect: #f2c14e;       /* 琥珀金 */
   --great: #5fc9a8;         /* 薄荷綠 */
   --miss: #c0675a;          /* 磚紅：比主色暗，MISS 不搶戲 */
+  --pending: #8a8279;       /* 還沒唱的音符：暖灰 */
+  --skipped: #3d3832;       /* 未判定的音符 */
   --target: var(--accent);
   --hit: var(--great);
   --radius: 10px;
@@ -229,7 +236,7 @@ button:not(:disabled):hover { border-color: var(--muted); }
 
 .sing-controls :is(#start, #stop):not(:disabled):hover,
 .action-link:hover {
-  background: #ff7354;
+  background: var(--accent-hover);
   transform: translateY(-1px);
 }
 
@@ -279,7 +286,7 @@ button:not(:disabled):hover { border-color: var(--muted); }
 
 /* 卡拉 OK 跑字：還沒唱的字是暗灰，唱到的字變琥珀金 */
 #lyric span {
-  color: #5d574f;
+  color: var(--lyric-unsung);
   transition: color 0.08s linear;
 }
 
@@ -295,7 +302,7 @@ button:not(:disabled):hover { border-color: var(--muted); }
 .stage {
   position: relative;
   overflow: hidden;
-  background: #171513;
+  background: var(--stage-bg);
 }
 
 /* canvas 絕對定位填滿舞台：main.js 會依顯示大小改 canvas 解析度，不能讓解析度反過來撐大版面 */
@@ -530,10 +537,10 @@ button:not(:disabled):hover { border-color: var(--muted); }
 }
 
 .score-radar {
-  --radar-grid: #3a352f;
-  --radar-fill: rgb(242 193 78 / 22%);
-  --radar-outline: #f2c14e;
-  --radar-marker: #ff5a36;
+  --radar-grid: var(--line);
+  --radar-fill: rgb(242 193 78 / 22%);   /* canvas 用，不能寫 color-mix；= --perfect 22% 透明 */
+  --radar-outline: var(--perfect);
+  --radar-marker: var(--accent);
 }
 
 .score-radar b { color: var(--ink); }
@@ -587,8 +594,8 @@ button:not(:disabled):hover { border-color: var(--muted); }
   animation-delay: calc(var(--i, 0) * 12ms);
 }
 
-.note-results .note-hit { border-color: rgb(95 201 168 / 45%); }
-.note-results .note-miss { border-color: rgb(192 103 90 / 45%); }
+.note-results .note-hit { border-color: color-mix(in srgb, var(--great) 45%, transparent); }
+.note-results .note-miss { border-color: color-mix(in srgb, var(--miss) 45%, transparent); }
 .note-hit .note-status { color: var(--great); }
 .note-miss .note-status { color: var(--miss); }
 
