@@ -4,6 +4,7 @@
 輸入：experiments/results/voicing/ 的 thr_summary_causal.csv、compare_training.csv、
       importance_causal.csv、e1_link_summary.csv
 輸出：同一資料夾的 voicing_snr.png、voicing_importance.png、voicing_e1_rpa.png
+      加 --slides：簡報版 *_slide.png（無圖內標題與註腳、字放大）
 """
 from pathlib import Path
 
@@ -19,22 +20,41 @@ INK, INK_2, GRID, SURFACE = "#0b0b0b", "#52514e", "#e4e3df", "#fcfcfb"
 # 橘、綠對比 < 3:1 → 每條線都在線尾直接標名稱。
 C_RULE, C_TUNED, C_MODEL, C_CLEAN_ONLY = "#257de0", "#f47230", "#00b894", "#6a4ce2"
 SNRS = ["clean", "20", "10", "5", "0"]
+# 簡報版（--slides）：拿掉圖內標題與註腳、字放大，輸出 *_slide.png
+SLIDE = False
+S = 1.0
+
+
+def title(ax, text):
+    if not SLIDE:
+        ax.set_title(text, loc="left", fontsize=S * 12, color=INK, fontweight="bold")
+
+
+def note(fig, text):
+    if not SLIDE:
+        fig.text(0.01, 0.01, text, fontsize=S * 7.5, color=INK_2)
+
+
+def save(fig, name):
+    fig.tight_layout(rect=(0, 0 if SLIDE else 0.07, 1, 1))
+    fig.savefig(OUT / (name.replace(".png", "_slide.png") if SLIDE else name), dpi=200, facecolor=SURFACE)
+    plt.close(fig)
 XLAB = ["clean", "20", "10", "5", "0"]
 
 
-def style(ax, title, ylabel):
+def style(ax, title_text, ylabel):
     ax.set_facecolor(SURFACE)
-    ax.set_title(title, loc="left", fontsize=12, color=INK, fontweight="bold")
-    ax.set_xlabel("Accompaniment SNR (dB)   cleaner → noisier", color=INK_2, fontsize=9.5)
-    ax.set_ylabel(ylabel, color=INK_2, fontsize=9.5)
+    title(ax, title_text)
+    ax.set_xlabel("Accompaniment SNR (dB)   cleaner → noisier", color=INK_2, fontsize=S * 9.5)
+    ax.set_ylabel(ylabel, color=INK_2, fontsize=S * 9.5)
     ax.grid(axis="y", color=GRID, linewidth=0.8)
     ax.set_axisbelow(True)
     for s in ["top", "right", "left"]:
         ax.spines[s].set_visible(False)
     ax.spines["bottom"].set_color(GRID)
-    ax.tick_params(colors=INK_2, labelsize=9, length=0)
+    ax.tick_params(colors=INK_2, labelsize=S * 9, length=0)
     ax.set_xticks(range(len(SNRS)), XLAB)
-    ax.set_xlim(-0.3, len(SNRS) - 1 + 1.25)       # 右邊留空間給線尾標籤
+    ax.set_xlim(-0.3, len(SNRS) - 1 + (1.75 if SLIDE else 1.25))       # 右邊留空間給線尾標籤
 
 
 def line(ax, y, color, label, lo=None, hi=None, dashed=False, dy=0.0):
@@ -44,7 +64,7 @@ def line(ax, y, color, label, lo=None, hi=None, dashed=False, dy=0.0):
     ax.plot(x, y, color=color, linewidth=2, linestyle="--" if dashed else "-",
             marker=None if dashed else "o", markersize=6, markeredgecolor=SURFACE, markeredgewidth=1.5)
     ax.annotate(label, (len(y) - 1, y[-1]), xytext=(8, dy), textcoords="offset points",
-                va="center", fontsize=9, color=INK)
+                va="center", fontsize=S * 9, color=INK)
 
 
 def get(df, col, method_col, method):
@@ -75,12 +95,10 @@ def fig_snr():
     a2.set_ylim(0.45, 1.0)
     a2.axhline(0.5, color=INK_2, linewidth=0.8, linestyle=":")
 
-    fig.text(0.01, 0.01, "MIR-1K, 1000 clips, 19 singers; 5-fold cross-validation grouped by singer. "
+    note(fig, "MIR-1K, 1000 clips, 19 singers; 5-fold cross-validation grouped by singer. "
              "Left: real-time features, threshold chosen on held-out singers, band = 95% CI (bootstrap over singers). "
-             "Right: threshold 0.5.", fontsize=7.5, color=INK_2)
-    fig.tight_layout(rect=(0, 0.04, 1, 1))
-    fig.savefig(OUT / "voicing_snr.png", dpi=200, facecolor=SURFACE)
-    plt.close(fig)
+             "Right: threshold 0.5.")
+    save(fig, "voicing_snr.png")
 
 
 def fig_importance():
@@ -101,21 +119,19 @@ def fig_importance():
     for i, v in enumerate(t["10"]):
         if v >= 0.02:
             ax.annotate(f"{v:.3f}", (v, i - h / 2 - 0.02), xytext=(4, 0), textcoords="offset points",
-                        va="center", fontsize=8.5, color=INK)
-    ax.set_title("What the detector relies on", loc="left", fontsize=12, color=INK, fontweight="bold")
-    ax.set_xlabel("Drop in AUC when the feature is shuffled (permutation importance)", color=INK_2, fontsize=9.5)
+                        va="center", fontsize=S * 8.5, color=INK)
+    title(ax, "What the detector relies on")
+    ax.set_xlabel("AUC drop when the feature is shuffled", color=INK_2, fontsize=S * 9.5)
     ax.grid(axis="x", color=GRID, linewidth=0.8)
     ax.set_axisbelow(True)
     for s in ["top", "right", "bottom"]:
         ax.spines[s].set_visible(False)
     ax.spines["left"].set_color(GRID)
-    ax.tick_params(colors=INK_2, labelsize=9, length=0)
-    ax.legend(frameon=False, fontsize=9, loc="lower right", labelcolor=INK)
-    fig.text(0.01, 0.01, "Real-time GradBoost model; each feature shuffled together with its ±2 neighbouring frames; "
-             "mean of 5 singer-grouped folds.", fontsize=7.5, color=INK_2)
-    fig.tight_layout(rect=(0, 0.04, 1, 1))
-    fig.savefig(OUT / "voicing_importance.png", dpi=200, facecolor=SURFACE)
-    plt.close(fig)
+    ax.tick_params(colors=INK_2, labelsize=S * 9, length=0)
+    ax.legend(frameon=False, fontsize=S * 9, loc="lower right", labelcolor=INK)
+    note(fig, "Real-time GradBoost model; each feature shuffled together with its ±2 neighbouring frames; "
+             "mean of 5 singer-grouped folds.")
+    save(fig, "voicing_importance.png")
 
 
 def fig_rpa():
@@ -135,16 +151,17 @@ def fig_rpa():
     i = SNRS.index("10")
     r, m, o = rows["Frontend rule (fixed)"][i], rows["Model causal (real-time)"][i], rows["Oracle voicing"][i]
     ax.annotate(f"{(m - r) / (o - r):.0%} of the gap\nto the upper bound\nrecovered at 10 dB", (i, (r + m) / 2),
-                xytext=(-95, -40), textcoords="offset points", fontsize=8.5, color=INK,
+                xytext=(0.15, 0.28), textcoords="data", fontsize=S * 8.5, color=INK,
                 arrowprops=dict(arrowstyle="-", color=INK_2, linewidth=0.8))
-    fig.text(0.01, 0.01, "Same pitchy (frontend) pitch estimates; only the voiced/unvoiced decision changes.\n"
-             "MIR-1K, 1000 clips; band = 95% CI (bootstrap over singers).", fontsize=7.5, color=INK_2)
-    fig.tight_layout(rect=(0, 0.07, 1, 1))
-    fig.savefig(OUT / "voicing_e1_rpa.png", dpi=200, facecolor=SURFACE)
-    plt.close(fig)
+    note(fig, "Same pitchy (frontend) pitch estimates; only the voiced/unvoiced decision changes.\n"
+             "MIR-1K, 1000 clips; band = 95% CI (bootstrap over singers).")
+    save(fig, "voicing_e1_rpa.png")
 
 
 if __name__ == "__main__":
+    import sys
+    if "--slides" in sys.argv:
+        SLIDE, S = True, 1.35
     fig_snr()
     fig_importance()
     fig_rpa()
