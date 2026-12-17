@@ -16,3 +16,6 @@ data/replay/
 *.lrc
 .venv-import/
 *.mp3
+
+# voicing 實驗的中間產物（特徵、out-of-fold 機率；可重跑產生）
+data/voicing/
