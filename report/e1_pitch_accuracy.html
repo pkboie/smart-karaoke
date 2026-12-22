@@ -2267,14 +2267,15 @@ border-radius: 4px; text-align: center;
   <ul class="collapse">
   <li><a href="#乾淨人聲" id="toc-乾淨人聲" class="nav-link" data-scroll-target="#乾淨人聲"><span class="header-section-number">3.1</span> 乾淨人聲</a></li>
   <li><a href="#混入伴奏" id="toc-混入伴奏" class="nav-link" data-scroll-target="#混入伴奏"><span class="header-section-number">3.2</span> 混入伴奏</a></li>
-  <li><a href="#執行時間參考" id="toc-執行時間參考" class="nav-link" data-scroll-target="#執行時間參考"><span class="header-section-number">3.3</span> 執行時間（參考）</a></li>
+  <li><a href="#sec-crepe-pitchy" id="toc-sec-crepe-pitchy" class="nav-link" data-scroll-target="#sec-crepe-pitchy"><span class="header-section-number">3.3</span> CREPE-tiny 為什麼比 pitchy 好</a></li>
+  <li><a href="#執行時間參考" id="toc-執行時間參考" class="nav-link" data-scroll-target="#執行時間參考"><span class="header-section-number">3.4</span> 執行時間（參考）</a></li>
   </ul></li>
   <li><a href="#討論" id="toc-討論" class="nav-link" data-scroll-target="#討論"><span class="header-section-number">4</span> 討論</a>
   <ul class="collapse">
   <li><a href="#為什麼前端用-pitchy" id="toc-為什麼前端用-pitchy" class="nav-link" data-scroll-target="#為什麼前端用-pitchy"><span class="header-section-number">4.1</span> 為什麼前端用 pitchy</a></li>
   <li><a href="#給系統設計的啟示" id="toc-給系統設計的啟示" class="nav-link" data-scroll-target="#給系統設計的啟示"><span class="header-section-number">4.2</span> 給系統設計的啟示</a></li>
   </ul></li>
-  <li><a href="#限制" id="toc-限制" class="nav-link" data-scroll-target="#限制"><span class="header-section-number">5</span> 限制</a></li>
+  <li><a href="#sec-limits" id="toc-sec-limits" class="nav-link" data-scroll-target="#sec-limits"><span class="header-section-number">5</span> 限制</a></li>
   <li><a href="#重現方式" id="toc-重現方式" class="nav-link" data-scroll-target="#重現方式"><span class="header-section-number">6</span> 重現方式</a></li>
   </ul>
 </nav>
@@ -2326,6 +2327,7 @@ border-radius: 4px; text-align: center;
 <ul>
 <li><strong>乾淨人聲</strong>下，四種方法的音高正確率（RPA）都在 0.94–0.97。pYIN 最高（0.967），但只比 YIN 高 0.25 個百分點，實務上可以視為一樣好。</li>
 <li><strong>混入伴奏</strong>之後，四種方法的差距才拉開，而且出錯的方式各不相同：YIN 把伴奏當成人聲，pitchy 寧可漏聽也不亂猜，CREPE-tiny 最穩。</li>
+<li><strong>CREPE-tiny 勝過 pitchy 主要在有伴奏時</strong>：10 dB 時 RPA 0.913 vs. 0.650，100 段全部較好。差距約四成來自 pitchy 漏聽、約六成來自音高本身變差；純人聲時兩者只差 1.5 個百分點（<a href="#sec-crepe-pitchy" class="quarto-xref">第 3.3</a>）。注意 CREPE 的預訓練資料包含 MIR-1K。</li>
 <li>前端採用 <strong>pitchy</strong>：它聽到的格子有 99% 正確、誤報率最低（3.6%），而且可以在瀏覽器即時執行。代價是有伴奏時容易漏聽：伴奏外漏到 10 dB 時，約有 28% 的演唱聽不到。這就是 demo 要求<strong>戴耳機</strong>的量化依據。</li>
 </ul>
 </div>
@@ -2815,12 +2817,206 @@ border-radius: 4px; text-align: center;
 </div>
 </div>
 </section>
-<section id="執行時間參考" class="level2" data-number="3.3">
-<h2 data-number="3.3" class="anchored" data-anchor-id="執行時間參考"><span class="header-section-number">3.3</span> 執行時間（參考）</h2>
+<section id="sec-crepe-pitchy" class="level2" data-number="3.3">
+<h2 data-number="3.3" class="anchored" data-anchor-id="sec-crepe-pitchy"><span class="header-section-number">3.3</span> CREPE-tiny 為什麼比 pitchy 好</h2>
+<p>結論先講：<strong>乾淨人聲時兩者差不多，CREPE-tiny 是在有伴奏時才大幅領先</strong>。差距一部分來自 pitchy 在伴奏下放棄判斷（漏聽），另一部分來自它判了之後音高也比較不準。</p>
+<div id="tbl-crepe-pitchy" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-crepe-pitchy-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+表 8: CREPE-tiny − pitchy 的配對比較（RPA，同一批 100 段）
+</figcaption>
+<div aria-describedby="tbl-crepe-pitchy-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>SNR（dB）</th>
+<th>pitchy RPA</th>
+<th>CREPE-tiny RPA</th>
+<th>差值（95% CI）</th>
+<th>CREPE 較好段數／較差段數</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>純人聲</td>
+<td>0.937</td>
+<td>0.951</td>
+<td>+0.015 ± 0.008</td>
+<td>52 ／ 38</td>
+</tr>
+<tr class="even">
+<td>20</td>
+<td>0.908</td>
+<td>0.945</td>
+<td>+0.037 ± 0.011</td>
+<td>73 ／ 21</td>
+</tr>
+<tr class="odd">
+<td>10</td>
+<td>0.650</td>
+<td>0.913</td>
+<td><strong>+0.264 ± 0.024</strong></td>
+<td><strong>100 ／ 0</strong></td>
+</tr>
+<tr class="even">
+<td>5</td>
+<td>0.335</td>
+<td>0.851</td>
+<td>+0.516 ± 0.027</td>
+<td>100 ／ 0</td>
+</tr>
+<tr class="odd">
+<td>0</td>
+<td>0.111</td>
+<td>0.699</td>
+<td>+0.587 ± 0.026</td>
+<td>100 ／ 0</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>SNR 在 10 dB 以下時，100 段<strong>每一段</strong>都是 CREPE-tiny 比較好。</p>
+<section id="把失分拆成兩種" class="level3" data-number="3.3.1">
+<h3 data-number="3.3.1" class="anchored" data-anchor-id="把失分拆成兩種"><span class="header-section-number">3.3.1</span> 把失分拆成兩種</h3>
+<p>RPA = 有聽到的比例 × 聽到時答對的比例，所以沒拿到的分數可以分成「漏聽」（1 − recall）和「聽到但答錯」（recall − RPA）兩種：</p>
+<div id="tbl-crepe-pitchy-loss" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-crepe-pitchy-loss-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+表 9: RPA 損失的拆解（占標註有聲格子的比例）
+</figcaption>
+<div aria-describedby="tbl-crepe-pitchy-loss-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>SNR（dB）</th>
+<th>pitchy 漏聽</th>
+<th>pitchy 聽到但答錯</th>
+<th>CREPE 漏聽</th>
+<th>CREPE 聽到但答錯</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>純人聲</td>
+<td>5.7%</td>
+<td>0.6%</td>
+<td>4.0%</td>
+<td>0.8%</td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td><strong>28.0%</strong></td>
+<td>7.0%</td>
+<td>7.6%</td>
+<td>1.1%</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td><strong>54.0%</strong></td>
+<td>12.4%</td>
+<td>13.1%</td>
+<td>1.7%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>以 10 dB 為例：</p>
+<ul>
+<li><strong>漏聽</strong>：伴奏讓 pitchy 的 clarity 掉到 0.85 門檻以下，它就直接放棄那一格，所以只聽到 72% 的格子；CREPE-tiny 聽到 92%。</li>
+<li><strong>聽到時的準確度</strong>：pitchy 聽到的格子答對 90%，CREPE-tiny 99%；平均誤差 25.1 vs. 13.6 cent；八度錯誤（RCA − RPA）0.041 vs. 0.002。</li>
+</ul>
+</section>
+<section id="只改有聲判斷能補回多少" class="level3" data-number="3.3.2">
+<h3 data-number="3.3.2" class="anchored" data-anchor-id="只改有聲判斷能補回多少"><span class="header-section-number">3.3.2</span> 只改有聲判斷能補回多少？</h3>
+<p>voicing detector 實驗（<code>experiments/voicing/</code>）用<strong>同一份 pitchy 音高</strong>，只換「哪些格子算有在唱」的判斷，其中 oracle 直接使用標註的有聲／無聲。這個實驗用的是 MIR-1K 全部 1000 段（每 20 ms 一格），和 E1 不是同一批，但前端規則的數字和 E1 一致（純人聲 0.928 vs. E1 的 0.937；10 dB 0.647 vs. 0.650）。</p>
+<div id="tbl-crepe-oracle" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-crepe-oracle-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+表 10: pitchy 換上不同有聲判斷後的 RPA
+</figcaption>
+<div aria-describedby="tbl-crepe-oracle-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>有聲判斷方式（音高都來自 pitchy）</th>
+<th>純人聲 RPA</th>
+<th>10 dB RPA</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>前端規則（clarity &gt; 0.85 且 RMS &gt; 0.01）</td>
+<td>0.928</td>
+<td>0.647</td>
+</tr>
+<tr class="even">
+<td>學習出來的 voicing 模型（即時版）</td>
+<td>0.939</td>
+<td>0.733</td>
+</tr>
+<tr class="odd">
+<td><strong>完美的有聲判斷（oracle）</strong></td>
+<td><strong>0.968</strong></td>
+<td>0.759</td>
+</tr>
+<tr class="even">
+<td>參考：CREPE-tiny（E1）</td>
+<td>0.951</td>
+<td><strong>0.913</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>從 <a href="#tbl-crepe-oracle" class="quarto-xref">表 10</a> 可以讀出兩件事：</p>
+<ol type="1">
+<li><strong>純人聲時，pitchy 的音高本身並不比 CREPE-tiny 差</strong>：有聲判斷完全正確時，pitchy 是 0.968，高於 CREPE-tiny 的 0.951。乾淨時 pitchy 輸的部分，全部來自有聲門檻太嚴。</li>
+<li><strong>10 dB 時，就算有聲判斷完全正確，pitchy 也只到 0.759</strong>。CREPE-tiny 領先的約 0.26 中，約 0.11 可以靠改善有聲判斷補回，剩下約 0.15 是伴奏讓 pitchy 估出的音高本身變差。</li>
+</ol>
+</section>
+<section id="原因" class="level3" data-number="3.3.3">
+<h3 data-number="3.3.3" class="anchored" data-anchor-id="原因"><span class="header-section-number">3.3.3</span> 原因</h3>
+<dl>
+<dt>pitchy（McLeod）</dt>
+<dd>
+用正規化平方差找訊號的週期，前提是訊號裡只有一個主要週期。伴奏的和弦混進來後，週期性變弱，clarity 降低造成漏聽；峰值也可能落在伴奏的音或錯的八度上。
+</dd>
+<dt>CREPE-tiny</dt>
+<dd>
+卷積神經網路直接看一段波形，把音高當成 360 個格子（每格 20 cent）的分類問題。它是用人聲和樂器的資料訓練的，比較能在混音中挑出主要旋律。不過它在 MIR-1K 上的成績可能偏高，見 <a href="#sec-limits" class="quarto-xref">第 5</a>。
+</dd>
+</dl>
+</section>
+<section id="對系統設計的意義" class="level3" data-number="3.3.4">
+<h3 data-number="3.3.4" class="anchored" data-anchor-id="對系統設計的意義"><span class="header-section-number">3.3.4</span> 對系統設計的意義</h3>
+<p>CREPE-tiny 不能取代前端的 pitchy：它預設用 Viterbi 解碼，要看完整段才能決定；速度也較慢（<a href="#tbl-speed" class="quarto-xref">表 11</a>）；誤報率在 20 dB 就從 0.077 升到 0.211（換氣時會抓到伴奏的音高）。demo 要求戴耳機，接近純人聲的情況，這時兩者只差 1.5 個百分點，pitchy 又能即時執行、誤報最低。所以在本專題中，CREPE-tiny 是<strong>有伴奏時的離線上限參考</strong>；如果之後要支援不戴耳機，可以先從改善 pitchy 的有聲判斷著手（<a href="#tbl-crepe-oracle" class="quarto-xref">表 10</a>：完美的有聲判斷最多補回約四成差距，學習模型約三成）。</p>
+</section>
+</section>
+<section id="執行時間參考" class="level2" data-number="3.4">
+<h2 data-number="3.4" class="anchored" data-anchor-id="執行時間參考"><span class="header-section-number">3.4</span> 執行時間（參考）</h2>
 <div id="tbl-speed" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-speed-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-表 8: 離線執行時間（600 次 = 100 段 × 6 種 SNR 的中位數）
+表 11: 離線執行時間（600 次 = 100 段 × 6 種 SNR 的中位數）
 </figcaption>
 <div aria-describedby="tbl-speed-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -2884,9 +3080,10 @@ border-radius: 4px; text-align: center;
 </ul>
 </section>
 </section>
-<section id="限制" class="level1" data-number="5">
+<section id="sec-limits" class="level1" data-number="5">
 <h1 data-number="5"><span class="header-section-number">5</span> 限制</h1>
 <ul>
+<li><strong>CREPE 的預訓練資料包含 MIR-1K</strong>：CREPE 官方 README（<a href="https://github.com/marl/crepe">marl/crepe</a>）列出預訓練模型使用的資料集為 MIR-1K、Bach10、RWC-Synth、MedleyDB、MDB-STEM-Synth、NSynth；torchcrepe 的權重是從原版 tiny／full 模型轉換而來。README 沒有說明 MIR-1K 用了哪些段落，所以本實驗的 100 段很可能有部分在訓練時看過，CREPE-tiny 的成績<strong>可能偏高</strong>，不是乾淨的 held-out 測試。伴奏混音（SNR）雖然是我們自己做的，但人聲本身可能被看過，所以無法判斷這對有伴奏時的領先幅度影響多大。要確認，需要換一個 CREPE 沒用過的資料集重測。</li>
 <li><strong>YIN 的有聲判斷不是 YIN 本身的</strong>：YIN 的有聲判斷是「音量 &gt; 最大音量 2%」（<code>scoring/pitch_utils.py</code>），所以它的 recall = 1.000 和偏高的 FA 都反映這個門檻，不是 YIN 演算法本身的特性。</li>
 <li><strong>CREPE 的 cent 誤差有隨機成分</strong>：torchcrepe 的輸出每格 20 cent，會加上 ±20 cent 的隨機 dither（沒有固定 seed），所以每次跑出來的平均誤差會略有不同。</li>
 <li><strong>只有 MIR-1K</strong>：片段很短（平均約 8 秒）、都是業餘歌手的中文流行歌。結果不一定能推廣到其他曲風或專業歌手。</li>
@@ -2908,7 +3105,7 @@ border-radius: 4px; text-align: center;
 <div id="tbl-files" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-files-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-表 9: 結果檔案
+表 12: 結果檔案
 </figcaption>
 <div aria-describedby="tbl-files-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
