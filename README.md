@@ -41,6 +41,23 @@ node tests/check_combo.mjs
 
 其他實驗的輸出在 [experiments/results/](experiments/results/)。錯誤注入與前後端判分對照的指令見 [評分驗證報告](report/w3_scoring_validation.qmd)，音高偵測比較見 [E1 報告](report/e1_pitch_accuracy.qmd)。
 
+## 重現實驗
+
+下表對應期末報告的各節。E1–E3 需要 MIR-1K（放在 `data/datasets/mir1k/MIR-1K/`）；E4／E6 只用 Git 內的特徵與人評標籤（`data/features/`、`data/datasets/acapella/labels.csv`），不需要錄音。輸出都寫到 `experiments/results/`。
+
+| 報告章節 | 指令 | 主要輸出 |
+| --- | --- | --- |
+| 2.2 E1 音高偵測 | `python experiments/pitch_benchmark.py --limit 100 --seed 0 --methods yin pyin pitchy --snr-db clean 20 10 5 0 -5 --out experiments/results/e1_mir1k_100_snr.csv`，CREPE 另以 `--methods crepe` 輸出 `e1_mir1k_100_snr_crepe.csv`；`python experiments/plot_e1.py` | `e1_mir1k_100_snr*.csv`、`e1_snr.png`，細節見 [E1 報告](report/e1_pitch_accuracy.qmd) |
+| 2.4 E3 伴奏干擾 | 設定與結果見 [E3 說明](docs/e3_noise_robustness.md)；`python experiments/plot_e3.py`；外漏模擬 `python experiments/evaluate_speaker_leakage.py` | `e3_final_100.csv`、`e3_figures/`、`speaker_leakage_20clips.csv` |
+| 2.5 E2 效能 | `python experiments/pitch_benchmark.py --dataset mir1k --limit 100 --methods yin pyin pitchy`（跑三輪；記憶體另加 `--profile-memory`）；瀏覽器端以 `http://localhost:8000/?e2=1` 開啟演唱頁，唱完自動下載逐格 CSV | `e2_time_run1–3.csv`、`e2_memory.csv`、`e2_browser_run1–3.csv` |
+| 5.1–5.3 錯誤注入、前後端一致性、難度門檻 | `python experiments/inject_errors.py --song song6_full --seconds 206 --level trace`（音訊層級改 `--level audio`）；`python experiments/frontend_consistency.py`；`python experiments/difficulty_threshold.py`，完整指令見 [評分驗證報告](report/w3_scoring_validation.qmd) | `inject_*.csv`、`difficulty_threshold.png` |
+| 6.2 E4 人評對照（表 13） | `python scoring/train.py data/features/all_e4_v4_vibrato.csv --target overall --prefix e4_v4_vib_ --no-save-model`；10 特徵版改用 `data/features/all_e4_leakfree.csv`，前綴 `e4_v4_` | `e4_e4_v4_vib_overall.csv`、`e4_e4_v4_overall.csv` |
+| 6.2 規則式人評基準（表 13） | `python experiments/e4_rule_baseline.py` | `e4_rule_baseline.csv` |
+| 6.2 固定錯誤輸入（表 14） | `python experiments/compare_model_vs_rules.py`（需要本機的原唱 `vocals.wav`；`--from-csv` 只重畫圖） | `model_vs_rules.csv`、`model_vs_rules.png`，說明見 [模型與規則式比較](docs/model_vs_rules.md) |
+| 6.3 E6 特徵消融 | 同 E4 指令加 `--drop-group pitch`（依序換成 `rhythm`、`contour`、`expression`）；`python experiments/plot_e6_feature_analysis.py`、`python experiments/plot_e4_final.py` | `e4_e4_v4_vib_overall_drop_*.csv`、`e6_*.png`、`e4_final_overall_rho.png` |
+
+E4／E6 的模型只用於離線比較，加上 `--no-save-model` 不會寫入 `models/`，Demo 維持規則式評分。
+
 ## 資料夾結構
 
 ```
